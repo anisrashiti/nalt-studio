@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NALT · Runway intro (reference)</title>
+<!--
+  NALT Studio: approved "Runway" intro animation. REFERENCE ONLY, not production code.
+
+  Sequence (timings at 1x speed, ms):
+    0 to ~1150      A 13 x 7 grid of small chevrons on Ink (#0A0A09). They light up Signal orange (#FF4D00)
+                    row by row from the bottom, sweeping upward from the centre column outward.
+    ~1150 to ~1800  All chevrons collapse into the centre of the screen and fade out.
+    1500 to 2000    The big logo chevron (Λ) draws in orange at the centre (stroke dash).
+    1950 to 2600    The Λ slides left into its place in the wordmark while N, L and T draw in (cream #EFECE5).
+    2750 to 3650    The whole black overlay lifts straight up (expo in-out). Never reveal from the bottom.
+    3000+           The page settles in: content scales/moves up slightly, nav logo and nav items draw/fade in,
+                    hero lines rise out of masks.
+
+  Production rules (from docs/homepage-spec.md): plays once per session, click/tap skips it,
+  skipped entirely under prefers-reduced-motion. The page underneath this overlay is a placeholder;
+  build the real page from Figma.
+
+  Logo geometry matches the current Figma wordmark (818 x 206, tightened spacing, no bar in the chevron).
+-->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#0A0A09;color:#EFECE5;font-family:'Archivo',sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px}
+  #stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#1B1A17}
+  .lay{position:absolute;inset:0}
+  .mask{display:block;overflow:hidden;line-height:1.15}
+  .mask span{display:block}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em}
+  #ctl{display:flex;gap:8px;margin:0 0 12px}
+  #ctl button{font:12px 'JetBrains Mono',monospace;color:#EFECE5;background:#1B1A17;border:1px solid #2B2925;border-radius:6px;padding:8px 12px;cursor:pointer}
+  #ctl button[aria-pressed="true"]{border-color:#EFECE5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="ctl"><button id="replay">Replay</button><button id="slow" aria-pressed="false">Slow motion</button></div>
+<div id="stage">
+  <div id="site" class="lay">
+    <div id="sc" class="lay">
+      <div style="position:absolute;top:16px;left:18px;right:18px;display:flex;align-items:center;gap:22px;color:#EFECE5">
+        <div id="navlogo"></div>
+        <span class="mono navi">ABOUT</span><span class="mono navi">SERVICES</span><span class="mono navi">CONTACT</span>
+      </div>
+      <div style="position:absolute;left:18px;bottom:26px;font-size:26px;letter-spacing:-.02em">
+        <span class="mask"><span class="ln" style="color:#EFECE5">We’re NALT</span></span>
+        <span class="mask"><span class="ln" style="color:#8A867D">Software studio in Prishtina</span></span>
+      </div>
+    </div>
+  </div>
+  <div id="ov" class="lay"></div>
+</div>
+</div>
+<script>
+// Wordmark strokes in an 818 x 206 box (stroke width 24). A is the chevron.
+const VW=818;
+const P={N:'M12 240V16L168 206V-20',A:'M217 206L327 23.4L437 206',L:'M486 -10V194H624',T:'M638 28H818M728 28V240'};
+const logo=(w,id)=>`<svg viewBox="0 0 ${VW} 206" width="${w}" style="display:block;overflow:visible" fill="none" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10"><defs><clipPath id="l${id}"><rect x="0" y="16" width="${VW}" height="190"/></clipPath><clipPath id="c${id}"><rect x="0" y="0" width="${VW}" height="206"/></clipPath></defs>`+['N','A','L','T'].map(k=>`<path data-k="${k}" pathLength="1" d="${P[k]}" stroke="${k=='A'?'#FF4D00':'#EFECE5'}" stroke-dasharray="1" clip-path="url(#${k=='A'?'c':'l'}${id})"/>`).join('')+'</svg>';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#navlogo').innerHTML=logo(58,'n');
+const stage=$('#stage'),ov=$('#ov'),sc=$('#sc'),nav=$('#navlogo');
+const np=k=>nav.querySelector(`[data-k="${k}"]`);
+const OUT='cubic-bezier(.22,1,.36,1)',IO='cubic-bezier(.65,0,.35,1)',EXPO='cubic-bezier(.87,0,.13,1)';
+const BIG=300;                                  // big wordmark width in px
+const SHIFT=Math.round((VW/2-327)*BIG/VW);      // offset that centres the chevron alone (~30px)
+let anims=[],speed=1;
+const a=(el,kf,o)=>{const x=el.animate(kf,Object.assign({fill:'both',easing:IO},o));x.playbackRate=speed;anims.push(x);return x};
+const dash=(el,d,dur,e)=>a(el,[{strokeDashoffset:1},{strokeDashoffset:0}],{delay:d,duration:dur,easing:e||OUT});
+function siteIn(d){
+  a(sc,[{transform:'translateY(36px) scale(1.035)'},{transform:'none'}],{delay:d,duration:1100,easing:OUT});
+  ['A','N','L','T'].forEach((k,i)=>dash(np(k),d+300+(k=='A'?0:140+i*60),560));
+  $$('.navi').forEach((n,i)=>a(n,[{opacity:0},{opacity:1}],{delay:d+300+i*60,duration:600,easing:OUT}));
+  $$('.ln').forEach((l,i)=>a(l,[{transform:'translateY(110%)'},{transform:'none'}],{delay:d+200+i*110,duration:900,easing:OUT}));
+}
+function play(){
+  anims.forEach(x=>x.cancel());anims=[];
+  const S=stage.getBoundingClientRect(),W=S.width,H=S.height;
+  const cols=13,rows=7,gx=W/cols,gy=H/rows,mid=(cols-1)/2,cx=W/2,cy=H/2;let g='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)g+=`<g class="fc" data-r="${r}" data-c="${c}" style="transform:translate(${gx*(c+.5)}px,${gy*(r+.5)}px)"><path d="M-9 7L0-8L9 7" stroke="#2B2925" stroke-width="2.2" fill="none"/></g>`;
+  ov.innerHTML=`<div class="lay" style="background:#0A0A09"></div><svg class="lay" width="${W}" height="${H}">${g}</svg><div class="lay" style="display:flex;align-items:center;justify-content:center"><div id="fbx"><div id="fbig">${logo(BIG,'f')}</div></div></div>`;
+  const bp=k=>$('#fbig').querySelector(`[data-k="${k}"]`);
+  // 1. Runway: chevrons light up row by row from the bottom, centre column first
+  $$('.fc').forEach(e=>{const r=+e.dataset.r,c=+e.dataset.c,dl=(rows-1-r)*95+Math.abs(c-mid)*28,x=gx*(c+.5),y=gy*(r+.5);
+    a(e.firstChild,[{stroke:'#2B2925'},{stroke:'#FF4D00',offset:.3},{stroke:'#2B2925'}],{delay:dl,duration:650,easing:'ease-out'});
+    // 2. Gather: everything collapses into the centre
+    a(e,[{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1},{transform:`translate(${cx}px,${cy}px) scale(.3)`,opacity:0}],{delay:1150+Math.hypot(c-mid,r-3)*18,duration:620,easing:'cubic-bezier(.6,0,.4,1)'})});
+  // 3. The chevron draws at the centre, then slides into the wordmark while N, L, T draw in
+  const fbx=$('#fbx');
+  a(fbx,[{transform:`translateX(${SHIFT}px)`},{transform:`translateX(${SHIFT}px)`}],{duration:1});
+  dash(bp('A'),1500,500);
+  a(fbx,[{transform:`translateX(${SHIFT}px)`},{transform:'none'}],{delay:1950,duration:600,fill:'forwards'});
+  ['N','L','T'].forEach(k=>{a(bp(k),[{opacity:0},{opacity:0}],{duration:1});a(bp(k),[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.5,opacity:1,offset:.35},{strokeDashoffset:0,opacity:1}],{delay:2000+(k=='T'?100:0),duration:600,easing:OUT,fill:'forwards'})});
+  // 4. The whole overlay lifts straight up and the page settles in
+  a(ov,[{transform:'none'},{transform:'translateY(-100%)'}],{delay:2750,duration:900,easing:EXPO});
+  siteIn(3000);
+}
+$('#replay').onclick=play;
+$('#slow').onclick=e=>{speed=speed==1?.4:1;e.currentTarget.setAttribute('aria-pressed',speed<1);play()};
+document.fonts.ready.then(play);
+</script>
+</body>
+</html>
