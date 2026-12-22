@@ -1,0 +1,261 @@
+import {
+  AnimationMixer,
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  Group,
+  Matrix4,
+  Mesh,
+  NoColorSpace,
+  Quaternion,
+  SkinnedMesh,
+  Triangle,
+  Vector3,
+  type MeshStandardMaterial,
+  type Object3D,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { createInk } from "./ink";
+import type { Shot } from "./state";
+
+const FUR_STRANDS = 5200;
+
+/** The model's antennae are a little small to read as plumes in characters. */
+const ANTENNA_SCALE = 1.45;
+
+/** Half the wing span of the loaded moth, in scene units. */
+const HALF_SPAN = 1;
+
+/** Moment in the one second clip where the wings lie open and flat. */
+const OPEN = 0;
+
+type WingRoot = { bone: Object3D; animated: Quaternion; side: 1 | -1; hind: boolean };
+
+/** Small repeatable random numbers, so the fur is the same on every visit. */
+export function createRandom(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Grows short strands on the thorax, head and abdomen, skinned like the body. */
+function createFur(body: SkinnedMesh) {
+  const { position, normal, skinIndex, skinWeight } = body.geometry.attributes;
+  const index = body.geometry.index!;
+  const furry = body.skeleton.bones.map((bone) => /^(Thorax|Head|Abdomen_[1-4])/.test(bone.name));
+  // The optimised mesh has its own scale. In the source it is 0.25 wide.
+  body.geometry.computeBoundingBox();
+  const unit = body.geometry.boundingBox!.getSize(new Vector3()).x / 0.25;
+  const length = body.skeleton.bones.map(
+    (bone) => unit * (/^Thorax/.test(bone.name) ? 0.046 : /^Head/.test(bone.name) ? 0.026 : 0.024),
+  );
+
+  const corner = [new Vector3(), new Vector3(), new Vector3()];
+  const triangles: { at: number; area: number }[] = [];
+  let total = 0;
+  for (let i = 0; i < index.count; i += 3) {
+    const joint = skinIndex.getX(index.getX(i));
+    if (!furry[joint] || skinWeight.getX(index.getX(i)) < 0.45) continue;
+    corner.forEach((c, k) => c.fromBufferAttribute(position, index.getX(i + k)));
+    const area = new Triangle(...(corner as [Vector3, Vector3, Vector3])).getArea();
+    total += area;
+    triangles.push({ at: i, area: total });
+  }
+
+  const random = createRandom(7);
+  const count = FUR_STRANDS * 3;
+  const out = {
+    position: new Float32Array(count * 3),
+    normal: new Float32Array(count * 3),
+    uv: new Float32Array(count * 2),
+    shade: new Float32Array(count),
+    skinIndex: new Uint16Array(count * 4),
+    skinWeight: new Float32Array(count * 4),
+  };
+  const [p, n, side, tip, back] = Array.from({ length: 5 }, () => new Vector3());
+  for (let s = 0; s < FUR_STRANDS; s++) {
+    const pick = random() * total;
+    let low = 0;
+    let high = triangles.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (triangles[middle].area < pick) low = middle + 1;
+      else high = middle;
+    }
+    const vertices = [0, 1, 2].map((k) => index.getX(triangles[low].at + k));
+    let [a, b] = [random(), random()];
+    if (a + b > 1) [a, b] = [1 - a, 1 - b];
+    const weights = [1 - a - b, a, b];
+    p.set(0, 0, 0);
+    n.set(0, 0, 0);
+    vertices.forEach((v, k) => {
+      p.addScaledVector(corner[k].fromBufferAttribute(position, v), weights[k]);
+      n.addScaledVector(corner[k].fromBufferAttribute(normal, v), weights[k]);
+    });
+    n.normalize();
+    const joint = skinIndex.getX(vertices[0]);
+    const long = length[joint] * (0.55 + 0.9 * random());
+    back.set(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(0.9);
+    tip.copy(n).add(back).normalize().multiplyScalar(long).add(p);
+    side.set(random() - 0.5, random() - 0.5, random() - 0.5).cross(n).normalize().multiplyScalar(0.0034 * unit);
+    const shade = 0.35 + 0.65 * random();
+    [p.clone().add(side), p.clone().sub(side), tip].forEach((v, k) => {
+      const at = s * 3 + k;
+      v.toArray(out.position, at * 3);
+      n.toArray(out.normal, at * 3);
+      out.shade[at] = shade * (k === 2 ? 1.25 : 0.55);
+      for (let c = 0; c < 4; c++) {
+        out.skinIndex[at * 4 + c] = skinIndex.getComponent(vertices[0], c);
+        out.skinWeight[at * 4 + c] = skinWeight.getComponent(vertices[0], c);
+      }
+    });
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(out.position, 3));
+  geometry.setAttribute("normal", new BufferAttribute(out.normal, 3));
+  geometry.setAttribute("uv", new BufferAttribute(out.uv, 2));
+  geometry.setAttribute("shade", new BufferAttribute(out.shade, 1));
+  geometry.setAttribute("skinIndex", new BufferAttribute(out.skinIndex, 4));
+  geometry.setAttribute("skinWeight", new BufferAttribute(out.skinWeight, 4));
+  const fur = new SkinnedMesh(geometry, createInk({ tone: 1.35, rim: 1.1, shaded: true }));
+  fur.bind(body.skeleton, body.bindMatrix);
+  return fur;
+}
+
+export async function loadMoth(url: string) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(url);
+  const model = gltf.scene;
+  const mixer = new AnimationMixer(model);
+  mixer.clipAction(gltf.animations[0]).play();
+  mixer.setTime(OPEN);
+  model.updateMatrixWorld(true);
+
+  const skins: SkinnedMesh[] = [];
+  model.traverse((node) => {
+    if (node instanceof SkinnedMesh) skins.push(node);
+  });
+  const source = skins[0].material as MeshStandardMaterial;
+  const map = source.map!;
+  map.colorSpace = NoColorSpace;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  const wingInk = createInk({ map, rim: 0.55 });
+  const bodyInk = createInk({ map, rim: 0.8 });
+  // The body, legs and antennae are one mesh, and by far the most detailed.
+  const body = skins.reduce((a, b) => (b.geometry.index!.count > a.geometry.index!.count ? b : a));
+  for (const mesh of skins) {
+    mesh.material = mesh === body ? bodyInk : wingInk;
+    mesh.frustumCulled = false;
+  }
+  source.dispose();
+  const fur = createFur(body);
+  fur.frustumCulled = false;
+  body.parent!.add(fur);
+
+  // Turn the model so the head points to +Z, the back to +Y, and centre the
+  // thorax, so shots can be written in plain directions.
+  const bone = (pattern: RegExp) => {
+    const found = body.skeleton.bones.find((b) => pattern.test(b.name));
+    if (!found) throw new Error(`Moth bone missing: ${pattern}`);
+    return found.getWorldPosition(new Vector3());
+  };
+  const thorax = bone(/^Thorax/);
+  const forward = bone(/^Head/).sub(bone(/^Abdomen_4/)).normalize();
+  const across = bone(/^Wing_F_1_R/).sub(thorax);
+  across.addScaledVector(forward, -across.dot(forward)).normalize();
+  const up = new Vector3().crossVectors(forward, across);
+  // The wing roots sit above the thorax joint, which settles which way is up.
+  if (up.dot(bone(/^Wing_F_1_R/).sub(bone(/^M_Femur_R/))) < 0) up.negate();
+  across.crossVectors(up, forward);
+  const align = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(across, up, forward)).invert();
+  const rig = new Group().add(model);
+  model.position.sub(thorax);
+  rig.quaternion.copy(align);
+  const root = new Group().add(rig);
+  root.updateMatrixWorld(true);
+  const bounds = new Box3();
+  for (const mesh of skins) {
+    mesh.computeBoundingBox();
+    bounds.union(mesh.boundingBox!.clone().applyMatrix4(mesh.matrixWorld));
+  }
+  rig.scale.setScalar(HALF_SPAN / Math.max(bounds.max.x, -bounds.min.x));
+  root.updateMatrixWorld(true);
+
+  const wings: WingRoot[] = [];
+  const antennae: { bone: Object3D; animated: Quaternion; phase: number }[] = [];
+  model.traverse((node) => {
+    if (/^Wing_H?F_1_R/.test(node.name)) {
+      wings.push({
+        bone: node,
+        animated: node.quaternion.clone(),
+        side: node.getWorldPosition(new Vector3()).x > 0 ? 1 : -1,
+        hind: node.name.startsWith("Wing_HF"),
+      });
+    }
+    if (/^Antenna_1_/.test(node.name)) {
+      antennae.push({ bone: node, animated: node.quaternion.clone(), phase: node.name.includes("_R") ? 0 : 1.3 });
+    }
+  });
+
+  const toParent = new Matrix4();
+  const axis = new Vector3();
+  const turn = new Quaternion();
+  /** Rotates a bone around an axis given in the moth's own directions. */
+  const rotate = (node: Object3D, x: number, y: number, z: number, angle: number) => {
+    toParent.copy(root.matrixWorld).invert().multiply(node.parent!.matrixWorld);
+    // The left wings hang from a mirrored parent, where turns run backwards.
+    const direction = Math.sign(toParent.determinant());
+    axis.set(x, y, z).transformDirection(toParent.invert()).multiplyScalar(direction);
+    node.quaternion.premultiply(turn.setFromAxisAngle(axis.normalize(), angle));
+  };
+
+  return {
+    root,
+
+    /** `clock` is the moment in the wing beat clip, 0 to 1. */
+    pose({ clock, fold, lift, twitch }: { clock: number; fold: number; lift: number; twitch: number }) {
+      // Undo last frame's turns first: the mixer skips values that did not change.
+      for (const { bone: node, animated } of [...wings, ...antennae]) node.quaternion.copy(animated);
+      mixer.setTime(clock);
+      for (const part of [...wings, ...antennae]) part.animated.copy(part.bone.quaternion);
+      root.updateMatrixWorld(true);
+      for (const { bone: node, side, hind } of wings) {
+        rotate(node, 0, 0, 1, side * lift);
+        rotate(node, 0, 1, 0, side * fold * (hind ? FOLD.hind : FOLD.fore));
+      }
+      for (const { bone: node, phase } of antennae) {
+        node.scale.setScalar(ANTENNA_SCALE);
+        rotate(node, 0, 1, 0, Math.sin(twitch + phase) * 0.07);
+      }
+    },
+
+    light(value: number) {
+      for (const ink of [wingInk, bodyInk, fur.material]) (ink as typeof wingInk).uniforms.light.value = value;
+    },
+
+    dispose() {
+      mixer.stopAllAction();
+      mixer.uncacheRoot(model);
+      map.dispose();
+      root.traverse((node) => {
+        if (node instanceof Mesh) {
+          node.geometry.dispose();
+          node.material.dispose();
+        }
+        if (node instanceof SkinnedMesh) node.skeleton.dispose();
+      });
+    },
+  };
+}
+
+/** How far the wings sweep back when folded, in radians. */
+const FOLD = { fore: 1.35, hind: 0.8 };
+
+export type Moth = Awaited<ReturnType<typeof loadMoth>>;
