@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
-import { defaultServiceIndex, services } from "@/lib/site";
+import { services } from "@/lib/site";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
 /**
@@ -14,11 +14,15 @@ const BELOW_TITLE = new Set<string>(["custom-software"]);
 
 /**
  * Figma "03 · What we do".
- * Desktop: one active row at a time; hover, focus or click switches it.
+ * Desktop: every row is dimmed until it is hovered (or reached with the
+ * keyboard); it lights up while the pointer is on it and dims again after.
  * Mobile: all three rows fully shown, no interaction.
  */
 export function Services() {
-  const [active, setActive] = useState<number>(defaultServiceIndex);
+  const [hovered, setHovered] = useState<number | null>(null);
+  // Keyboard focus lights a row up too, so it is not a mouse-only feature.
+  const [focused, setFocused] = useState<number | null>(null);
+  const active = hovered ?? focused;
   const interactive = useMediaQuery("(min-width: 768px)", true);
 
   return (
@@ -45,7 +49,8 @@ export function Services() {
                 className="svc-row"
                 data-active={isActive ? "" : undefined}
                 data-layout={BELOW_TITLE.has(service.id) ? "below" : "beside"}
-                onMouseEnter={interactive ? () => setActive(i) : undefined}
+                onMouseEnter={interactive ? () => setHovered(i) : undefined}
+                onMouseLeave={interactive ? () => setHovered(null) : undefined}
               >
                 <div className="flex items-start">
                   <span className="svc-num type-label">
@@ -57,8 +62,12 @@ export function Services() {
                         type="button"
                         aria-expanded={isActive}
                         aria-controls={panelId}
-                        onFocus={() => setActive(i)}
-                        onClick={() => setActive(i)}
+                        onFocus={(event) => {
+                          if (event.currentTarget.matches(":focus-visible")) {
+                            setFocused(i);
+                          }
+                        }}
+                        onBlur={() => setFocused(null)}
                         className="cursor-default text-left"
                       >
                         {service.title}

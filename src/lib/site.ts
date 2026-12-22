@@ -46,9 +46,6 @@ export const services = [
   },
 ] as const;
 
-/** "Online stores" is the active row by default. */
-export const defaultServiceIndex = 1;
-
 export const founder = {
   name: "Anis Rashiti",
   title: "Founder, NALT Studio",

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B — Drawing sheet · NALT concept</title>
+<link rel="stylesheet" href="../base.css">
+<style>
+  :root { --guide: rgb(239 236 229 / 0.035); }
+  body { padding: clamp(10px, 1.4vw, 20px); }
+
+  .sheet {
+    position: relative;
+    border: 1px solid var(--line);
+    padding: 0 clamp(20px, 3vw, 44px);
+    background-image: repeating-linear-gradient(90deg, transparent 0 calc((100% - 1px) / 12), var(--guide) calc((100% - 1px) / 12) calc((100% - 1px) / 12 + 1px));
+    background-origin: content-box;
+    background-clip: content-box;
+  }
+  .reg { position: absolute; width: 18px; height: 18px; pointer-events: none; }
+  .reg::before, .reg::after { content: ""; position: absolute; background: var(--muted); }
+  .reg::before { left: 8.5px; top: 0; width: 1px; height: 18px; }
+  .reg::after { top: 8.5px; left: 0; height: 1px; width: 18px; }
+  .reg.tl { top: -9px; left: -9px; } .reg.tr { top: -9px; right: -9px; }
+  .reg.bl { bottom: -9px; left: -9px; } .reg.br { bottom: -9px; right: -9px; }
+
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.02em; }
+
+  /* Top bar */
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 1px solid var(--line); }
+  .bar .left { display: flex; align-items: center; gap: 40px; }
+  .bar nav ul { display: flex; gap: 28px; font-size: 15px; }
+  .bar nav a { display: inline-block; padding: 12px 0; }
+  .bar a:hover { color: var(--signal); }
+  .bar .sheetno { color: var(--muted); }
+
+  /* First sheet */
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 24px;
+    min-height: calc(100svh - 120px);
+    padding: clamp(28px, 3.5vw, 52px) 0 32px;
+  }
+  .hero .copy { grid-column: 1 / span 5; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
+  .hero h1 { font-size: clamp(2.75rem, 5.4vw, 5rem); line-height: 1.0; letter-spacing: -0.035em; font-weight: 500; }
+  .hero h1 span { display: block; color: var(--muted); }
+  .hero .intro { font-size: 1.1875rem; line-height: 1.45; max-width: 34ch; }
+  .hero .intro + .intro { color: var(--muted); margin-top: 12px; }
+
+  figure { grid-column: 6 / span 7; margin: 0; display: grid; grid-template-rows: 1fr auto; }
+  figure svg { width: 100%; height: auto; max-height: 50vh; overflow: visible; }
+  figcaption { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); }
+  figcaption b { color: var(--ivory); font-weight: 500; }
+
+  .d { fill: none; stroke: var(--ivory); }
+  .d-main { stroke-width: 1.2; }
+  .d-edge { stroke: var(--signal); stroke-width: 2; }
+  .d-dim { stroke: var(--muted); stroke-width: 0.8; }
+  .d-guide { stroke: var(--line); stroke-width: 0.8; stroke-dasharray: 6 6; }
+  .t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .t-strong { fill: var(--ivory); }
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 900ms var(--ease) forwards; }
+  .draw.d-guide { stroke-dasharray: 6 6; stroke-dashoffset: 0; animation: fade 600ms ease forwards; opacity: 0; }
+  .late { opacity: 0; animation: fade 500ms ease 1100ms forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+
+  /* Title block */
+  .titleblock {
+    grid-column: 6 / span 7;
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line);
+  }
+  .titleblock div { padding: 12px 14px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 64px; display: grid; align-content: space-between; gap: 6px; }
+  .titleblock div:nth-child(4n) { border-right: 0; }
+  .titleblock div:nth-last-child(-n + 4) { border-bottom: 0; }
+  .titleblock dt { color: var(--muted); }
+  .titleblock dd { font-size: 15px; }
+  .titleblock .wide { grid-column: span 2; }
+  .titleblock .live { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px rgb(255 77 0 / 0.15); flex: none; }
+  .titleblock a:hover { color: var(--signal); }
+
+  /* Sheets below */
+  .sheet-head { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0; border-top: 1px solid var(--line); margin-top: clamp(64px, 8vw, 120px); }
+  .sheet-head h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); letter-spacing: -0.03em; font-weight: 500; }
+  .sheet-head span { color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-weight: 400; color: var(--muted); padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 22px 16px 22px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .parts td:nth-child(2) { font-size: clamp(1.5rem, 2.4vw, 2.25rem); letter-spacing: -0.03em; font-weight: 500; line-height: 1.1; width: 30%; }
+  .parts td:nth-child(3) { font-size: 1.125rem; line-height: 1.45; width: 36%; }
+  .parts td:nth-child(4) { color: var(--muted); }
+  .parts tr:hover td:first-child { color: var(--signal); }
+  .projects td { color: var(--muted); }
+  .projects td:nth-child(2) { color: var(--ivory); }
+  .note { color: var(--muted); font-size: 13px; padding-top: 12px; }
+
+  .contact { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding: clamp(32px, 4vw, 56px) 0 clamp(48px, 6vw, 80px); }
+  .contact p { grid-column: 1 / span 6; font-size: clamp(1.75rem, 3.2vw, 3rem); letter-spacing: -0.03em; line-height: 1.08; font-weight: 500; }
+  .contact p span { color: var(--muted); display: block; }
+  .contact .block { grid-column: 8 / span 5; align-self: end; border: 1px solid var(--line); display: grid; grid-template-columns: 96px 1fr; }
+  .contact img { width: 96px; height: 120px; object-fit: cover; filter: grayscale(1); border-right: 1px solid var(--line); }
+  .contact .who { padding: 14px 16px; display: grid; align-content: space-between; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; background: var(--ivory); color: var(--ground); font-weight: 500; border-radius: 2px; }
+  .btn:hover { background: var(--signal); color: var(--ground); }
+  .who .row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .who .row a:last-child:hover { color: var(--signal); }
+
+  footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 56px; align-items: center; border-top: 1px solid var(--line); color: var(--muted); }
+  footer ul { display: flex; gap: 24px; }
+  footer a { display: inline-block; padding: 12px 0; }
+  footer a:hover { color: var(--ivory); }
+
+  @media (max-width: 767px) {
+    .sheet { background-image: none; }
+    .bar nav { display: none; }
+    .hero { display: flex; flex-direction: column; min-height: 0; gap: 32px; padding-top: 28px; }
+    figure { order: -1; }
+    figcaption { flex-direction: column; gap: 4px; }
+    .titleblock { grid-template-columns: 1fr 1fr; margin-top: 0; }
+    .titleblock div:nth-child(4n) { border-right: 1px solid var(--line); }
+    .titleblock div:nth-child(2n) { border-right: 0; }
+    .titleblock div:nth-last-child(-n + 4) { border-bottom: 1px solid var(--line); }
+    .titleblock div:last-child { border-bottom: 0; }
+    .titleblock .wide { grid-column: span 2; border-right: 0; }
+    .parts th:nth-child(4), .parts td:nth-child(4), .projects th:nth-child(3), .projects td:nth-child(3) { display: none; }
+    .parts td:nth-child(2) { width: auto; }
+    .contact { display: block; }
+    .contact .block { margin-top: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <span class="reg tl"></span><span class="reg tr"></span><span class="reg bl"></span><span class="reg br"></span>
+
+  <header class="bar">
+    <div class="left">
+      <a href="#" aria-label="NALT Studio, home">
+        <svg width="65" height="21" viewBox="0 0 64.8793 20.5882" aria-hidden="true"><path d="M11.0469 16.1568V4.81304H12.665V18.1822H10.6855L1.61816 6.83745V18.1822H0V4.81304H1.98047L11.0469 16.1568ZM43.3486 16.563H52.2842V18.1822H41.7295V4.81304H43.3486V16.563ZM59.3555 18.1822H57.7373V6.4312H52.2139V4.81304H64.8789V6.4312H59.3555V18.1822Z" fill="#EFECE5"/><path d="M14.9169 20.5882L27.1976 0L39.4783 20.5882H35.679L27.1976 6.36914L18.7162 20.5882H14.9169Z" fill="#FF4D00"/></svg>
+      </a>
+      <nav aria-label="Main"><ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+    </div>
+    <span class="mono sheetno">Sheet 01 of 03</span>
+  </header>
+
+  <main>
+    <section class="hero" id="about">
+      <div class="copy">
+        <h1>We’re NALT <span>Software studio in Prishtina</span></h1>
+        <div>
+          <p class="intro">We design and build websites, stores and software for companies with somewhere to go.</p>
+          <p class="intro">One small team, strategy to code.</p>
+        </div>
+      </div>
+
+      <figure>
+        <svg viewBox="-90 -50 540 430" role="img" aria-labelledby="fig1">
+          <title id="fig1">Construction drawing of the NALT chevron with its dimensions</title>
+          <line class="d d-guide draw" x1="174.533" y1="-40" x2="174.533" y2="330"/>
+          <line class="d d-guide draw" x1="-60" y1="292.6" x2="420" y2="292.6"/>
+          <line class="d d-guide draw" x1="-60" y1="90.518" x2="420" y2="90.518"/>
+          <path class="d d-main draw" pathLength="1" d="M0 292.6L174.533 0L349.067 292.6H295.072L174.533 90.5184L54.995 292.6Z"/>
+          <line class="d d-edge draw" pathLength="1" style="animation-delay:500ms" x1="174.533" y1="0" x2="349.067" y2="292.6"/>
+          <g class="late">
+            <line class="d d-dim" x1="0" y1="345" x2="349.067" y2="345"/>
+            <line class="d d-dim" x1="0" y1="336" x2="0" y2="354"/><line class="d d-dim" x1="349.067" y1="336" x2="349.067" y2="354"/>
+            <text class="t t-strong" x="174.5" y="368" text-anchor="middle">349.07</text>
+            <line class="d d-dim" x1="-45" y1="0" x2="-45" y2="292.6"/>
+            <line class="d d-dim" x1="-54" y1="0" x2="-36" y2="0"/><line class="d d-dim" x1="-54" y1="292.6" x2="-36" y2="292.6"/>
+            <text class="t t-strong" x="-58" y="150" text-anchor="middle" transform="rotate(-90 -58 150)">292.60</text>
+            <path class="d d-dim" d="M64 292.6A64 64 0 0 0 32.8 237.6"/>
+            <text class="t t-strong" x="74" y="268">59.2°</text>
+            <line class="d d-dim" x1="295.072" y1="315" x2="349.067" y2="315"/>
+            <text class="t" x="322" y="332" text-anchor="middle">54.00</text>
+            <circle cx="174.533" cy="0" r="4" class="d d-dim"/>
+            <line class="d d-dim" x1="180" y1="-6" x2="232" y2="-30"/>
+            <text class="t" x="238" y="-28">apex</text>
+            <text class="t" x="426" y="88" text-anchor="end">inner apex 90.52</text>
+            <text class="t" x="426" y="286" text-anchor="end">base</text>
+          </g>
+        </svg>
+        <figcaption class="mono"><span><b>Fig. 1</b> The NALT chevron, from the logo’s own geometry</span><span>Units: logo path units</span></figcaption>
+      </figure>
+
+      <dl class="titleblock mono" aria-label="Studio details">
+        <div><dt>Studio</dt><dd>NALT Studio</dd></div>
+        <div><dt>Drawn by</dt><dd>Anis Rashiti</dd></div>
+        <div class="wide"><dt>Location</dt><dd>Prishtina, 42.66° N 21.17° E</dd></div>
+        <div><dt>Local time</dt><dd><time data-clock>--:--</time></dd></div>
+        <div class="wide"><dt>Status</dt><dd class="live"><span class="dot" aria-hidden="true"></span>Available for new projects</dd></div>
+        <div><dt>Contact</dt><dd><a href="mailto:hello@nalt.studio">hello@nalt.studio</a></dd></div>
+      </dl>
+    </section>
+
+    <section id="services" aria-labelledby="parts-h">
+      <div class="sheet-head"><h2 id="parts-h">What we build</h2><span class="mono">Sheet 02 of 03, parts list</span></div>
+      <table class="parts">
+        <thead class="mono"><tr><th>Item</th><th>Service</th><th>Function</th><th>Includes</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">P1</td><td>Websites</td><td>Fast, clear websites that turn visitors into enquiries.</td><td>Company sites, landing pages, portfolios</td></tr>
+          <tr><td class="mono">P2</td><td>Online stores</td><td>Sell your products online, from browsing to payment.</td><td>Fashion, jewellery, food ordering</td></tr>
+          <tr><td class="mono">P3</td><td>Custom software</td><td>Tools built around how your business actually works.</td><td>Booking, dashboards, internal tools</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="work-h">
+      <div class="sheet-head"><h2 id="work-h">Projects</h2><span class="mono">Sheet 03 of 03, register</span></div>
+      <table class="projects">
+        <thead class="mono"><tr><th>No.</th><th>Project</th><th>Type</th><th>Year</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">01</td><td>Project title</td><td>Online store</td><td class="mono">2026</td></tr>
+          <tr><td class="mono">02</td><td>Project title</td><td>Website</td><td class="mono">2026</td></tr>
+          <tr><td class="mono">03</td><td>Project title</td><td>Custom software</td><td class="mono">2025</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Placeholder rows. Real projects are added as clients agree to be shown.</p>
+    </section>
+
+    <section class="contact" id="contact">
+      <p>Have a project in mind? <span>Get in contact and let’s build what comes next.</span></p>
+      <div class="block">
+        <img src="../../../public/founder.png" alt="Anis Rashiti">
+        <div class="who">
+          <div><div>Anis Rashiti</div><div class="mono" style="color:var(--muted)">Founder, NALT Studio</div></div>
+          <div class="row"><a class="btn" href="mailto:hello@nalt.studio">Get in touch</a><a href="mailto:hello@nalt.studio">hello@nalt.studio</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>© 2026 NALT Studio</span>
+    <ul><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li><li><a href="#">Privacy</a></li></ul>
+  </footer>
+</div>
+<script>
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Belgrade", hour: "2-digit", minute: "2-digit" });
+  const tick = () => document.querySelectorAll("[data-clock]").forEach((el) => (el.textContent = fmt.format(new Date())));
+  tick(); setInterval(tick, 15000);
+</script>
+</body>
+</html>

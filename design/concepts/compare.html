@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NALT — three directions (Gate 1)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 40px var(--margin) 80px; }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); letter-spacing: -0.03em; font-weight: 500; }
+  header p { color: var(--muted); max-width: 60ch; }
+  section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .head h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -0.025em; font-weight: 500; }
+  .head h2 span { color: var(--muted); }
+  .head p { color: var(--muted); max-width: 70ch; flex: 1 1 420px; }
+  .shots { display: grid; grid-template-columns: 1fr 260px; gap: 20px; align-items: start; }
+  .shots figure { margin: 0; }
+  .shots img { width: 100%; border: 1px solid var(--line); }
+  .shots figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; }
+  .links a { display: inline-block; padding: 10px 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+  .links a:hover { color: var(--signal); text-decoration-color: var(--signal); }
+  .pick { color: var(--signal); font-size: 14px; }
+  @media (max-width: 900px) { .shots { grid-template-columns: 1fr; } .shots figure:last-child { max-width: 260px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three directions for nalt.studio</h1>
+  <p>Gate 1: pick one (or name what to combine). First screen at 1440 and 390 below; open each page to scroll it and try the motion. Same brand, copy and fonts in all three. Full write-up: design/concepts.md.</p>
+</header>
+
+<section>
+  <div class="head">
+    <h2>A <span>Full measure</span></h2>
+    <p>The wordmark is the hero, set at the full width of the page. Everything else is plain sentences and ruled facts. Most direct and cheapest to build. Note: the orange chevron at this size is a large orange area, which the brand rules currently forbid.</p>
+  </div>
+  <div class="shots">
+    <figure><img src="../../artifacts/screenshots/concepts-v1/a-full-measure-first-1440.png" alt="Direction A first screen at 1440"><figcaption>Desktop, 1440</figcaption></figure>
+    <figure><img src="../../artifacts/screenshots/concepts-v1/a-full-measure-first-390.png" alt="Direction A first screen at 390"><figcaption>Mobile, 390</figcaption></figure>
+  </div>
+  <div class="links"><a href="a-full-measure/index.html">Open page A</a><a href="../../artifacts/screenshots/concepts-v1/a-full-measure-page-1440.png">Full page, desktop</a><a href="../../artifacts/screenshots/concepts-v1/a-full-measure-page-390.png">Full page, mobile</a></div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>B <span>Drawing sheet</span> <span class="pick">· recommended</span></h2>
+    <p>The site as a technical drawing of the studio: the chevron as measured construction geometry (it draws itself on load), a title block with live time and status, services as a parts list, projects as a register. "Technical Craft" made literal, and grown from NALT's own mark.</p>
+  </div>
+  <div class="shots">
+    <figure><img src="../../artifacts/screenshots/concepts-v1/b-drawing-sheet-first-1440.png" alt="Direction B first screen at 1440"><figcaption>Desktop, 1440</figcaption></figure>
+    <figure><img src="../../artifacts/screenshots/concepts-v1/b-drawing-sheet-first-390.png" alt="Direction B first screen at 390"><figcaption>Mobile, 390</figcaption></figure>
+  </div>
+  <div class="links"><a href="b-drawing-sheet/index.html">Open page B</a><a href="../../artifacts/screenshots/concepts-v1/b-drawing-sheet-page-1440.png">Full page, desktop</a><a href="../../artifacts/screenshots/concepts-v1/b-drawing-sheet-page-390.png">Full page, mobile</a></div>
+</section>
+
+<section>
+  <div class="head">
+    <h2>C <span>Through the chevron</span></h2>
+    <p>The chevron as architecture: a huge matte gate with an orange edge frames "We're NALT", and scrolling carries you through it. Boldest and closest in spirit to the current site; most motion and performance work.</p>
+  </div>
+  <div class="shots">
+    <figure><img src="../../artifacts/screenshots/concepts-v1/c-through-the-chevron-first-1440.png" alt="Direction C first screen at 1440"><figcaption>Desktop, 1440 (scroll the page to see the pass-through)</figcaption></figure>
+    <figure><img src="../../artifacts/screenshots/concepts-v1/c-through-the-chevron-first-390.png" alt="Direction C first screen at 390"><figcaption>Mobile, 390 (static on phones)</figcaption></figure>
+  </div>
+  <div class="links"><a href="c-through-the-chevron/index.html">Open page C</a><a href="../../artifacts/screenshots/concepts-v1/c-through-the-chevron-page-1440.png">Full page, desktop</a><a href="../../artifacts/screenshots/concepts-v1/c-through-the-chevron-page-390.png">Full page, mobile</a></div>
+</section>
+</body>
+</html>

@@ -10,3 +10,10 @@ npm-debug.log*
 *.tsbuildinfo
 next-env.d.ts
 /.shots/
+
+# design workflow
+/artifacts/
+/design/references/
+
+# large source files, not shipped
+/assets-source/
