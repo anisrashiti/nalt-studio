@@ -1,14 +1,12 @@
-// Screenshot helper for comparing the build with the Figma frames.
+// Screenshot helper for checking the build at each width.
 //
 //   node scripts/shots.mjs                      full page at 1440 and 390
 //   node scripts/shots.mjs --widths 360,768     other widths
 //   node scripts/shots.mjs --selector "#services" --name services
 //   node scripts/shots.mjs --reduced            emulate prefers-reduced-motion
-//   node scripts/shots.mjs --intro              keep the intro animation
 //   node scripts/shots.mjs --click "text=Menu"  click something first
-//   node scripts/shots.mjs --hover "#services li:nth-child(1)"
+//   node scripts/shots.mjs --hover "#work li:nth-child(1)"
 //   node scripts/shots.mjs --viewport           viewport only, not full page
-//   node scripts/shots.mjs --frames 500,1500,2500   intro frames at these times (ms)
 //
 // Uses the installed Chrome, so no browser download is needed.
 
@@ -31,9 +29,8 @@ const outDir = opt("out", ".shots");
 const clickTarget = opt("click", null);
 const hoverTarget = opt("hover", null);
 const wait = Number(opt("wait", "600"));
-const frames = opt("frames", null)?.split(",").map(Number);
 
-const heights = { 360: 780, 390: 844, 768: 1024, 1024: 768, 1440: 900 };
+const heights = { 360: 780, 390: 844, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
@@ -47,33 +44,7 @@ for (const width of widths) {
     isMobile: mobile,
     reducedMotion: flag("reduced") ? "reduce" : "no-preference",
   });
-  if (!flag("intro") && !frames) {
-    await context.addInitScript(() => {
-      try {
-        sessionStorage.setItem("nalt-intro", "1");
-      } catch {}
-    });
-  }
-
   const page = await context.newPage();
-
-  // Intro frames: screenshots at fixed times after the intro starts playing.
-  if (frames) {
-    await page.goto(url, { waitUntil: "commit" });
-    await page.waitForFunction(
-      () => document.documentElement.getAttribute("data-intro") === "playing",
-    );
-    const start = Date.now();
-    for (const t of frames) {
-      await page.waitForTimeout(Math.max(0, t - (Date.now() - start)));
-      const file = path.join(outDir, `${name}-${width}-${t}.png`);
-      await page.screenshot({ path: file });
-      console.log(file);
-    }
-    await context.close();
-    continue;
-  }
-
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
 
