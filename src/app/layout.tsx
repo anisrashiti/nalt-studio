@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name}: websites, online stores and custom software`, template: `%s | ${site.name}` },
   description: `${opening.title} ${opening.line}`,
+  openGraph: { type: "website", siteName: site.name, locale: "en", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { colorScheme: "dark" };

@@ -17,8 +17,12 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createInk } from "./ink";
+import { pause } from "./pause";
 
 const FUR_STRANDS = 5200;
+
+/** Strands grown before the browser gets a turn. */
+const FUR_BATCH = 650;
 
 /** The model's antennae are a little small to read as plumes in characters. */
 const ANTENNA_SCALE = 1.45;
@@ -43,7 +47,7 @@ export function createRandom(seed: number) {
 }
 
 /** Grows short strands on the thorax, head and abdomen, skinned like the body. */
-function createFur(body: SkinnedMesh) {
+async function createFur(body: SkinnedMesh) {
   const { position, normal, skinIndex, skinWeight } = body.geometry.attributes;
   const index = body.geometry.index!;
   const furry = body.skeleton.bones.map((bone) => /^(Thorax|Head|Abdomen_[1-4])/.test(bone.name));
@@ -78,6 +82,7 @@ function createFur(body: SkinnedMesh) {
   };
   const [p, n, side, tip, back] = Array.from({ length: 5 }, () => new Vector3());
   for (let s = 0; s < FUR_STRANDS; s++) {
+    if (s % FUR_BATCH === 0) await pause();
     const pick = random() * total;
     let low = 0;
     let high = triangles.length - 1;
@@ -154,7 +159,8 @@ export async function loadMoth(url: string) {
     mesh.frustumCulled = false;
   }
   source.dispose();
-  const fur = createFur(body);
+  const fur = await createFur(body);
+  await pause();
   fur.frustumCulled = false;
   body.parent!.add(fur);
 

@@ -1,8 +1,10 @@
 import { opening } from "@/content/site";
+import { MothStill } from "@/scene/MothStill";
 
 export function Opening() {
   return (
     <section id="top" className="relative flex min-h-svh flex-col justify-end px-gutter pt-[46svh] pb-10 lg:pt-32 lg:pb-24">
+      <MothStill />
       <div data-leave className="relative">
         <h1
           data-quiet

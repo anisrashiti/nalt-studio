@@ -18,7 +18,7 @@ import sharp from "sharp";
 
 const SOURCE = "assets-source/moth/animated_peacock_moth.glb";
 const OUTPUT = "public/models/moth.glb";
-const TEXTURE_SIZE = 1536;
+const TEXTURE_SIZE = 1024;
 
 /** Share of triangles kept. The antennae and legs live in the body mesh. */
 const KEEP = { body: 0.55, wings: 0.3 };

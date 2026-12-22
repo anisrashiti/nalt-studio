@@ -20,6 +20,10 @@ const afterPaint = () =>
     else addEventListener("load", idle, { once: true });
   });
 
+/** False without WebGL, and when the browser would draw it without a graphics card. */
+const webglIsFast = () =>
+  Boolean(document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }));
+
 /**
  * The fixed canvas behind the page. It loads after the text has painted, draws
  * only while the moth is on screen, and leaves the page complete if it fails.
@@ -40,17 +44,22 @@ export function MothScene() {
     let detail = 1;
     let slow = 0;
 
-    const resize = () => {
+    const fit = (to: Stage) => {
       const { clientWidth: width, clientHeight: height } = canvas;
       const [w, h] = width < 768 ? CELLS.small : CELLS.large;
-      stage?.setSize({
+      to.setSize({
         width,
         height,
         pixelRatio: Math.min(devicePixelRatio, 2),
         cell: [w / detail, h / detail],
       });
+    };
+
+    const resize = () => {
+      if (!stage) return;
+      fit(stage);
       // Resizing empties the canvas, so fill it again before the browser paints.
-      if (state.shot.visible > 0) stage?.render(state, 0);
+      if (state.shot.visible > 0) stage.render(state, 0);
     };
 
     const frame = (now: number) => {
@@ -86,7 +95,7 @@ export function MothScene() {
 
     (async () => {
       try {
-        if (!document.createElement("canvas").getContext("webgl2")) return fail();
+        if (!webglIsFast()) return fail();
         await afterPaint();
         const { createStage } = await import("./stage");
         if (gone) return;
@@ -104,6 +113,9 @@ export function MothScene() {
             signal: token("--color-signal"),
           },
         });
+        if (gone) return created.dispose();
+        fit(created);
+        await created.prepare(state);
         if (gone) return created.dispose();
         stage = created;
         resize();

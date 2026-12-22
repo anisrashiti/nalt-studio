@@ -13,9 +13,11 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
   type Camera,
+  type Object3D,
   type Texture,
 } from "three";
 import { createGlyphAtlas, LETTER_LEVEL } from "./glyphs";
+import { pause } from "./pause";
 import type { Rect } from "./state";
 
 const MAX_QUIET = 12;
@@ -104,6 +106,8 @@ void main() {
 export function createCharacterRenderer({ canvas, fontFamily, colours }: CharacterRendererOptions) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: "high-performance" });
   renderer.autoClear = false;
+  // Reading shader errors makes the page wait for the graphics driver.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(0x000000, 1);
 
   const target = { minFilter: NearestFilter, magFilter: NearestFilter, generateMipmaps: false };
@@ -179,6 +183,42 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       settle.uniforms.reset.value = 1;
       // The grid may run a little past the right and top edge of the canvas.
       return { width: (columns * cell[0]) / ratio, height: (rows * cell[1]) / ratio };
+    },
+
+    /**
+     * Gets everything ready for the first frame in short steps. Doing it all in
+     * that frame would block the page while the driver compiles the shaders.
+     */
+    async prepare(scene: Scene, camera: Camera) {
+      const compile = (what: Scene, from: Camera, output: WebGLRenderTarget | null) => {
+        renderer.setRenderTarget(output);
+        // Firefox cannot compile in the background, so it compiles right here.
+        const background = renderer.extensions.has("KHR_parallel_shader_compile");
+        return background ? renderer.compileAsync(what, from) : renderer.compile(what, from);
+      };
+      const ready = [compile(scene, camera, light)];
+      for (const [material, output] of [[settle, settled], [characters, null]] as const) {
+        screen.material = material;
+        ready.push(compile(screenScene, screenCamera, output));
+      }
+      await Promise.all(ready);
+
+      const parts: { object: Object3D; visible: boolean }[] = [];
+      scene.traverse((object) => {
+        if ("geometry" in object) parts.push({ object, visible: object.visible });
+      });
+      for (const part of parts) part.object.visible = false;
+      for (const part of parts) {
+        await pause();
+        part.object.visible = true;
+        renderer.setRenderTarget(light);
+        renderer.render(scene, camera);
+        part.object.visible = false;
+      }
+      for (const part of parts) part.object.visible = part.visible;
+      await pause();
+      pass(settle, settled);
+      await pause();
     },
 
     render(scene: Scene, camera: Camera, delta: number, visible: number, quiet: readonly Rect[]) {

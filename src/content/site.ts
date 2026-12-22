@@ -57,3 +57,41 @@ export const work: { title: string; projects: Project[] } = {
 export const contact = {
   title: "Have a project in mind?",
 } as const;
+
+export const notFound = {
+  title: "This page does not exist.",
+  action: "Back to the homepage",
+} as const;
+
+export const privacy = {
+  title: "Privacy",
+  updated: "Last updated 23 December 2026",
+  sections: [
+    {
+      title: "Visiting this site",
+      paragraphs: [
+        "This site has no cookies, no analytics, no advertising and no forms. Nothing is stored in your browser to recognise you later.",
+        "To send you the page, the server that delivers it receives your IP address and basic details about your browser, as with any website. The fonts and the 3D model come from this site too, so no other company is contacted when you visit.",
+      ],
+    },
+    {
+      title: "Writing to us",
+      paragraphs: [
+        "If you email us, we receive your address and whatever you write. We use them to reply to you and to talk about your project. You can ask us to delete your messages by writing to the same address.",
+      ],
+    },
+  ],
+  credits: {
+    title: "Credits",
+    before: "The moth is based on ",
+    model: {
+      label: "Animated Peacock Moth",
+      href: "https://sketchfab.com/3d-models/animated-peacock-moth-1c3db0798f1c46be9764e99631cbb0a7",
+    },
+    middle: " by ",
+    author: { label: "Osian3D", href: "https://sketchfab.com/OsianOHM" },
+    licenceBefore: ", used under ",
+    licence: { label: "Creative Commons Attribution 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
+    after: ". Modified: simplified, recoloured, and drawn in text characters.",
+  },
+} as const;
