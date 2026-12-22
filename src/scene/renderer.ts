@@ -18,7 +18,7 @@ import {
 import { createGlyphAtlas, LETTER_LEVEL } from "./glyphs";
 import type { Rect } from "./state";
 
-const MAX_QUIET = 6;
+const MAX_QUIET = 12;
 
 export type CharacterRendererOptions = {
   canvas: HTMLCanvasElement;
@@ -91,7 +91,7 @@ void main() {
     vec2 gap = max(max(quiet[i].xy - centre, centre - quiet[i].zw), 0.0);
     cover = max(cover, 1.0 - smoothstep(0.0, 1.0, length(gap / quietEdge)));
   }
-  opacity *= mix(1.0, 0.24, cover);
+  opacity *= mix(1.0, 0.19, cover);
 
   vec3 colour = mix(ink, signal, smoothstep(0.25, 0.6, state.z));
   result = vec4(mix(background, colour, shape * opacity * visible), 1.0);

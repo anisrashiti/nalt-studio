@@ -17,7 +17,6 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createInk } from "./ink";
-import type { Shot } from "./state";
 
 const FUR_STRANDS = 5200;
 
@@ -256,6 +255,6 @@ export async function loadMoth(url: string) {
 }
 
 /** How far the wings sweep back when folded, in radians. */
-const FOLD = { fore: 1.35, hind: 0.8 };
+const FOLD = { fore: 1.16, hind: 0.72 };
 
 export type Moth = Awaited<ReturnType<typeof loadMoth>>;
