@@ -9,7 +9,8 @@ import { gsap, motionAllowed } from "./gsap";
  *
  * [data-leave] fades just before it reaches the menu. For text in a sticky
  * stage, its value names the section whose end releases it. "early" is for the
- * opening, which clears the way for the moth to take off.
+ * opening, which clears the way for the moth to take off. [data-leave-below-lg]
+ * limits it to screens with the logo and Menu across the top.
  *
  * [data-release] is for upright screens, where the moth flies above the text.
  * It fades as soon as its sticky hold ends, so it does not cross the moth.
@@ -25,7 +26,8 @@ export function LeaveAtTop() {
       );
 
     const media = gsap.matchMedia();
-    media.add({ beside: "(orientation: landscape)", stacked: "(orientation: portrait)" }, ({ conditions }) => {
+    const screens = { beside: "(orientation: landscape)", stacked: "(orientation: portrait)", small: "(width < 64rem)" };
+    media.add(screens, ({ conditions }) => {
       // With the still picture there is no moth to make room for, so nothing sticks.
       const stacked = conditions!.stacked && !("still" in document.documentElement.dataset);
       for (const element of gsap.utils.toArray<HTMLElement>("[data-leave]")) {
@@ -33,6 +35,7 @@ export function LeaveAtTop() {
           fade(element, element, () => "top 52%", () => "top 30%");
           continue;
         }
+        if ("leaveBelowLg" in element.dataset && !conditions!.small) continue;
         if (stacked && element.closest("[data-release]")) continue;
         const section = element.dataset.leave?.startsWith("#") && element.dataset.leave;
         const at = (y: number) =>

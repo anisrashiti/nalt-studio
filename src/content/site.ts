@@ -5,13 +5,16 @@ export const site = {
   url: "https://nalt.studio",
   email: "hello@nalt.studio",
   place: "Prishtina, Kosovo",
+  city: "Prishtina",
+  country: "XK",
+  founder: "Anis Rashiti",
   copyright: "© 2026 NALT Studio",
 } as const;
 
 export const navigation = [
   { id: "about", label: "About" },
-  { id: "services", label: "Services" },
   { id: "work", label: "Work" },
+  { id: "services", label: "Services" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -54,8 +57,19 @@ export const work: { title: string; projects: Project[] } = {
   ],
 };
 
+export const howItWorks = {
+  title: "How it works",
+  steps: [
+    { name: "You write to us", line: "Say what you need in your own words. A few sentences are enough." },
+    { name: "We agree on a plan", line: "You know what we will build, what it costs and how long it takes before we start." },
+    { name: "You see it take shape", line: "We show you working versions along the way, so you can still change things." },
+    { name: "It goes live", line: "We put it online and show you how to use it." },
+  ],
+} as const;
+
 export const contact = {
   title: "Have a project in mind?",
+  copy: { idle: "Copy email", done: "Copied", failed: "Could not copy" },
 } as const;
 
 export const notFound = {

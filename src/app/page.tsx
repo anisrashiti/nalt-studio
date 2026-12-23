@@ -7,15 +7,33 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Opening } from "@/components/sections/Opening";
+import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Work } from "@/components/sections/Work";
+import { opening, services, site } from "@/content/site";
 import { MothScene } from "@/scene/MothScene";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+/** Tells search engines who NALT is, where it is and what it does. */
+const business = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.name,
+  url: site.url,
+  email: site.email,
+  logo: `${site.url}/brand/logo.svg`,
+  image: `${site.url}/opengraph-image.jpg`,
+  description: `${opening.title} ${opening.line}`,
+  founder: { "@type": "Person", name: site.founder },
+  address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
+  knowsAbout: services.items.map(({ name }) => name),
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }} />
       <SmoothScroll />
       <LeaveAtTop />
       <MothScene />
@@ -24,8 +42,9 @@ export default function Home() {
       <main className="relative z-10">
         <Opening />
         <About />
-        <Services />
         <Work />
+        <Services />
+        <Process />
         <Contact />
       </main>
       <Footer />

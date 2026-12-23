@@ -1,6 +1,6 @@
 import type { Shot, View } from "./state";
 
-export type SectionId = "top" | "about" | "work" | "contact";
+export type SectionId = "top" | "about" | "work" | "services" | "process" | "contact";
 export type ServiceId = "websites" | "online-stores" | "custom-software";
 
 /**
@@ -27,7 +27,21 @@ const AWAY: Shot = { ...SITTING, mothX: 0.5, mothY: 0.95, mothZ: 4.6, yaw: -0.9,
 /** Head up, back to the camera: the pose that matches the chevron. */
 const FACING = { yaw: 0, pitch: 0, roll: 0 };
 
+const WIDE_VIEW: View = { position: [0, 0.543, 3.255], fov: 35, pan: [0.18, 0.16] };
+const TALL_VIEW: View = { position: [0, 0.508, 6.48], fov: 35, pan: [0.05, 0.2] };
 const LANDING_VIEW: View = { position: [0, 0, 4], fov: 35, pan: [0, 0] };
+
+/** Out through the top before Work, which stays plain black. */
+const leave = (mothX: number, mothY: number): Point[] => [
+  { section: "work", at: -0.22, shot: { mothX, mothY, yaw: 0.2, visible: 1 } },
+  { section: "work", at: -0.21, shot: { visible: 0 } },
+];
+
+/** The scene comes back while the moth is still above the screen. */
+const arrive = (section: SectionId, at: number): Point[] => [
+  { section, at, shot: { visible: 0 } },
+  { section, at: at + 0.01, shot: { visible: 1 } },
+];
 
 const settle: Point[] = [
   { section: "contact", at: 0.69, shot: { ...FACING, land: 1, fold: 0.8, air: 0.3 } },
@@ -40,7 +54,7 @@ export const wide: Film = {
   aspect: 1.6,
   reels: [
     {
-      view: { position: [0, 0.543, 3.255], fov: 35, pan: [0.18, 0.16] },
+      view: WIDE_VIEW,
       start: SITTING,
       points: [
         { section: "top", at: 0, shot: {} },
@@ -50,7 +64,15 @@ export const wide: Film = {
         { section: "about", at: -0.14, shot: { mothX: 0.24, mothY: -0.12, yaw: 0.45, pitch: -0.25, roll: 0.2, place: 0 } },
         { section: "about", at: 0.2, shot: { mothX: 0.25, mothY: 0.04, mothZ: 4.8, yaw: 0.05, roll: 0.1 } },
         { section: "about", at: 0.9, shot: { mothX: 0.23, mothY: 0.1, yaw: -0.25, roll: -0.2 } },
-        { service: "websites", at: -0.35, shot: { mothX: 0.25, mothY: -0.1, mothZ: 4.6, yaw: 0.25, roll: 0.25 } },
+        ...leave(0.3, 0.8),
+      ],
+    },
+    {
+      view: WIDE_VIEW,
+      start: { ...AWAY, mothX: 0.3, mothY: 0.8 },
+      points: [
+        ...arrive("services", -0.48),
+        { service: "websites", at: -0.2, shot: { mothX: 0.25, mothY: 0.3, mothZ: 4.6, yaw: 0.25, pitch: -0.25, roll: 0.25 } },
         { service: "websites", at: 0, shot: { mothX: 0.25, mothY: 0.03, mothZ: 4.8, yaw: -0.15, roll: -0.1 } },
         { service: "websites", at: 0.2, shot: { mothX: 0.2, mothY: 0.1, yaw: -0.5, roll: -0.35 } },
         { service: "websites", at: 0.42, shot: { mothX: 0, mothY: 0.05, mothZ: 4.1, yaw: -0.5, roll: -0.35 } },
@@ -61,16 +83,15 @@ export const wide: Film = {
         { service: "custom-software", at: -0.16, shot: { mothX: 0.2, mothY: -0.07, yaw: 0.45, roll: 0.05 } },
         { service: "custom-software", at: 0.02, shot: { mothX: 0.25, mothY: 0, mothZ: 4.8, yaw: -0.1, roll: -0.1 } },
         { service: "custom-software", at: 0.25, shot: { mothX: 0.23, mothY: 0.08, yaw: -0.3, roll: -0.25, visible: 1 } },
-        { section: "work", at: -0.22, shot: { mothX: 0.04, mothY: 0.76, yaw: -0.2, visible: 1 } },
-        { section: "work", at: -0.21, shot: { visible: 0 } },
+        { section: "process", at: -0.22, shot: { mothX: 0.04, mothY: 0.76, yaw: -0.2, visible: 1 } },
+        { section: "process", at: -0.21, shot: { visible: 0 } },
       ],
     },
     {
       view: LANDING_VIEW,
       start: AWAY,
       points: [
-        { section: "contact", at: -0.43, shot: { visible: 0 } },
-        { section: "contact", at: -0.42, shot: { visible: 1 } },
+        ...arrive("contact", -0.43),
         { section: "contact", at: 0, shot: { mothX: 0.25, mothY: 0.14, mothZ: 4.8, yaw: -0.4, roll: -0.35 } },
         { section: "contact", at: 0.18, shot: { mothX: 0.24, mothY: 0.06, yaw: 0.1, roll: 0.1 } },
         { section: "contact", at: 0.36, shot: { mothX: 0.08, mothY: 0.1, yaw: -0.4, roll: -0.35 } },
@@ -85,7 +106,7 @@ export const tall: Film = {
   aspect: 0.462,
   reels: [
     {
-      view: { position: [0, 0.508, 6.48], fov: 35, pan: [0.05, 0.2] },
+      view: TALL_VIEW,
       start: { ...SITTING, mothX: 0.05, mothY: 0.2, mothZ: 6.5, yaw: -0.077, pitch: -0.386, roll: 0.9 },
       points: [
         { section: "top", at: 0, shot: {} },
@@ -94,8 +115,15 @@ export const tall: Film = {
         { section: "about", at: -0.34, shot: { mothX: -0.04, mothY: -0.06, mothZ: 9.2, yaw: 0.3, roll: 0.2, place: 0.1 } },
         { section: "about", at: 0, shot: { mothX: 0.1, mothY: 0.14, mothZ: 9.4, yaw: 0.35, pitch: -0.25, roll: 0.15, place: 0 } },
         { section: "about", at: 0.95, shot: { mothX: 0.11, mothY: 0.24, yaw: -0.15, roll: -0.15 } },
-        { service: "websites", at: -0.6, shot: { mothX: -0.03, mothY: 0.14, mothZ: 8.6, yaw: -0.5, roll: -0.35 } },
-        { service: "websites", at: -0.35, shot: { mothX: -0.1, mothY: 0.24, mothZ: 9.8, yaw: -0.2, roll: -0.15 } },
+        ...leave(0.1, 0.75),
+      ],
+    },
+    {
+      view: TALL_VIEW,
+      start: { ...AWAY, mothX: 0.1, mothY: 0.75, mothZ: 9.8 },
+      points: [
+        ...arrive("services", -0.6),
+        { service: "websites", at: -0.35, shot: { mothX: -0.1, mothY: 0.24, yaw: -0.2, pitch: -0.25, roll: -0.15 } },
         { service: "websites", at: 0.05, shot: { mothX: -0.1, mothY: 0.17, yaw: 0.25, roll: 0.15 } },
         { service: "online-stores", at: -0.55, shot: { mothX: 0.02, mothY: 0.25, mothZ: 8.1, yaw: 0.5, roll: 0.12 } },
         { service: "online-stores", at: -0.32, shot: { mothX: 0.1, mothY: 0.17, mothZ: 9.8, yaw: 0.2, roll: 0.15 } },
@@ -103,8 +131,8 @@ export const tall: Film = {
         { service: "custom-software", at: -0.55, shot: { mothX: -0.02, mothY: 0.13, mothZ: 8.1, yaw: -0.5, roll: -0.35 } },
         { service: "custom-software", at: -0.32, shot: { mothX: -0.1, mothY: 0.22, mothZ: 9.8, yaw: -0.2, roll: -0.15 } },
         { service: "custom-software", at: 0.05, shot: { mothX: -0.1, mothY: 0.2, yaw: 0.2, roll: 0.15, visible: 1 } },
-        { section: "work", at: -0.31, shot: { mothX: 0.1, mothY: 0.75, yaw: 0.35, visible: 1 } },
-        { section: "work", at: -0.3, shot: { visible: 0 } },
+        { section: "process", at: -0.31, shot: { mothX: 0.1, mothY: 0.75, yaw: 0.35, visible: 1 } },
+        { section: "process", at: -0.3, shot: { visible: 0 } },
       ],
     },
     {
@@ -112,8 +140,7 @@ export const tall: Film = {
       // Comes in from the side, below the title, which has the top of the screen.
       start: { ...AWAY, mothX: 0.95, mothY: -0.16, mothZ: 9.6, yaw: -0.6 },
       points: [
-        { section: "contact", at: -0.31, shot: { visible: 0 } },
-        { section: "contact", at: -0.3, shot: { visible: 1 } },
+        ...arrive("contact", -0.31),
         { section: "contact", at: 0.04, shot: { mothX: 0.1, mothY: 0.04, yaw: -0.4, roll: -0.3 } },
         { section: "contact", at: 0.16, shot: { mothX: -0.05, mothY: 0, yaw: -0.2, roll: -0.15 } },
         { section: "contact", at: 0.36, shot: { mothX: 0.08, mothY: 0.04, yaw: 0.35, roll: 0.2 } },

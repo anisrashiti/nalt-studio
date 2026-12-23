@@ -187,3 +187,28 @@ Both pages were scrolled with the wheel, one frame every 180 pixels. Dragonfly's
 - The moth passes behind faint text for a moment during take-off.
 - On phones the email address passes under the logo while the footer scrolls in. This was already so before this change.
 - Still untested on a real phone and in Safari on an Apple device.
+
+## Stage 7: content order (23 December 2026)
+
+**Contact sheets:** [desktop](build/stage-7/sheet-desktop.webp) and [phone](build/stage-7/sheet-phone.webp), 20 frames each.
+
+The page now reads Opening, About, Work, What we do, How it works, Contact. The menus and the footer follow the same order.
+
+### Review of the work from the planning chat
+
+| Part | Decision |
+| --- | --- |
+| How it works | Kept as it was |
+| Copy email | Kept, one fix. On a page without https the browser has no clipboard, so the button did nothing. It now says "Could not copy" |
+| Contact text fading under the logo on phones | Kept. It fixes a known limit from the last round |
+| Search data | Kept. Every value comes from the site's own copy, and Anis was already named as founder on the old site |
+| Preview on port 3101 | Kept |
+
+### Fixed on the way
+
+- The copy button made Contact too tall for a phone held sideways, which pushed the landing off the screen. That layout is tighter now.
+
+### Decisions
+
+- The flight is cut into three parts: opening and About, the services, and the landing. The moth is away during Work and How it works. Stage 9 replaces this.
+- WhatsApp, project pages and project links are left out, with no placeholders.
