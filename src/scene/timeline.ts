@@ -1,24 +1,24 @@
 import { ScrollTrigger } from "@/components/motion/gsap";
-import { layOut, sample, tall, wide, type Film, type Point, type SectionId, type Track } from "./shots";
-import type { Rect, SceneState, Shot } from "./state";
+import { layOut, sample, tall, wide, type Film, type Point, type Reel, type Track } from "./shots";
+import type { Rect, SceneState } from "./state";
 
 /** When the letters travel and the chevron settles, along the contact section. */
 const LETTERS = { from: 0.18, to: 0.72 };
 const CORNER_A = { from: 0.1, to: 0.35 };
 const CHEVRON = { from: 0.82, to: 0.92 };
 
-const SECTIONS: SectionId[] = ["top", "about", "services", "work", "contact"];
 const between = ({ from, to }: { from: number; to: number }, value: number) =>
   Math.min(1, Math.max(0, (value - from) / (to - from)));
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 
 export function createState(): SceneState {
-  return { shot: { ...wide.reels[0].start }, aspect: wide.aspect, target: null, quiet: [] };
+  const [{ view, start }] = wide.reels;
+  return { view, shot: { ...start }, aspect: wide.aspect, target: null, quiet: [] };
 }
 
 /**
- * The one scroll timeline: camera, moth, wings and the letters of the landing.
+ * The one scroll timeline: the flight, the wings and the letters of the landing.
  * Every value follows from the scroll position alone, so jumping, reloading
  * halfway and scrolling back always give the same picture.
  */
@@ -31,29 +31,38 @@ export function createTimeline(state: SceneState, onChange: () => void) {
   }));
   const cornerA = find('[data-corner="A"]');
   const slotA = find('#contact [data-slot="A"]');
-  const quiet = [...document.querySelectorAll<HTMLElement>("[data-quiet]")];
+  const quiet = [...document.querySelectorAll<HTMLElement>("[data-quiet]")].map((element) => ({
+    element,
+    // Text that has faded out no longer dims the moth behind it.
+    faders: ["[data-leave]", "[data-release]"].flatMap((name) => element.closest<HTMLElement>(name) ?? []),
+  }));
 
   let film: Film = wide;
-  let tracks: Track[] = [];
+  let tracks: { reel: Reel; track: Track }[] = [];
   let contact = { top: 0, travel: 1 };
   let screen = { width: 1, height: 1 };
 
   const measure = () => {
     screen = { width: document.documentElement.clientWidth, height: window.innerHeight };
     film = screen.width > screen.height ? wide : tall;
-    const places = new Map(
-      SECTIONS.map((id) => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        const top = (box?.top ?? 0) + window.scrollY;
-        return [id, { top, travel: Math.max(1, (box?.height ?? 0) - screen.height) }] as const;
-      }),
-    );
-    const position = ({ section, at }: Point) => {
-      const { top, travel } = places.get(section)!;
-      return top + at * (at < 0 ? screen.height : travel);
+    const place = (id: string) => {
+      const box = document.getElementById(id)?.getBoundingClientRect();
+      return { top: (box?.top ?? 0) + window.scrollY, height: box?.height ?? 0 };
     };
-    tracks = film.reels.map((reel) => layOut(reel, position));
-    contact = places.get("contact")!;
+    const span = (id: string) => {
+      const { top, height } = place(id);
+      return { top, travel: Math.max(1, height - screen.height) };
+    };
+    const position = (point: Point) => {
+      if ("service" in point) {
+        const { top, height } = place(point.service);
+        return top + (height - screen.height) / 2 + point.at * screen.height;
+      }
+      const { top, travel } = span(point.section);
+      return top + point.at * (point.at < 0 ? screen.height : travel);
+    };
+    tracks = film.reels.map((reel) => ({ reel, track: layOut(reel, position) }));
+    contact = span("contact");
     for (const letter of letters) {
       if (!letter.corner) continue;
       letter.corner.style.transform = "";
@@ -91,16 +100,21 @@ export function createTimeline(state: SceneState, onChange: () => void) {
 
   const update = () => {
     const y = window.scrollY;
-    const track = tracks.findLast(({ times }) => y >= times[0]) ?? tracks[0];
-    sample(track, y, state.shot as Shot);
+    const { reel, track } = tracks.findLast(({ track: { times } }) => y >= times[0]) ?? tracks[0];
+    sample(track, y, state.shot);
+    state.view = reel.view;
     state.aspect = film.aspect;
     moveLetters((y - contact.top) / contact.travel);
     state.target = slotA?.getBoundingClientRect() ?? null;
     state.quiet =
       state.shot.visible > 0
         ? quiet
-            .map((element) => element.getBoundingClientRect())
-            .filter(({ width, top, bottom }) => width > 0 && bottom > 0 && top < screen.height)
+            .map(({ element, faders }) => {
+              const { x, y, width, height } = element.getBoundingClientRect();
+              const strength = faders.reduce((value, { style }) => value * Number(style.opacity || 1), 1);
+              return { x, y, width, height, strength };
+            })
+            .filter((box) => box.width > 0 && box.y + box.height > 0 && box.y < screen.height && box.strength > 0)
         : [];
     onChange();
   };

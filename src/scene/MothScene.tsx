@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motionAllowed } from "@/components/motion/gsap";
+import { gsap, motionAllowed } from "@/components/motion/gsap";
 import type { Stage } from "./stage";
 import { createState, createTimeline } from "./timeline";
 
@@ -91,6 +91,8 @@ export function MothScene() {
     const timeline = createTimeline(state, wake);
     const fail = () => {
       root.dataset.still = "";
+      // The text goes back to its plain layout, so its fades start over.
+      gsap.matchMediaRefresh();
     };
 
     (async () => {

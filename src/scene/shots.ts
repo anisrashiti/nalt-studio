@@ -1,40 +1,37 @@
-import type { Shot } from "./state";
+import type { Shot, View } from "./state";
 
-export type SectionId = "top" | "about" | "services" | "work" | "contact";
+export type SectionId = "top" | "about" | "work" | "contact";
+export type ServiceId = "websites" | "online-stores" | "custom-software";
 
 /**
- * A named point of the film. `at` runs from 0, when the section reaches the top
- * of the screen, to 1, when its end reaches the bottom. Below 0 it counts
- * screens before the section. Values not named carry on from the point before.
+ * A named point of the flight. In a section, `at` runs from 0, when it reaches
+ * the top of the screen, to 1, when its end reaches the bottom. Below 0 it
+ * counts screens before the section. At a service, 0 is when its text is in the
+ * middle of the screen, and `at` counts screens around that moment. Values not
+ * named carry on from the point before.
  */
-export type Point = { section: SectionId; at: number; shot: Partial<Shot> };
+export type Point = ({ section: SectionId } | { service: ServiceId }) & { at: number; shot: Partial<Shot> };
 
-/** A run of points without a cut. The film cuts only while the screen is black. */
-export type Reel = { start: Shot; points: Point[] };
+/** A flight without a cut. The film cuts only while the screen is black. */
+export type Reel = { view: View; start: Shot; points: Point[] };
 export type Film = { aspect: number; reels: Reel[] };
 
-const PERCHED: Shot = {
-  camX: 0, camY: 0.45, camZ: 2.7, lookX: 0, lookY: 0, lookZ: 0, fov: 35, panX: 0.18, panY: 0.16,
-  mothX: 0, mothY: 0, mothZ: 0, pitch: -0.95, yaw: 3.4, roll: 0.2,
-  fold: 0, beat: 0.4, pace: 0.17, light: 1, place: 0.7, land: 0, visible: 1,
+const SITTING: Shot = {
+  mothX: 0.18, mothY: 0.16, mothZ: 3.3, yaw: -0.165, pitch: -0.435, roll: 0.482,
+  fold: 0, air: 0, place: 0.7, land: 0, visible: 1,
 };
 
-const FLYING: Shot = {
-  ...PERCHED,
-  camX: 0, camY: 0, camZ: 4, panX: 0, panY: 0,
-  mothX: 2.1, mothY: 1.5, mothZ: -1.2, pitch: -0.75, yaw: 3.7, roll: 0.6,
-  beat: 1, pace: 1.5, place: 0.4, visible: 0,
-};
+/** Out of sight above the right corner, before the last flight. */
+const AWAY: Shot = { ...SITTING, mothX: 0.5, mothY: 0.95, mothZ: 4.6, yaw: -0.9, pitch: -0.2, roll: -0.4, air: 1, place: 0 };
 
 /** Head up, back to the camera: the pose that matches the chevron. */
-const FACING = { yaw: Math.PI, pitch: -Math.PI / 2, roll: 0 };
+const FACING = { yaw: 0, pitch: 0, roll: 0 };
 
-const landing: Point[] = [
-  { section: "contact", at: -0.75, shot: {} },
-  { section: "contact", at: -0.35, shot: { visible: 1 } },
-  { section: "contact", at: 0.2, shot: { mothX: 0.9, mothY: 0.55, mothZ: 0, roll: -0.35, yaw: 3.2, pitch: -1, land: 0, fold: 0, place: 0.3 } },
-  { section: "contact", at: 0.62, shot: { ...FACING, land: 1, fold: 0.35, beat: 0.5, pace: 0.9, place: 0 } },
-  { section: "contact", at: 0.78, shot: { fold: 1, beat: 0, pace: 0.2 } },
+const LANDING_VIEW: View = { position: [0, 0, 4], fov: 35, pan: [0, 0] };
+
+const settle: Point[] = [
+  { section: "contact", at: 0.69, shot: { ...FACING, land: 1, fold: 0.8, air: 0.3 } },
+  { section: "contact", at: 0.79, shot: { fold: 1, air: 0 } },
   { section: "contact", at: 0.84, shot: { visible: 1 } },
   { section: "contact", at: 0.93, shot: { visible: 0 } },
 ];
@@ -43,18 +40,44 @@ export const wide: Film = {
   aspect: 1.6,
   reels: [
     {
-      start: PERCHED,
+      view: { position: [0, 0.543, 3.255], fov: 35, pan: [0.18, 0.16] },
+      start: SITTING,
       points: [
         { section: "top", at: 0, shot: {} },
-        { section: "about", at: 0, shot: { camX: 0.25, camY: 0.6, camZ: 0.9, lookX: 0.03, lookY: 0.3, lookZ: 0.1, panX: 0, panY: 0.15, beat: 0.2 } },
-        { section: "about", at: 1, shot: { camX: 0.1, camY: 0.68, camZ: 0.8, lookX: 0, light: 1 } },
-        { section: "services", at: 0, shot: { camX: -0.3, camY: 0.46, camZ: 0.8, lookX: -0.36, lookY: 0.28, lookZ: 0, panY: 0, light: 0.95, beat: 0.08 } },
-        { section: "services", at: 0.45, shot: { camX: -0.5, camY: 0.4, camZ: 0.72, lookX: -0.62, lookY: 0.3, light: 0.92 } },
-        { section: "services", at: 0.88, shot: { camX: -0.95, camY: 0.55, camZ: 0.85, lookX: -0.9, lookY: 0.45, visible: 1 } },
-        { section: "work", at: -0.3, shot: { camX: -1.5, camY: 0.9, camZ: 1.3, lookX: -1.4, lookY: 0.7, visible: 0 } },
+        // Rises as the headline clears, then dives and swings up beside About.
+        { section: "about", at: -0.72, shot: { mothX: 0.08, mothY: 0.2, mothZ: 4.3, yaw: -0.3, pitch: -0.3, roll: -0.1, air: 1, place: 0.4 } },
+        { section: "about", at: -0.4, shot: { mothX: 0.12, mothY: 0, mothZ: 4.6, yaw: 0.35, roll: 0.1, place: 0.1 } },
+        { section: "about", at: -0.14, shot: { mothX: 0.24, mothY: -0.12, yaw: 0.45, pitch: -0.25, roll: 0.2, place: 0 } },
+        { section: "about", at: 0.2, shot: { mothX: 0.25, mothY: 0.04, mothZ: 4.8, yaw: 0.05, roll: 0.1 } },
+        { section: "about", at: 0.9, shot: { mothX: 0.23, mothY: 0.1, yaw: -0.25, roll: -0.2 } },
+        { service: "websites", at: -0.35, shot: { mothX: 0.25, mothY: -0.1, mothZ: 4.6, yaw: 0.25, roll: 0.25 } },
+        { service: "websites", at: 0, shot: { mothX: 0.25, mothY: 0.03, mothZ: 4.8, yaw: -0.15, roll: -0.1 } },
+        { service: "websites", at: 0.2, shot: { mothX: 0.2, mothY: 0.1, yaw: -0.5, roll: -0.35 } },
+        { service: "websites", at: 0.42, shot: { mothX: 0, mothY: 0.05, mothZ: 4.1, yaw: -0.5, roll: -0.35 } },
+        { service: "online-stores", at: -0.16, shot: { mothX: -0.2, mothY: -0.07, yaw: -0.45, roll: -0.2 } },
+        { service: "online-stores", at: 0.02, shot: { mothX: -0.25, mothY: 0.02, mothZ: 5.1, yaw: 0.15, roll: 0.15 } },
+        { service: "online-stores", at: 0.2, shot: { mothX: -0.2, mothY: 0.1, yaw: 0.5, roll: 0.12 } },
+        { service: "online-stores", at: 0.42, shot: { mothX: 0, mothY: 0.05, mothZ: 4.1, yaw: 0.5, roll: 0.12 } },
+        { service: "custom-software", at: -0.16, shot: { mothX: 0.2, mothY: -0.07, yaw: 0.45, roll: 0.05 } },
+        { service: "custom-software", at: 0.02, shot: { mothX: 0.25, mothY: 0, mothZ: 4.8, yaw: -0.1, roll: -0.1 } },
+        { service: "custom-software", at: 0.25, shot: { mothX: 0.23, mothY: 0.08, yaw: -0.3, roll: -0.25, visible: 1 } },
+        { section: "work", at: -0.22, shot: { mothX: 0.04, mothY: 0.76, yaw: -0.2, visible: 1 } },
+        { section: "work", at: -0.21, shot: { visible: 0 } },
       ],
     },
-    { start: FLYING, points: landing },
+    {
+      view: LANDING_VIEW,
+      start: AWAY,
+      points: [
+        { section: "contact", at: -0.43, shot: { visible: 0 } },
+        { section: "contact", at: -0.42, shot: { visible: 1 } },
+        { section: "contact", at: 0, shot: { mothX: 0.25, mothY: 0.14, mothZ: 4.8, yaw: -0.4, roll: -0.35 } },
+        { section: "contact", at: 0.18, shot: { mothX: 0.24, mothY: 0.06, yaw: 0.1, roll: 0.1 } },
+        { section: "contact", at: 0.36, shot: { mothX: 0.08, mothY: 0.1, yaw: -0.4, roll: -0.35 } },
+        { section: "contact", at: 0.52, shot: { mothX: -0.03, mothY: 0.08, yaw: -0.25, roll: -0.15, fold: 0.15, land: 0 } },
+        ...settle,
+      ],
+    },
   ],
 };
 
@@ -62,18 +85,42 @@ export const tall: Film = {
   aspect: 0.462,
   reels: [
     {
-      start: { ...PERCHED, camY: 0.4, camZ: 5.1, yaw: 3.3, pitch: -1.1, roll: 0.75, panX: 0.05, panY: 0.2 },
+      view: { position: [0, 0.508, 6.48], fov: 35, pan: [0.05, 0.2] },
+      start: { ...SITTING, mothX: 0.05, mothY: 0.2, mothZ: 6.5, yaw: -0.077, pitch: -0.386, roll: 0.9 },
       points: [
         { section: "top", at: 0, shot: {} },
-        { section: "about", at: 0, shot: { camX: 0.15, camY: 0.75, camZ: 1.5, lookX: 0, lookY: 0.27, lookZ: 0.1, panX: 0, panY: 0.2, roll: 0.35, beat: 0.2 } },
-        { section: "about", at: 1, shot: { camX: 0, camY: 0.8, camZ: 1.35 } },
-        { section: "services", at: 0, shot: { camX: -0.3, camY: 0.55, camZ: 1.25, lookX: -0.4, lookY: 0.3, lookZ: 0, panY: 0.08, light: 0.95, beat: 0.08 } },
-        { section: "services", at: 0.45, shot: { camX: -0.5, camY: 0.5, camZ: 1.1, lookX: -0.6, lookY: 0.4, light: 0.92 } },
-        { section: "services", at: 0.88, shot: { camX: -0.8, camY: 0.65, camZ: 1.2, lookX: -0.8, lookY: 0.55, visible: 1 } },
-        { section: "work", at: -0.3, shot: { camX: -1.3, camY: 1, camZ: 1.6, lookX: -1.3, lookY: 0.8, visible: 0 } },
+        // Takes off, drops past the headline, and rises again over About.
+        { section: "about", at: -0.72, shot: { mothX: -0.05, mothY: 0.27, mothZ: 8.6, yaw: -0.4, pitch: -0.3, roll: -0.1, air: 1, place: 0.4 } },
+        { section: "about", at: -0.34, shot: { mothX: -0.04, mothY: -0.06, mothZ: 9.2, yaw: 0.3, roll: 0.2, place: 0.1 } },
+        { section: "about", at: 0, shot: { mothX: 0.1, mothY: 0.14, mothZ: 9.4, yaw: 0.35, pitch: -0.25, roll: 0.15, place: 0 } },
+        { section: "about", at: 0.95, shot: { mothX: 0.11, mothY: 0.24, yaw: -0.15, roll: -0.15 } },
+        { service: "websites", at: -0.6, shot: { mothX: -0.03, mothY: 0.14, mothZ: 8.6, yaw: -0.5, roll: -0.35 } },
+        { service: "websites", at: -0.35, shot: { mothX: -0.1, mothY: 0.24, mothZ: 9.8, yaw: -0.2, roll: -0.15 } },
+        { service: "websites", at: 0.05, shot: { mothX: -0.1, mothY: 0.17, yaw: 0.25, roll: 0.15 } },
+        { service: "online-stores", at: -0.55, shot: { mothX: 0.02, mothY: 0.25, mothZ: 8.1, yaw: 0.5, roll: 0.12 } },
+        { service: "online-stores", at: -0.32, shot: { mothX: 0.1, mothY: 0.17, mothZ: 9.8, yaw: 0.2, roll: 0.15 } },
+        { service: "online-stores", at: 0.05, shot: { mothX: 0.1, mothY: 0.24, yaw: -0.25, roll: -0.15 } },
+        { service: "custom-software", at: -0.55, shot: { mothX: -0.02, mothY: 0.13, mothZ: 8.1, yaw: -0.5, roll: -0.35 } },
+        { service: "custom-software", at: -0.32, shot: { mothX: -0.1, mothY: 0.22, mothZ: 9.8, yaw: -0.2, roll: -0.15 } },
+        { service: "custom-software", at: 0.05, shot: { mothX: -0.1, mothY: 0.2, yaw: 0.2, roll: 0.15, visible: 1 } },
+        { section: "work", at: -0.31, shot: { mothX: 0.1, mothY: 0.75, yaw: 0.35, visible: 1 } },
+        { section: "work", at: -0.3, shot: { visible: 0 } },
       ],
     },
-    { start: { ...FLYING, mothX: 1.2, mothY: 1.8 }, points: landing.map((point) => (point.at === 0.2 ? { ...point, shot: { ...point.shot, mothX: 0.35, mothY: 0.5 } } : point)) },
+    {
+      view: LANDING_VIEW,
+      // Comes in from the side, below the title, which has the top of the screen.
+      start: { ...AWAY, mothX: 0.95, mothY: -0.16, mothZ: 9.6, yaw: -0.6 },
+      points: [
+        { section: "contact", at: -0.31, shot: { visible: 0 } },
+        { section: "contact", at: -0.3, shot: { visible: 1 } },
+        { section: "contact", at: 0.04, shot: { mothX: 0.1, mothY: 0.04, yaw: -0.4, roll: -0.3 } },
+        { section: "contact", at: 0.16, shot: { mothX: -0.05, mothY: 0, yaw: -0.2, roll: -0.15 } },
+        { section: "contact", at: 0.36, shot: { mothX: 0.08, mothY: 0.04, yaw: 0.35, roll: 0.2 } },
+        { section: "contact", at: 0.52, shot: { mothX: 0, mothY: -0.08, yaw: 0.1, roll: 0.1, fold: 0.1, land: 0 } },
+        ...settle,
+      ],
+    },
   ],
 };
 
@@ -82,13 +129,18 @@ export type Track = { times: number[]; shots: Shot[] };
 /** Fills in carried values and turns named points into scroll positions. */
 export function layOut({ start, points }: Reel, position: (point: Point) => number): Track {
   const shots: Shot[] = [];
-  for (const { shot } of points) shots.push({ ...(shots.at(-1) ?? start), ...shot });
-  return { times: points.map(position), shots };
+  const times: number[] = [];
+  for (const point of points) {
+    shots.push({ ...(shots.at(-1) ?? start), ...point.shot });
+    // On very low screens two points can land in the wrong order.
+    times.push(Math.max(position(point), (times.at(-1) ?? -Infinity) + 1));
+  }
+  return { times, shots };
 }
 
 /**
  * The shot at one scroll position. A monotone cubic runs through all points, so
- * the camera never stops at a point and never swings past one.
+ * the moth curves from one to the next and never swings past one.
  */
 export function sample({ times, shots }: Track, time: number, out: Shot) {
   const last = times.length - 1;

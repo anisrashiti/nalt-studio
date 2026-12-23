@@ -18,7 +18,7 @@ import {
 } from "three";
 import { createGlyphAtlas, LETTER_LEVEL } from "./glyphs";
 import { pause } from "./pause";
-import type { Rect } from "./state";
+import type { Quiet } from "./state";
 
 const MAX_QUIET = 12;
 
@@ -36,7 +36,8 @@ void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 /**
  * Keeps characters still. A cell keeps its character until the light has
- * clearly moved past the edge of its band, and then not again right away.
+ * clearly moved past the edge of its band, and then not again right away. In
+ * fast flight that would smear the moth into the dark, so it eases off there.
  * x: smoothed light, y: current level, z: orange, w: seconds since change.
  */
 const settleShader = /* glsl */ `
@@ -45,6 +46,7 @@ uniform sampler2D light;
 uniform sampler2D previous;
 uniform float delta;
 uniform float reset;
+uniform float motion;
 out vec4 result;
 const float LEVELS = ${LETTER_LEVEL}.0;
 void main() {
@@ -53,12 +55,13 @@ void main() {
   vec4 before = texelFetch(previous, cell, 0);
   float raw = pow(clamp(now.r, 0.0, 1.0), 0.8) * (LEVELS + 0.6);
   if (reset > 0.5) { result = vec4(raw, floor(raw), now.g, 1.0); return; }
-  float value = mix(before.x, raw, 1.0 - exp(-delta * 22.0));
+  float follow = 1.0 - exp(-delta * mix(22.0, 90.0, motion));
+  float value = mix(before.x, raw, follow);
   float level = before.y;
   float age = before.w + delta;
   bool past = value > level + 1.18 || value < level - 0.18;
-  if (past && age > 0.07) { level = floor(value); age = 0.0; }
-  result = vec4(value, clamp(level, 0.0, LEVELS), mix(before.z, now.g, 1.0 - exp(-delta * 22.0)), min(age, 1.0));
+  if (past && age > 0.07 * (1.0 - motion)) { level = floor(value); age = 0.0; }
+  result = vec4(value, clamp(level, 0.0, LEVELS), mix(before.z, now.g, follow), min(age, 1.0));
 }`;
 
 const characterShader = /* glsl */ `
@@ -71,6 +74,7 @@ uniform vec3 ink;
 uniform vec3 signal;
 uniform float visible;
 uniform vec4 quiet[${MAX_QUIET}];
+uniform float quietStrength[${MAX_QUIET}];
 uniform int quietCount;
 uniform vec2 quietEdge;
 out vec4 result;
@@ -91,7 +95,7 @@ void main() {
   float cover = 0.0;
   for (int i = 0; i < quietCount; i++) {
     vec2 gap = max(max(quiet[i].xy - centre, centre - quiet[i].zw), 0.0);
-    cover = max(cover, 1.0 - smoothstep(0.0, 1.0, length(gap / quietEdge)));
+    cover = max(cover, quietStrength[i] * (1.0 - smoothstep(0.0, 1.0, length(gap / quietEdge))));
   }
   opacity *= mix(1.0, 0.19, cover);
 
@@ -128,6 +132,7 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       previous: { value: null as Texture | null },
       delta: { value: 0 },
       reset: { value: 1 },
+      motion: { value: 0 },
     },
   });
   const characters = new RawShaderMaterial({
@@ -145,6 +150,7 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       signal: { value: srgb(colours.signal) },
       visible: { value: 1 },
       quiet: { value: Array.from({ length: MAX_QUIET }, () => new Vector4()) },
+      quietStrength: { value: new Array<number>(MAX_QUIET).fill(0) },
       quietCount: { value: 0 },
       quietEdge: { value: new Vector2(1, 1) },
     },
@@ -221,7 +227,9 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       await pause();
     },
 
-    render(scene: Scene, camera: Camera, delta: number, visible: number, quiet: readonly Rect[]) {
+    /** `motion` is 0 while the picture holds still and 1 in fast flight. */
+    render(scene: Scene, camera: Camera, frame: { delta: number; motion: number; visible: number; quiet: readonly Quiet[] }) {
+      const { delta, motion, visible, quiet } = frame;
       renderer.setRenderTarget(light);
       renderer.clear();
       renderer.render(scene, camera);
@@ -229,6 +237,7 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       [settled, previous] = [previous, settled];
       settle.uniforms.previous.value = previous.texture;
       settle.uniforms.delta.value = delta;
+      settle.uniforms.motion.value = motion;
       pass(settle, settled);
       settle.uniforms.reset.value = 0;
 
@@ -237,7 +246,8 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       const count = Math.min(quiet.length, MAX_QUIET);
       characters.uniforms.quietCount.value = count;
       for (let i = 0; i < count; i++) {
-        const { x, y, width, height: tall } = quiet[i];
+        const { x, y, width, height: tall, strength } = quiet[i];
+        characters.uniforms.quietStrength.value[i] = strength;
         characters.uniforms.quiet.value[i].set(
           x * ratio,
           (height - y - tall) * ratio,

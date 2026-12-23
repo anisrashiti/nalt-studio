@@ -20,6 +20,26 @@
 /* Set before first paint, only when the visitor has not asked for less motion. */
 @custom-variant moving (html[data-motion] &);
 
+/*
+  Where the text goes while the moth is on screen: beside it on wide screens,
+  below it on upright ones. The same split as the two films in scene/shots.ts.
+*/
+@custom-variant beside {
+  @media (orientation: landscape) {
+    html[data-motion]:not([data-still]) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant stacked {
+  @media (orientation: portrait) {
+    html[data-motion]:not([data-still]) & {
+      @slot;
+    }
+  }
+}
+
 @media (width >= 48rem) {
   :root {
     --spacing-gutter: 2rem;

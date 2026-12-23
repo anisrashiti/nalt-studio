@@ -6,9 +6,9 @@ This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepag
 
 ## 1. What we are building
 
-A new nalt.studio, built from zero: one long scrolling page on near black. A moth drawn entirely in text characters lives behind the content. **Scrolling** moves the camera around it, like one continuous film shot. The reference is https://dragonfly.com. Take its feel, pacing and sectioned structure. Do not take its content, code, fonts, model or icon.
+A new nalt.studio, built from zero: one long scrolling page on near black. A moth drawn entirely in text characters lives on the page. **Scrolling** makes it fly around the page, in one continuous flight past a still camera. The reference is https://dragonfly.com. Take its feel, pacing and sectioned structure. Do not take its content, code, fonts, model or icon.
 
-**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it starts far away in the dark, we pass close to it, and at the end it lands as the A of NALT.
+**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it sits on a branch, flies from section to section beside the text, and at the end it lands as the A of NALT.
 
 **The site's job.** Get clients to write to hello@nalt.studio. Visitors are local business owners first and international clients second. Many are not technical.
 
@@ -61,7 +61,7 @@ Previews were checked on 22 December 2026. The first choice was also watched mov
 | Backup | [Oak Silkmoth](https://sketchfab.com/3d-models/none-5e98803fdaa1419d82875213048d38a5), ffish.asia | CC0 | Real specimen, no credit needed. About 412,000 faces, no animation |
 
 - **Why it is first:** its wings really beat, the antennae are feathered, and its pale and dark wing bands should turn into characters clearly.
-- **Its weak spot:** the body and head are smooth, with little fur or face detail. Add fur in code around the thorax and head (short strands or shells). In the About shot, favour the antennae, shoulders and wing roots over a direct view of the face. Test this in Stage 1.
+- **Its weak spot:** the body and head are smooth, with little fur or face detail. Add fur in code around the thorax and head (short strands or shells). The moth is always shown whole, never as a close-up of the head. Test this in Stage 1.
 - **Anis must download the file**, because Sketchfab needs a sign-in. Ask for glTF/GLB format, saved to `assets-source/moth/`. Keep the source out of git if it is large.
 - Before using it, reread the licence on the model page. Reject anything marked NonCommercial.
 - CC Attribution requires visible credit. Put the title, author, source link, licence link and "modified" on the Privacy page under "Credits", and in `public/models/CREDITS.md`.
@@ -92,21 +92,37 @@ Because the 3D render is tiny, this stays cheap. Most of the cost is one full-sc
 ### Movement
 
 - The scene is one fixed canvas behind the page.
-- One GSAP timeline, scrubbed by ScrollTrigger, owns the camera, the moth's position and the wing pose. Give it named points per section. Do not scatter animation code across sections.
-- Idle life continues while the page is still: slow breathing, a wing twitch, slight antenna movement.
+- One timeline, driven by ScrollTrigger, owns the moth's flight path and wing pose. Give it named points per section. Do not scatter animation code across sections.
+- Idle life continues while the page is still: slow breathing, a wing twitch, slight antenna movement. In the air the moth hovers gently in place.
 - No cursor or tilt input anywhere.
 
-### Shots
+### Flight path
 
-| Section | Camera | Moth |
+Changed by Anis on 23 December 2026. The first version kept the moth in one place and zoomed the camera into it. Now the moth travels and the camera holds still.
+
+**Rules**
+
+- The camera holds still. The moth moves along one smooth path: position, distance, yaw, pitch and roll all follow the scroll.
+- The whole moth is always visible with black space around it. It may be cut off only while it enters or leaves the screen. No close-ups of the head or a wing.
+- Width on desktop: 50 to 60% of the screen in the opening, 30 to 45% after that. On phones: 60 to 80%. The landing is the exception, because the moth folds to the size of the chevron.
+- If it stops reading as a moth, make it slightly larger or turn its wings to the camera. Avoid edge-on angles.
+- It flies in curves, banks into turns, roughly faces where it is going and changes depth a little.
+- Wings beat faster while it travels and slower while it hovers beside text.
+- When scrolling stops it hovers in place. Scrolling back reverses the path. The cursor does nothing.
+- Crossings happen between two texts, so no screen is ever empty.
+
+| Section | Moth on desktop | Text on desktop |
 | --- | --- | --- |
-| Opening | Wide, three-quarter view | Whole moth, wings open, slow beats |
-| About | Moves in close to the head | Antennae, furry shoulders and wing roots fill the upper half |
-| What we do | Travels along one wing, past an eye spot | Wing pattern fills the screen, dimmed behind text |
-| Work | Moth leaves the frame | Scene fades to plain black and **stops rendering** |
-| Contact | Pulls back, then faces the wordmark | Flies in, folds its wings, lands as the A |
+| Opening | Sits on the branch, above and to the right | Low, left |
+| Opening to About | Takes off and dives as the headline fades. The branch and leaves stay behind and fade out | Headline out, About in |
+| About | Hovers on the right | Left |
+| Websites | Hovers on the right | Left |
+| Online stores | Crosses to the left | Right |
+| Custom software | Crosses back to the right | Left |
+| Work | Flies out through the top. The scene is plain black and **stops rendering** | Full width |
+| Contact | Flies in from the top right, crosses to the wordmark, folds its wings and lands as the A | Top left |
 
-On phones, use the same story with separately tuned camera positions. Do not just shrink the desktop shots.
+**Phones and upright tablets** have their own path. The text holds in the lower part of the screen and the moth flies in the space above it, crossing from side to side between sections. In Contact it comes in from the right, below the email address.
 
 ### Performance and fallbacks
 
@@ -208,7 +224,7 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **0. Clear** | Section 3 | Old site is saved, new branch is empty and builds |
 | **1. Moth** | A temporary `/lab` page with the model and character shader. Four still views: opening, head close-up, wing, folded | It is clearly a moth in all four and has real depth next to Dragonfly |
 | **2. Opening** | Tokens, fonts, corners, menu, headline, button, idle movement | A stranger can say what NALT does in five seconds. It holds up beside dragonfly.com |
-| **3. About and services** | The scroll timeline and both sections | It feels like one continuous shot, with no jumps in either direction |
+| **3. About and services** | The scroll timeline and both sections | The moth clearly travels in one continuous flight, with no jumps in either direction |
 | **4. Work** | The five rows, and the scene fading out | Entrance and hover feel right. Rendering really stops |
 | **5. Contact** | The landing, email and footer | The last frame matches the logo exactly |
 | **6. Finish** | Privacy, page titles, share image, sitemap, 404, reduced motion and no-WebGL versions. Delete `/lab` | Every check in section 10 passes |
@@ -243,7 +259,8 @@ src/
     renderer.ts   two-pass character renderer
     glyphs.ts     glyph atlas
     moth.ts       model loading and wing pose
-    timeline.ts   the one scroll timeline, with shots for desktop and phone
+    shots.ts      the flight path, for desktop and phone
+    timeline.ts   the one scroll timeline
 public/
   brand/  models/  fallback/
 ```

@@ -15,6 +15,8 @@ Screenshots: [opening](build/stage-1/opening-desktop.webp), [opening on a phone]
 - **Changed from the real animal:** antennae are 1.45 times larger and the eye spot rings are wider, because both are thinner than one character.
 - **Character size:** 6 by 10 pixels on desktop and 5 by 9 on phones. The plan's starting sizes (7 by 11 and 6 by 10) lost the antennae.
 
+> **Replaced on 23 December 2026.** The camera path described in Stages 3 to 6 and its screenshots no longer match the site. See "The flight" at the end.
+
 ## Stages 2 to 5: the page
 
 **These four stages share one commit.** The film needs the real height of every section to place its camera, so the opening could not run until the other sections existed. I then checked each stage against its own "Approved when" line.
@@ -116,3 +118,72 @@ Lighthouse needs a quiet computer. While another project was using the processor
 - Approval of the opening line and the two About sentences.
 - A scroll test on a real mid range phone, and one on an iPhone.
 - Later: images and links for the five projects.
+
+## The flight (23 December 2026)
+
+Anis reviewed the build: the moth stayed in one place while the camera zoomed into it. The shot table in the plan is replaced. Now the camera holds still and the moth flies around the page.
+
+**Contact sheets:** [desktop, 1440 by 900](build/flight/sheet-desktop.webp) and [phone, 375 by 812](build/flight/sheet-phone.webp). 16 evenly spaced frames each, with the measured width of the moth above every frame.
+
+### What changed
+
+- **One flight path per screen shape** in `src/scene/shots.ts`. A point gives the moth's place on screen, its distance, and yaw, pitch and roll. The path is stored as a share of the screen, so it keeps its shape on every screen size.
+- **The camera is fixed.** It changes once, while the screen is black behind Work, because the landing needs a straight view of the logo.
+- **Wing beat follows the real speed on screen:** measured 1.2 beats a second hovering and 2.8 travelling. Stopping halfway through a crossing brings it back to 1.2 while the moth hovers in place.
+- **Desktop text has its own half of the screen.** Online stores moved to the right. "Online stores" and "Custom software" break over two lines, and the type is slightly smaller (9.6% of the screen width, was 11.2%).
+- **Phone text holds low on the screen** for each service, and the moth flies in the space above it. Text fades out when its hold ends, so it does not cross the moth.
+- **Shorter page:** the services stand 80% of a screen apart (was 105%), and About is 200% of a screen tall (was 260%). The page is 8,248 pixels to scroll at 1440 by 900, down from 9,779.
+- **The opening text fades earlier**, so the moth can dive past it instead of hiding behind it.
+- **The opening moth is slightly smaller:** 56% of the screen width, was about 65%. The still pictures and the share image were taken again to match.
+- **Characters react faster in flight.** The rule that stops flicker made moving wings fade into the dark. Nothing changes while the moth hovers.
+- **Text that has faded out no longer dims the moth.**
+- New tool: `scripts/flight.mjs` makes the contact sheets and measures the moth from the real model.
+
+### Measured width of the moth
+
+The range covers one wing beat in each frame. Limits: 50 to 60% then 30 to 45% on desktop, 60 to 80% on phones.
+
+| Frame | Desktop | Phone |
+| --- | --- | --- |
+| 1 | 54 to 56% | 66 to 70% |
+| 2 | 38 to 42% | 68 to 72% |
+| 3 | 39 to 43% | 68 to 72% |
+| 4 | 37 to 41% | 70 to 75% |
+| 5 | 39 to 42% | 63 to 67% |
+| 6 | 34 to 37% | 66 to 69% |
+| 7 | 41 to 45% | 68 to 71% |
+| 8 | 41 to 45% | 67 to 70% |
+| 9 | 37 to 41% | 63 to 68% |
+| 10, 11 | No moth (Work) | No moth (Work) |
+| 12 | 34 to 39%, entering | 62 to 68% |
+| 13 | 37 to 42% | 61 to 65% |
+| 14 | 38 to 42% | 55%, folding to land |
+| 15 | 34%, landed | 34%, landed |
+| 16 | The logo | The logo |
+
+**Outside the limits:** only the landing on phones, where the moth has to fold down to the size of the chevron. On upright tablets the moth is roughly 45% of the width, judged from a screenshot at 768, because the phone limits would make it cover the text.
+
+### Compared with dragonfly.com
+
+Both pages were scrolled with the wheel, one frame every 180 pixels. Dragonfly's creature drifts behind the text, often cropped, and is gone after the About section. Ours stays whole and changes sides, so its route is easier to follow.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Contrast over the moth, 4.5:1 | **Passed:** lowest 9.5 at 1440 and 12.3 at 375, measured at 96 scroll positions each. It was 4.73 |
+| Reduced motion | **Passed:** still picture, all text visible, no animation |
+| No WebGL | **Passed** on desktop and phone. Fixed on the way: a service name slid under the logo on phones |
+| Resize halfway, scroll back, reload halfway | **Passed:** the same position and pose, apart from the hover |
+| Open `/#about`, `/#services`, `/#work`, `/#contact` | **Passed** |
+| Rendering stops in Work and after the landing | **Passed:** 0 draw calls |
+| 360, 390, 768, 1024, 1280, 1920 and a phone held sideways | **Passed:** no sideways scrolling, no console errors |
+| Lint, typecheck, build | **Passed** |
+| Mobile Lighthouse | **Passed:** 94, 97 and 98. Accessibility, best practices and SEO are 100. Largest contentful paint 0.8 s, layout shift 0. The build before this change scored 97, 98 and 96 in alternating runs. While other projects used the processor, both builds dropped to 71 to 81 |
+| Firefox and WebKit | **Passed** in Playwright's Firefox and WebKit, desktop and phone size. WebKit on Windows runs at about 32 frames a second at 1440 and 62 at 375. Firefox logs one general notice about scroll effects |
+
+### Known limits
+
+- The moth passes behind faint text for a moment during take-off.
+- On phones the email address passes under the logo while the footer scrolls in. This was already so before this change.
+- Still untested on a real phone and in Safari on an Apple device.

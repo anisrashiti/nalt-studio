@@ -241,10 +241,6 @@ export async function loadMoth(url: string) {
       }
     },
 
-    light(value: number) {
-      for (const ink of [wingInk, bodyInk, fur.material]) (ink as typeof wingInk).uniforms.light.value = value;
-    },
-
     dispose() {
       mixer.stopAllAction();
       mixer.uncacheRoot(model);

@@ -32,9 +32,9 @@ export const about = {
 export const services = {
   title: "What we do",
   items: [
-    { name: "Websites", line: "A site that explains what you do and makes it easy to get in touch." },
-    { name: "Online stores", line: "Sell your products online, from browsing to payment." },
-    { name: "Custom software", line: "Tools built around how your company already works." },
+    { id: "websites", name: "Websites", line: "A site that explains what you do and makes it easy to get in touch." },
+    { id: "online-stores", name: "Online stores", line: "Sell your products online, from browsing to payment." },
+    { id: "custom-software", name: "Custom software", line: "Tools built around how your company already works." },
   ],
 } as const;
 

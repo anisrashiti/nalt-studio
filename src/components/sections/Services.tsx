@@ -1,17 +1,36 @@
 import { services } from "@/content/site";
 
-/** Three moments in very large type while the camera follows one wing. */
+/**
+ * Three moments in very large type. On wide screens the text changes sides and
+ * the moth crosses between them. On upright screens it waits in the lower part
+ * while the moth flies above it.
+ */
 export function Services() {
   return (
-    <section id="services" className="px-gutter pb-16 moving:pb-[30svh]">
-      <h2 data-leave data-quiet className="type-title w-fit pt-24 lg:pt-32">
-        {services.title}
-      </h2>
-      {services.items.map(({ name, line }) => (
-        <div key={name} className="flex flex-col justify-end py-12 moving:min-h-[105svh] moving:justify-center">
-          <div data-leave data-quiet className="w-fit">
-            <h3 className="text-[clamp(3.5rem,11.2vw,12rem)] leading-[0.9] font-medium tracking-[-0.045em]">{name}</h3>
-            <p className="mt-6 max-w-[24em] text-balance text-[clamp(1.1875rem,1rem+0.75vw,1.75rem)] leading-[1.3] tracking-[-0.015em] lg:mt-9">
+    <section id="services" className="px-gutter pb-16 beside:pb-[15svh] stacked:pb-0">
+      {services.items.map(({ id, name, line }, index) => (
+        <div
+          key={id}
+          id={id}
+          className="py-12 beside:flex beside:min-h-[80svh] beside:w-1/2 beside:flex-col beside:justify-center beside:py-0 beside:even:ml-auto beside:even:pl-8 stacked:h-[84svh] stacked:pt-0 stacked:pb-[10svh] stacked:first:h-[114svh]"
+        >
+          <div data-release data-quiet className={`w-fit stacked:sticky ${index === 0 ? "stacked:top-[53svh]" : "stacked:top-[62svh]"}`}>
+            {index === 0 && (
+              <h2 data-leave className="type-title mb-10 beside:mb-8 stacked:mb-6">
+                {services.title}
+              </h2>
+            )}
+            <h3 className="text-[clamp(3.5rem,11.2vw,12rem)] leading-[0.9] font-medium tracking-[-0.045em] beside:text-[clamp(3.5rem,9.6vw,11rem)]">
+              {name.split(" ").map((word) => (
+                <span key={word} data-leave className="beside:block">
+                  {word}{" "}
+                </span>
+              ))}
+            </h3>
+            <p
+              data-leave
+              className="mt-6 max-w-[24em] text-[clamp(1.1875rem,1rem+0.75vw,1.75rem)] leading-[1.3] tracking-[-0.015em] text-balance lg:mt-9"
+            >
               {line}
             </p>
           </div>
