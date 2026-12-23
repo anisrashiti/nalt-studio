@@ -23,7 +23,7 @@ export type Shot = {
   yaw: number;
   pitch: number;
   roll: number;
-  /** 0 wings spread, 1 swept back into the chevron shape. */
+  /** 0 wings spread, 1 swept right back. */
   fold: number;
   /** How far the wings are raised above level, in radians. The beat comes on top. */
   raise: number;
@@ -37,8 +37,6 @@ export type Shot = {
   branch: number;
   /** 0 to 1, the fall of the bark that the jump knocks off the branch. */
   shed: number;
-  /** 0 the moth follows the shot, 1 it sits exactly on `target`. */
-  land: number;
   /** 0 the scene is black and stops rendering, 1 fully lit. */
   visible: number;
 };
@@ -56,7 +54,5 @@ export type SceneState = {
   perch: Shot;
   /** Screen shape the view was framed for. Narrower screens see a wider angle. */
   aspect: number;
-  /** Where the chevron of the wordmark is on screen, in CSS pixels. */
-  target: Rect | null;
   quiet: readonly Quiet[];
 };

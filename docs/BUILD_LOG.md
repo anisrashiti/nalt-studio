@@ -275,3 +275,38 @@ Outside the limits: for a moment after the jump the moth is seen from the side w
 
 - Not tested on a real phone or in Safari on an Apple device.
 - After the launch the moth follows the old route. Stage 9 replaces it.
+
+## The quiet ending, before stage 9
+
+Anis approved the launch and asked for a minimal ending in place of the moth turning into the logo.
+
+**Pictures:** the last screen on [desktop](build/ending/last-desktop.webp), [phone](build/ending/last-phone.webp) and [a phone held sideways](build/ending/last-phone-sideways.webp). The moth leaving on [desktop](build/ending/leaving-desktop.webp) and [phone](build/ending/leaving-phone.webp).
+
+### What changed
+
+- **Contact is one screen:** the sentence in the exact middle, a muted "Copy email" below it, and nothing else. The sentence fades in once.
+- **The footer shares that screen.** It is small and muted, level with the L and T on large screens. Where it needs more room it follows below.
+- **The moth leaves for good** after Custom software, out through the top right, nose first.
+- **Removed:** the landing, the big wordmark, the travelling letters, the extra scroll length, and the code that only served them.
+
+### Decisions
+
+- **The footer no longer repeats the email**, on any page. On the homepage it would show twice on one screen, and Privacy has it in its text. The 404 page links to Contact.
+- **More room after Custom software,** about 40% of a screen. Without it, How it works came in while the moth was still flying out.
+- **Contact is as tall as the phone screen with its browser bars hidden,** so the sentence is in the middle at the end of the scroll. If the menu's Contact link is used while the bars show, it sits slightly lower.
+- **WhatsApp** will go in the menu and the footer once there is a number, not in the middle.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | **Passed** |
+| Sentence in the middle at the end of the scroll | **Passed:** within half a pixel at 1920, 1440, 1024, 768, 390, 375, 360, 844x390 and 667x375 |
+| Footer never overlaps | **Passed.** At 320 wide it needs one more row and follows below, so there the sentence ends 36 pixels above the middle |
+| Menu link to Contact, opening `/#contact`, scrolling back up, resizing | **Passed** |
+| No rendering in How it works or Contact | **Passed:** 0 draw calls |
+| Reduced motion, no WebGL, no script | **Passed:** the sentence is there from the start without its fade when motion is reduced or scripts are off |
+| Keyboard focus and 44 pixel tap targets | **Passed** |
+| Sideways scrolling, console errors | **None** |
+
+Not run again: mobile Lighthouse, because the computer was at full load. Not tested: a real phone, where the browser bars matter for the exact middle.

@@ -47,7 +47,10 @@ export default function Home() {
         <Process />
         <Contact />
       </main>
-      <Footer />
+      {/* Shares the last screen with Contact, which keeps this much room for it. */}
+      <div className="-mt-footer">
+        <Footer />
+      </div>
     </>
   );
 }

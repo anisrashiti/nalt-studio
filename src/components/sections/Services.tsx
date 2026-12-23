@@ -3,11 +3,12 @@ import { services } from "@/content/site";
 /**
  * Three moments in very large type. On wide screens the text changes sides and
  * the moth crosses between them. On upright screens it waits in the lower part
- * while the moth flies above it.
+ * while the moth flies above it. The space at the end lets the moth fly out
+ * before How it works comes in.
  */
 export function Services() {
   return (
-    <section id="services" className="px-gutter pb-16 beside:pb-[15svh] stacked:pb-0">
+    <section id="services" className="px-gutter pb-16 beside:pb-[55svh] stacked:pb-[41svh]">
       {services.items.map(({ id, name, line }, index) => (
         <div
           key={id}

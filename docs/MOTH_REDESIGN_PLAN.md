@@ -4,13 +4,13 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 23 December 2026.** Stages 0 to 8 are built. Anis then agreed a new content plan (section 8) and a new trip for the moth (section 5). Stage 8, the launch, waits for Anis's approval. After that come stages 9 and 10 in section 9. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 23 December 2026.** Stages 0 to 8 are built. Anis then agreed a new content plan (section 8) and a new trip for the moth (section 5). Anis approved stage 8, the launch, and replaced the landing with a quiet last screen, which is built too. Next come stages 9 and 10 in section 9. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
 A new nalt.studio, built from zero: one long scrolling page on near black. A moth drawn entirely in text characters lives on the page. **Scrolling** makes it fly around the page, in two flights past a still camera. The reference is https://dragonfly.com. Take its feel, pacing and sectioned structure. Do not take its content, code, fonts, model or icon.
 
-**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it sits on a branch, flies from section to section beside the text, and at the end it lands as the A of NALT.
+**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it sits on a branch, flies from section to section beside the text, and leaves for good after the last service. The page ends with one sentence on empty black.
 
 **The site's job.** Get clients to write to hello@nalt.studio. Visitors are local business owners first and international clients second. Many are not technical.
 
@@ -22,6 +22,7 @@ A new nalt.studio, built from zero: one long scrolling page on near black. A mot
 - Work comes before the services, so visitors see proof early.
 - Three projects get their own page, one per service. The other two open their live websites.
 - Contact is by email and WhatsApp. No form.
+- The page ends quietly: one small sentence in the middle of an empty black screen. The moth does not turn into the logo.
 - No prices on the site. English only.
 - No testimonials, statistics, blog, team section or common questions.
 - Free 3D models only, with a licence that allows commercial use.
@@ -123,8 +124,8 @@ Because the 3D render is tiny, this stays cheap. Most of the cost is one full-sc
 - It banks into every turn. When it stops beside text, it turns to face the text.
 - The body and antennae are brighter than the wings, so the direction shows at a glance.
 - Best views: from above or behind, with the nose turned 45 to 80 degrees into the direction of travel. Avoid flat views from the front or side. At this size they turn into a thin line.
-- The model has six jointed legs. They hold the perch, push off, fold in flight and reach out before landing.
-- The whole moth stays visible with black space around it. Keep the current size limits. It may be smaller, down to 20% of the width, while it rests on the lines in How it works.
+- The model has six jointed legs. They hold the perch, push off and fold in flight.
+- The whole moth stays visible with black space around it. Keep the current size limits.
 - Scroll drives everything and plays backwards. The cursor does nothing.
 
 The trip is two flights. Work sits between them on plain black, so the names have the screen to themselves.
@@ -139,10 +140,10 @@ The trip is two flights. Work sits between them on plain black, so the names hav
 | **Flight 2** | Websites | Comes back through the top right, where it left. Dives down the right side, nose first, then turns to face the text |
 | | Online stores | Crosses to the left, nose pointing left |
 | | Custom software | Crosses back to the right, nose pointing right |
-| | How it works | Drops from the right and lands on the end of the first thin line. Hops down from line to line as the steps pass |
-| | Contact | Pushes off the last line, flies one loop and lands as the A |
+| | Leaving | Flies out through the top right, nose first, and does not come back. It is gone before How it works comes in |
+| **Gone** | How it works, Contact | Plain black, no rendering |
 
-**Phones:** the same two flights in the space above the text. In How it works it lands once, on the first line.
+**Phones:** the same two flights in the space above the text.
 
 **Project pages and Privacy have no moth.**
 
@@ -155,9 +156,8 @@ The trip is two flights. Work sits between them on plain black, so the names hav
 
 1. The perch and the launch, on their own (stage 8).
 2. Heading worked out from the path, then the rest of flight 1 (stage 9).
-3. Flight 2 up to Custom software (stage 9).
-4. The hops in How it works, the loop and the landing (stage 9).
-5. Phones (stage 9).
+3. Flight 2, up to leaving after Custom software (stage 9).
+4. Phones (stage 9).
 
 **Done when**
 
@@ -171,7 +171,7 @@ The trip is two flights. Work sits between them on plain black, so the names hav
 - The headline is real HTML and paints first. The scene loads afterwards, by dynamic import, and fades in.
 - Limit pixel ratio to 2. Lower the cell count if frames run slow.
 - Stop rendering when the tab is hidden or the scene is not visible. Dispose of everything on unmount.
-- **Reduced motion:** no scrubbing, smooth scroll or idle movement. Show one still moth in the opening and the finished wordmark in Contact.
+- **Reduced motion:** no scrubbing, smooth scroll or idle movement. Show one still moth in the opening. The sentence in Contact is there from the start, without its fade.
 - **No WebGL or a failed load:** show a pre-rendered still image of the character moth. The page must be complete without the canvas.
 - The canvas is `aria-hidden` and ignores pointer events.
 
@@ -199,7 +199,7 @@ The trip is two flights. Work sits between them on plain black, so the names hav
 
 **Menu, desktop.** Plain text links beside the A, with no box: About, Work, Services, Contact.
 
-**Below 1024 pixels.** No corner letters. Show the normal NALT logo top left and a "Menu" button top right that opens a full-screen menu. It also holds the email and the WhatsApp link. Esc closes it, focus stays inside while it is open, and the page behind does not scroll.
+**Below 1024 pixels.** No corner letters. Show the normal NALT logo top left and a "Menu" button top right that opens a full-screen menu. It also holds the email, and WhatsApp once Anis gives the number. Esc closes it, focus stays inside while it is open, and the page behind does not scroll.
 
 Content must never run underneath the corners or the menu in a way that makes either hard to read.
 
@@ -272,15 +272,16 @@ Draft copy. Anis must confirm that each step is true. Add who owns the site and 
 - **It goes live**: "We put it online and show you how to use it."
 
 ### Contact (`#contact`)
-- Title: **Have a project in mind?**
-- **hello@nalt.studio**, large, as a `mailto:` link, with a "Copy email" button below it for visitors without a mail app.
-- **WhatsApp**, beside the email on large screens and below it on phones. A `https://wa.me/` link that opens a chat. Leave it out until Anis gives the number.
-- **The landing:** the N, L and T travel from the corners into one large NALT wordmark. The corner A fades out, and the moth flies in, folds and lands in its place. As it settles, cross-fade to the real chevron from the SVG. The final frame must be the exact logo, not an approximation.
-- On phones, the N, L and T fade in where they belong and the moth still lands.
-- Scrolling back up plays all of this in reverse without jumps.
+One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects.
+- In the exact middle, small and calm: **"Have a project in mind? Write to hello@nalt.studio"**. It is the h2 of the section, 22 pixels on large screens and 18 below that. The email is a `mailto:` link with an orange underline.
+- Below it, a small muted **Copy email** button for visitors without a mail app. Nothing else in the middle.
+- The sentence may fade in softly once. No other animation.
+- N, A, L and T stay in their corners.
+- The footer lies along the bottom of this same screen. At the end of the scroll the sentence is still in the exact middle. If the footer needs more room, it follows below and never overlaps the sentence.
+- WhatsApp goes in the menu and the footer, not in the middle. A `https://wa.me/` link that opens a chat. Leave it out until Anis gives the number.
 
 ### Footer
-Section links, the email, WhatsApp, "Prishtina, Kosovo", "© 2026 NALT Studio" and Privacy. Add Instagram and LinkedIn only when Anis gives the real addresses. No dead links.
+Small and muted. Section links, WhatsApp, "Prishtina, Kosovo", "© 2026 NALT Studio" and Privacy. Add Instagram and LinkedIn only when Anis gives the real addresses. No dead links.
 
 ### Privacy (`/privacy`)
 A quiet text page with the same type and colours, and no moth. Describe only what the site really does, and include the model credit. When WhatsApp goes live, say that messages sent there also go through WhatsApp. Anis must review the text before launch.
@@ -298,14 +299,14 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **2. Opening** | Tokens, fonts, corners, menu, headline, button, idle movement | A stranger can say what NALT does in five seconds. It holds up beside dragonfly.com |
 | **3. About and services** | The scroll timeline and both sections | The moth clearly travels in one continuous flight, with no jumps in either direction |
 | **4. Work** | The five rows, and the scene fading out | Entrance and hover feel right. Rendering really stops |
-| **5. Contact** | The landing, email and footer | The last frame matches the logo exactly |
+| **5. Contact** | The landing, email and footer. Replaced after stage 8 by the quiet last screen in section 8 | The sentence is in the exact middle at the end of the scroll |
 | **6. Finish** | Privacy, page titles, share image, sitemap, 404, reduced motion and no-WebGL versions. Delete `/lab` | Every check in section 10 passes |
 | **7. Content order** | Review the uncommitted work from the planning chat: How it works, Copy email, the phone fix in Contact and the search data. Keep, fix or simplify it. Move Work above the services, in the page and both menus. Keep the current flight working in the new order, but do not polish it | The page reads in the new order on desktop and phone, with nothing broken |
 | **8. The launch** | Step 1 of the trip, and the branch fix | **Stop and show Anis.** It reads as a moth pushing off a branch |
-| **9. The trip** | Steps 2 to 5 of the trip | **Stop and show Anis.** The "Done when" list of the trip passes |
+| **9. The trip** | Steps 2 to 4 of the trip. The moth leaves for good after Custom software | **Stop and show Anis.** The "Done when" list of the trip passes |
 | **10. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
-Stages 0 to 7 are done, and stage 8 is built and waits for approval. **Stage 8 is the real test now.** If the launch does not convince, change it before building the rest of the trip.
+Stages 0 to 8 are done and approved. The quiet last screen is built. **Stage 9 is next**, once Anis has seen that screen.
 
 ## 10. Final checks
 

@@ -26,11 +26,8 @@ export function CopyEmail() {
   return (
     <button
       type="button"
-      data-quiet
-      data-leave="#contact"
-      data-leave-below-lg
       onClick={copy}
-      className="mt-2 flex min-h-11 items-center text-base underline decoration-muted decoration-1 underline-offset-4 transition-colors duration-200 hover:text-signal lg:mt-4 lg:text-lg beside:max-lg:mt-0"
+      className="flex min-h-11 items-center px-3 text-sm text-muted transition-colors duration-200 hover:text-text"
     >
       <span aria-live="polite">{contact.copy[state]}</span>
     </button>

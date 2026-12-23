@@ -10,22 +10,18 @@ export function CornerLetters() {
       <a
         href="#top"
         data-quiet
-        data-corner="N"
         aria-label={`${site.name}, back to top`}
-        className="pointer-events-auto absolute top-6 left-6 origin-top-left before:absolute before:-inset-3 before:content-['']"
+        className="pointer-events-auto absolute top-6 left-6 before:absolute before:-inset-3 before:content-['']"
       >
         <Letter name="N" scale={SCALE} />
       </a>
-      <div data-quiet
-        data-corner="A" className="absolute top-6 right-6 origin-top-left">
+      <div data-quiet className="absolute top-6 right-6">
         <Letter name="A" scale={SCALE} />
       </div>
-      <div data-quiet
-        data-corner="L" className="absolute bottom-6 left-6 origin-top-left">
+      <div data-quiet className="absolute bottom-6 left-6">
         <Letter name="L" scale={SCALE} />
       </div>
-      <div data-quiet
-        data-corner="T" className="absolute right-6 bottom-6 origin-top-left">
+      <div data-quiet className="absolute right-6 bottom-6">
         <Letter name="T" scale={SCALE} />
       </div>
     </div>

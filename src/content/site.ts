@@ -68,7 +68,8 @@ export const howItWorks = {
 } as const;
 
 export const contact = {
-  title: "Have a project in mind?",
+  question: "Have a project in mind?",
+  invitation: "Write to",
   copy: { idle: "Copy email", done: "Copied", failed: "Could not copy" },
 } as const;
 

@@ -46,7 +46,7 @@ export function Letter({ name, scale }: { name: LetterName; scale: number }) {
   );
 }
 
-/** The whole wordmark. `data-slot` marks where each letter comes to rest. */
+/** The whole wordmark. */
 export function Wordmark({ className, title }: { className?: string; title?: string }) {
   return (
     <svg
@@ -55,7 +55,7 @@ export function Wordmark({ className, title }: { className?: string; title?: str
       {...(title ? { role: "img", "aria-label": title } : { "aria-hidden": true })}
     >
       {letterNames.map((name) => (
-        <path key={name} data-slot={name} d={letters[name].path} className={letters[name].colour} />
+        <path key={name} d={letters[name].path} className={letters[name].colour} />
       ))}
     </svg>
   );

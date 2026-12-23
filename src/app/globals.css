@@ -15,6 +15,7 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --spacing-gutter: 1.25rem;
+  --spacing-footer: 5.5rem;
 }
 
 /* Set before first paint, only when the visitor has not asked for less motion. */
@@ -43,6 +44,7 @@
 @media (width >= 48rem) {
   :root {
     --spacing-gutter: 2rem;
+    --spacing-footer: 4rem;
   }
 }
 

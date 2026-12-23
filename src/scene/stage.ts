@@ -8,9 +8,6 @@ import type { SceneState, Shot } from "./state";
 /** The clip raises the wings above flat. This brings them level. */
 const LEVEL = -0.25;
 
-/** The folded moth in scene units: how tall it is, and its middle above the thorax. */
-const FOLDED = { height: 0.98, middle: -0.2 };
-
 /** Turns the model head up, with its back to the camera. */
 const FACING = new Quaternion().setFromEuler(new Euler(-Math.PI / 2, Math.PI, 0, "YXZ"));
 
@@ -35,11 +32,9 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   const scene = new Scene().add(moth.root, place.root, dust.points);
   const camera = new PerspectiveCamera(35, 1, 0.05, 80);
   const at = new Vector3();
-  const landing = new Vector3();
   const turn = new Euler();
   const seat = { position: new Vector3(), quaternion: new Quaternion() };
   let grid = { width: 1, height: 1 };
-  let screenHeight = 1;
   let time = 0;
   let beats = 0;
   let effort = 0;
@@ -60,7 +55,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   };
 
   /** Puts the camera, the moth and the lights where the shot wants them. */
-  const arrange = ({ view, shot, perch, aspect, target }: SceneState, delta: number) => {
+  const arrange = ({ view, shot, perch, aspect }: SceneState, delta: number) => {
     time += delta;
     const [panX, panY] = view.pan;
     const angle = Math.tan(MathUtils.degToRad(view.fov / 2)) * Math.max(1, aspect / camera.aspect);
@@ -82,18 +77,9 @@ export async function createStage(options: CharacterRendererOptions & { model: s
     place.arrange({ ...seat, height: shot.branch, light: shot.place, shed: shot.shed });
 
     // In the air the moth never hangs still: it drifts, bobs and sways a little.
-    const drift = shot.air * (1 - shot.land);
+    const drift = shot.air;
     const bob = 0.011 * Math.sin(time * 1.7) + 0.004 * Math.sin(time * 2.9);
     onScreen(at, shot.mothX + 0.007 * Math.sin(time * 0.9) * drift, shot.mothY + bob * drift, shot.mothZ);
-    if (shot.land > 0 && target) {
-      // Find the spot in front of the camera where the folded moth covers the
-      // chevron exactly. The grid starts at the bottom left of the screen.
-      const distance = (FOLDED.height * grid.height) / (target.height * 2 * angle);
-      const x = (target.x + target.width / 2) / grid.width - 0.5;
-      const y = (screenHeight - target.y - target.height / 2) / grid.height - 0.5;
-      onScreen(landing, x, y, distance).y -= FOLDED.middle;
-      at.lerp(landing, shot.land);
-    }
     moth.root.position.copy(camera.localToWorld(at));
     turned(
       moth.root.quaternion,
@@ -121,13 +107,12 @@ export async function createStage(options: CharacterRendererOptions & { model: s
       grip: shot.grip,
     });
     dust.points.position.copy(moth.root.position);
-    dust.update(time, spread * (1 - shot.land));
+    dust.update(time, spread);
   };
 
   return {
     setSize(size: Size) {
       grid = characters.setSize(size);
-      screenHeight = size.height;
       camera.aspect = grid.width / grid.height;
     },
 
