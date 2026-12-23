@@ -17,6 +17,7 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createInk } from "./ink";
+import { createLegs } from "./legs";
 import { pause } from "./pause";
 
 const FUR_STRANDS = 5200;
@@ -27,12 +28,19 @@ const FUR_BATCH = 650;
 /** The model's antennae are a little small to read as plumes in characters. */
 const ANTENNA_SCALE = 1.45;
 
+/** Added all around the legs, which are thinner than one character. In scene units. */
+const LEG_PADDING = 0.004;
+
+/** Above 1 the surface turns pale. The legs and antennae are dark on the real moth. */
+const LIMB_SHADE = 1.6;
+
 /** Half the wing span of the loaded moth, in scene units. */
 const HALF_SPAN = 1;
 
 /** Moment in the one second clip where the wings lie open and flat. */
 const OPEN = 0;
 
+type MothPose = { clock: number; fold: number; lift: number; twitch: number; perch: Object3D; grip: number };
 type WingRoot = { bone: Object3D; animated: Quaternion; side: 1 | -1; hind: boolean };
 
 /** Small repeatable random numbers, so the fur is the same on every visit. */
@@ -132,6 +140,33 @@ async function createFur(body: SkinnedMesh) {
   return fur;
 }
 
+/** Makes the thin parts of the body thick and bright enough to show in characters. */
+function strengthenLimbs(body: SkinnedMesh) {
+  const { position, normal, skinIndex, skinWeight } = body.geometry.attributes;
+  // The optimised mesh has its own scale.
+  body.geometry.computeBoundingBox();
+  body.computeBoundingBox();
+  const inScene = body.boundingBox!.clone().applyMatrix4(body.matrixWorld);
+  const unit = body.geometry.boundingBox!.getSize(new Vector3()).x / inScene.getSize(new Vector3()).x;
+  const isLeg = body.skeleton.bones.map(({ name }) => /Femur|Tibia|Tarsus/.test(name));
+  const isLimb = body.skeleton.bones.map(({ name }, i) => isLeg[i] || name.startsWith("Antenna"));
+  const at = new Vector3();
+  const out = new Vector3();
+  const padded = new Float32Array(position.count * 3);
+  const shade = new Float32Array(position.count);
+  for (let i = 0; i < position.count; i++) {
+    let strongest = 0;
+    for (let c = 1; c < 4; c++) if (skinWeight.getComponent(i, c) > skinWeight.getComponent(i, strongest)) strongest = c;
+    const joint = skinIndex.getComponent(i, strongest);
+    at.fromBufferAttribute(position, i);
+    if (isLeg[joint]) at.addScaledVector(out.fromBufferAttribute(normal, i), LEG_PADDING * unit);
+    at.toArray(padded, i * 3);
+    shade[i] = isLimb[joint] ? LIMB_SHADE : 1;
+  }
+  body.geometry.setAttribute("position", new BufferAttribute(padded, 3));
+  body.geometry.setAttribute("shade", new BufferAttribute(shade, 1));
+}
+
 export async function loadMoth(url: string) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.loadAsync(url);
@@ -150,8 +185,9 @@ export async function loadMoth(url: string) {
   map.colorSpace = NoColorSpace;
   map.anisotropy = 4;
   map.needsUpdate = true;
-  const wingInk = createInk({ map, rim: 0.55 });
-  const bodyInk = createInk({ map, rim: 0.8 });
+  // A bright body on dimmer wings shows at a glance which way the moth points.
+  const wingInk = createInk({ map, rim: 0.55, gain: 0.72, fill: 0.4 });
+  const bodyInk = createInk({ map, rim: 0.9, gain: 1.25, shaded: true });
   // The body, legs and antennae are one mesh, and by far the most detailed.
   const body = skins.reduce((a, b) => (b.geometry.index!.count > a.geometry.index!.count ? b : a));
   for (const mesh of skins) {
@@ -192,7 +228,9 @@ export async function loadMoth(url: string) {
   }
   rig.scale.setScalar(HALF_SPAN / Math.max(bounds.max.x, -bounds.min.x));
   root.updateMatrixWorld(true);
+  strengthenLimbs(body);
 
+  const legs = createLegs(root, model);
   const wings: WingRoot[] = [];
   const antennae: { bone: Object3D; animated: Quaternion; phase: number }[] = [];
   model.traverse((node) => {
@@ -209,6 +247,7 @@ export async function loadMoth(url: string) {
     }
   });
 
+  const turned = [...wings, ...antennae, ...legs.joints.map(({ node, animated }) => ({ bone: node, animated }))];
   const toParent = new Matrix4();
   const axis = new Vector3();
   const turn = new Quaternion();
@@ -224,13 +263,17 @@ export async function loadMoth(url: string) {
   return {
     root,
 
-    /** `clock` is the moment in the wing beat clip, 0 to 1. */
-    pose({ clock, fold, lift, twitch }: { clock: number; fold: number; lift: number; twitch: number }) {
+    /**
+     * `clock` is the moment in the wing beat clip, 0 to 1. `grip` is how firmly
+     * the feet hold `perch`, 0 to 1.
+     */
+    pose({ clock, fold, lift, twitch, perch, grip }: MothPose) {
       // Undo last frame's turns first: the mixer skips values that did not change.
-      for (const { bone: node, animated } of [...wings, ...antennae]) node.quaternion.copy(animated);
+      for (const { bone: node, animated } of turned) node.quaternion.copy(animated);
       mixer.setTime(clock);
-      for (const part of [...wings, ...antennae]) part.animated.copy(part.bone.quaternion);
+      for (const part of turned) part.animated.copy(part.bone.quaternion);
       root.updateMatrixWorld(true);
+      legs.reach(perch, grip);
       for (const { bone: node, side, hind } of wings) {
         rotate(node, 0, 0, 1, side * lift);
         rotate(node, 0, 1, 0, side * fold * (hind ? FOLD.hind : FOLD.fore));

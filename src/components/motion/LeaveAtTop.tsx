@@ -29,10 +29,12 @@ export function LeaveAtTop() {
     const screens = { beside: "(orientation: landscape)", stacked: "(orientation: portrait)", small: "(width < 64rem)" };
     media.add(screens, ({ conditions }) => {
       // With the still picture there is no moth to make room for, so nothing sticks.
-      const stacked = conditions!.stacked && !("still" in document.documentElement.dataset);
+      const still = "still" in document.documentElement.dataset;
+      const stacked = conditions!.stacked && !still;
       for (const element of gsap.utils.toArray<HTMLElement>("[data-leave]")) {
-        if (element.dataset.leave === "early") {
-          fade(element, element, () => "top 52%", () => "top 30%");
+        if (element.dataset.leave === "early" && !still) {
+          // Counted from the top of the page: on low screens the text starts high up.
+          fade(element, "#top", () => `${innerHeight * 0.04}px top`, () => `${innerHeight * 0.22}px top`);
           continue;
         }
         if ("leaveBelowLg" in element.dataset && !conditions!.small) continue;

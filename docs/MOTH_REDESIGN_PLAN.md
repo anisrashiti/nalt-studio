@@ -4,7 +4,7 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 23 December 2026.** Stages 0 to 6 are built. Anis then agreed a new content plan (section 8) and a new trip for the moth (section 5). The next work is stages 7 to 10 in section 9. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 23 December 2026.** Stages 0 to 8 are built. Anis then agreed a new content plan (section 8) and a new trip for the moth (section 5). Stage 8, the launch, waits for Anis's approval. After that come stages 9 and 10 in section 9. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
@@ -105,7 +105,7 @@ Because the 3D render is tiny, this stays cheap. Most of the cost is one full-sc
 
 ### The trip
 
-**Planned, not built yet.** Replaces the flight path of 23 December 2026. Anis's feedback: the insect on dragonfly.com launches off something and flies distinctly, while ours never shows which way it is heading.
+**Built so far:** the opening and the launch (stage 8). The rest is planned. Replaces the flight path of 23 December 2026. Anis's feedback: the insect on dragonfly.com launches off something and flies distinctly, while ours never shows which way it is heading.
 
 **What dragonfly.com does,** captured every 75 pixels of scroll on 23 December 2026:
 
@@ -305,7 +305,7 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **9. The trip** | Steps 2 to 5 of the trip | **Stop and show Anis.** The "Done when" list of the trip passes |
 | **10. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
-Stages 0 to 6 are done. **Stage 8 is the real test now.** If the launch does not convince, change it before building the rest of the trip.
+Stages 0 to 7 are done, and stage 8 is built and waits for approval. **Stage 8 is the real test now.** If the launch does not convince, change it before building the rest of the trip.
 
 ## 10. Final checks
 
@@ -335,6 +335,8 @@ src/
     renderer.ts   two-pass character renderer
     glyphs.ts     glyph atlas
     moth.ts       model loading and wing pose
+    legs.ts       the six jointed legs
+    place.ts      the branch, leaves, bark and dust
     shots.ts      the flight path, for desktop and phone
     timeline.ts   the one scroll timeline
 public/

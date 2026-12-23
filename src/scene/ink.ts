@@ -10,6 +10,10 @@ export type InkOptions = {
   tone?: number;
   /** How strongly edges catch the light from behind. */
   rim?: number;
+  /** Brightness of the finished surface, compared with the others. */
+  gain?: number;
+  /** Soft light from the camera, so sides turned away from the key light still show. */
+  fill?: number;
   /** Distance at which the surface has faded to black. */
   fade?: [near: number, far: number];
   /** The geometry carries a per vertex `shade`. */
@@ -55,6 +59,8 @@ uniform sampler2D map;
 uniform float tone;
 uniform float rim;
 uniform float light;
+uniform float gain;
+uniform float fill;
 uniform vec2 fade;
 uniform vec3 keyDirection;
 uniform vec3 rimDirection;
@@ -77,18 +83,18 @@ void main() {
     albedo = mix(smoothstep(0.10, 0.62, ink.g), 0.75, eye);
     albedo = 0.05 + 0.95 * albedo;
   #endif
-  albedo *= vShade;
+  albedo = mix(albedo, 1.0, clamp(vShade - 1.0, 0.0, 1.0)) * min(vShade, 1.4);
 
   float key = pow(clamp(dot(n, keyDirection) * 0.6 + 0.4, 0.0, 1.0), 1.6);
   float edge = pow(1.0 - abs(dot(n, v)), 2.5);
   float back = edge * (0.35 + 0.65 * clamp(dot(n, rimDirection), 0.0, 1.0));
-  float value = albedo * (0.10 + 1.05 * key) + rim * back * vShade;
+  float value = albedo * (0.10 + 1.05 * key + fill * abs(dot(n, v))) + rim * back * min(vShade, 1.4);
 
-  value *= light * (1.0 - smoothstep(fade.x, fade.y, vDepth));
+  value *= gain * light * (1.0 - smoothstep(fade.x, fade.y, vDepth));
   gl_FragColor = vec4(clamp(value, 0.0, 1.0), eye * step(0.05, value), 0.0, 1.0);
 }`;
 
-export function createInk({ map, tone = 0.5, rim = 0.5, fade = [50, 60], shaded }: InkOptions) {
+export function createInk({ map, tone = 0.5, rim = 0.5, gain = 1, fill = 0, fade = [50, 60], shaded }: InkOptions) {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -99,6 +105,8 @@ export function createInk({ map, tone = 0.5, rim = 0.5, fade = [50, 60], shaded 
       tone: { value: tone },
       rim: { value: rim },
       light: { value: 1 },
+      gain: { value: gain },
+      fill: { value: fill },
       fade: { value: fade },
       keyDirection: { value: new Vector3(-0.35, 0.85, 0.45).normalize() },
       rimDirection: { value: new Vector3(0.55, 0.45, -0.75).normalize() },

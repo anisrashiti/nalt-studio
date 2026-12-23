@@ -11,7 +11,7 @@ import sharp from "sharp";
 
 const url = process.argv[2] ?? "http://localhost:3000";
 const CANVAS_ONLY = "body > :not(.moth-canvas) { opacity: 0 }";
-const SHARE = "header, #top a, #top p { visibility: hidden } #top { padding-bottom: 5.5rem !important } #top h1 { font-size: 4.6rem !important }";
+const SHARE = "header, #top a, #top p { visibility: hidden } #top { padding-bottom: 2.4rem !important } #top h1 { font-size: 3.7rem !important }";
 
 const shots = [
   { out: "public/fallback/moth-wide.webp", width: 1440, height: 900, scale: 4 / 3, style: CANVAS_ONLY },

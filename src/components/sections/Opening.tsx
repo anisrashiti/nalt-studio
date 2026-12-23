@@ -1,9 +1,10 @@
 import { opening } from "@/content/site";
 import { MothStill } from "@/scene/MothStill";
 
+/** Below the opening, the page leaves half a screen of scroll for the moth to jump off its branch. */
 export function Opening() {
   return (
-    <section id="top" className="relative flex min-h-svh flex-col justify-end px-gutter pt-[46svh] pb-10 lg:pt-32 lg:pb-24">
+    <section id="top" className="relative flex min-h-svh flex-col justify-end px-gutter pt-[46svh] pb-10 beside:mb-[45svh] stacked:mb-[45svh] lg:pt-32 lg:pb-24">
       <MothStill />
       <div className="relative">
         <h1

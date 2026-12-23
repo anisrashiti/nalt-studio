@@ -14,7 +14,7 @@ const find = (selector: string) => document.querySelector<HTMLElement>(selector)
 
 export function createState(): SceneState {
   const [{ view, start }] = wide.reels;
-  return { view, shot: { ...start }, aspect: wide.aspect, target: null, quiet: [] };
+  return { view, shot: { ...start }, perch: start, aspect: wide.aspect, target: null, quiet: [] };
 }
 
 /**
@@ -103,6 +103,7 @@ export function createTimeline(state: SceneState, onChange: () => void) {
     const { reel, track } = tracks.findLast(({ track: { times } }) => y >= times[0]) ?? tracks[0];
     sample(track, y, state.shot);
     state.view = reel.view;
+    state.perch = film.reels[0].start;
     state.aspect = film.aspect;
     moveLetters((y - contact.top) / contact.travel);
     state.target = slotA?.getBoundingClientRect() ?? null;

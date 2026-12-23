@@ -212,3 +212,66 @@ The page now reads Opening, About, Work, What we do, How it works, Contact. The 
 
 - The flight is cut into three parts: opening and About, the services, and the landing. The moth is away during Work and How it works. Stage 9 replaces this.
 - WhatsApp, project pages and project links are left out, with no placeholders.
+
+## Stage 8: the launch (23 December 2026)
+
+**The launch in 8 frames:** [desktop, 1440 by 900](build/stage-8/sheet-desktop.webp) and [phone, 375 by 812](build/stage-8/sheet-phone.webp). The frames are evenly spaced over the first 87% of a screen of scrolling.
+
+### What Dragonfly does
+
+Watched every 60 pixels over the first two screens. Its body and legs are much brighter than its wings. The legs still hang down when it lifts off, and the branch falls out of the picture while the insect stays large.
+
+### What ours does now
+
+1. **Sits:** seen from the side and slightly from the front, nose to the upper right. Six feet hold the branch.
+2. **Crouches:** the body sinks, the knees bend, the wings go up and the branch gives.
+3. **Pushes off:** the legs stretch and kick the branch down. The wings stay up until the feet let go, because the near wing would hide the legs.
+4. **Flies:** the wings open, the branch springs back, sheds bits of bark and drops away.
+
+### How it is built
+
+- **Legs** (`src/scene/legs.ts`): each leg bends at the knee so its foot stays on a fixed point of the branch, and stretches when the body moves away. In flight they tuck under the body.
+- **One launch for both layouts** in `src/scene/shots.ts`. The moves are measured from where the moth sits, and phones use smaller ones.
+- **The branch is placed under the sitting moth** on every screen, so the feet always meet it.
+- **The black gap is gone.** The branch is drawn first and can no longer cover the moth.
+
+### Decisions
+
+- **Legs are 40% longer than on the model**, and slightly thicker and paler. At their real size the push does not show in characters.
+- **The body and antennae are brighter and the wings dimmer** on the whole page, as the plan asks.
+- **Half a screen of extra scrolling** between the opening and About gives the jump room. It is left out when there is no moving moth.
+- **The opening text fades sooner**, before the moth crouches down into it.
+- **The idle wing movement is smaller** while the moth sits. Before, it pushed the wing tip off the screen.
+- The still pictures and the share image were taken again. The headline on the share image is smaller, so it does not cover the moth.
+- `scripts/flight.mjs` can now photograph a part of the page.
+
+### Measured width of the moth
+
+| | Limit | Measured |
+| --- | --- | --- |
+| Desktop opening | 50 to 60% | 51% |
+| Desktop, crouch and push | 30 to 45% | 41 to 48% |
+| Desktop, in the air | 30 to 45% | 28 to 39% |
+| Phone opening | 60 to 80% | 76 to 77% |
+| Phone, crouch and push | 60 to 80% | 67 to 75% |
+| Phone, in the air | 60 to 80% | 49 to 64% |
+
+Outside the limits: for a moment after the jump the moth is seen from the side with its wings one above the other, so it is narrow but tall. In the crouch on desktop it is up to 3 points over.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | **Passed** |
+| Contrast over the moth, 4.5:1 | **Passed:** lowest 10.4 at 1440 and 14.6 at 375, from the opening to the end of About |
+| Reduced motion, no WebGL | **Passed.** Fixed on the way: without WebGL, the space for the launch left an empty stretch |
+| Scroll back, reload and resize in the middle of the jump | **Passed:** the same pose |
+| 360, 768, 1024, 1280, 1920 and a phone held sideways | **Passed:** no sideways scrolling, no console errors. Fixed on the way: on a phone held sideways the headline started half faded |
+| Rendering stops in Work | **Passed:** 0 draw calls |
+| Smoothness of the launch | Desktop: median 8.4 ms a frame, 95% under 17. Phone size with a 4 times slower processor: median 25 ms. The build before the launch, in alternating runs, took 17 to 50 |
+| Mobile Lighthouse, 90 or higher | **Not passed today:** 70 and 71. The computer was at 96% load from other programs, and the build before the launch also scored 71 in alternating runs. Accessibility, best practices and SEO are 100, largest contentful paint 0.8 to 1.0 s, layout shift 0. It needs another run on a quiet computer |
+
+### Known limits
+
+- Not tested on a real phone or in Safari on an Apple device.
+- After the launch the moth follows the old route. Stage 9 replaces it.

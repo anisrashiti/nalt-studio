@@ -16,7 +16,7 @@ const FACING = new Quaternion().setFromEuler(new Euler(-Math.PI / 2, Math.PI, 0,
 
 /** The wing beat: how deep it goes, and how many times a second. */
 const BEAT = {
-  sitting: { depth: 0.4, pace: 0.17 },
+  sitting: { depth: 0.12, pace: 0.17 },
   hovering: { depth: 0.55, pace: 1.1 },
   travelling: { depth: 0.8, pace: 3 },
 };
@@ -37,6 +37,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   const at = new Vector3();
   const landing = new Vector3();
   const turn = new Euler();
+  const seat = { position: new Vector3(), quaternion: new Quaternion() };
   let grid = { width: 1, height: 1 };
   let screenHeight = 1;
   let time = 0;
@@ -59,7 +60,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   };
 
   /** Puts the camera, the moth and the lights where the shot wants them. */
-  const arrange = ({ view, shot, aspect, target }: SceneState, delta: number) => {
+  const arrange = ({ view, shot, perch, aspect, target }: SceneState, delta: number) => {
     time += delta;
     const [panX, panY] = view.pan;
     const angle = Math.tan(MathUtils.degToRad(view.fov / 2)) * Math.max(1, aspect / camera.aspect);
@@ -72,6 +73,13 @@ export async function createStage(options: CharacterRendererOptions & { model: s
     /** The point, seen from the camera, that shows at a place on screen. */
     const onScreen = (out: Vector3, x: number, y: number, distance: number) =>
       out.set((x - panX) * 2 * angle * camera.aspect * distance, (y - panY) * 2 * angle * distance, -distance);
+
+    const turned = (out: Quaternion, pitch: number, roll: number, yaw: number) =>
+      out.setFromEuler(turn.set(pitch, roll, -yaw, "ZXY")).premultiply(camera.quaternion).multiply(FACING);
+
+    camera.localToWorld(onScreen(seat.position, perch.mothX, perch.mothY, perch.mothZ));
+    turned(seat.quaternion, perch.pitch, perch.roll, perch.yaw);
+    place.arrange({ ...seat, height: shot.branch, light: shot.place, shed: shot.shed });
 
     // In the air the moth never hangs still: it drifts, bobs and sways a little.
     const drift = shot.air * (1 - shot.land);
@@ -87,13 +95,12 @@ export async function createStage(options: CharacterRendererOptions & { model: s
       at.lerp(landing, shot.land);
     }
     moth.root.position.copy(camera.localToWorld(at));
-    turn.set(
+    turned(
+      moth.root.quaternion,
       shot.pitch + 0.03 * Math.sin(time * 1.3) * drift,
       shot.roll + 0.06 * Math.sin(time * 0.8) * drift,
-      -shot.yaw + 0.03 * Math.sin(time * 0.6) * drift,
-      "ZXY",
+      shot.yaw - 0.03 * Math.sin(time * 0.6) * drift,
     );
-    moth.root.quaternion.setFromEuler(turn).premultiply(camera.quaternion).multiply(FACING);
 
     const speed = fly(shot, delta);
     const { sitting, hovering, travelling } = BEAT;
@@ -105,9 +112,14 @@ export async function createStage(options: CharacterRendererOptions & { model: s
     const twitch = 0.07 * Math.max(0, Math.sin(time * 0.83)) ** 24 * Math.sin(time * 34);
     const spread = 1 - shot.fold;
     const beat = (0.5 - 0.5 * Math.cos(beats * Math.PI * 2)) ** 1.6 * depth * spread;
-    moth.pose({ clock: 0.45 * beat, fold: shot.fold, lift: LEVEL + (breath + twitch) * spread, twitch: time * 1.7 });
-
-    place.light(shot.place);
+    moth.pose({
+      clock: 0.45 * beat,
+      fold: shot.fold,
+      lift: LEVEL + shot.raise + (breath + twitch) * spread,
+      twitch: time * 1.7,
+      perch: place.perch,
+      grip: shot.grip,
+    });
     dust.points.position.copy(moth.root.position);
     dust.update(time, spread * (1 - shot.land));
   };

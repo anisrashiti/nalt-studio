@@ -3,15 +3,15 @@
 //   npx next dev -p 3101
 //   node scripts/flight.mjs http://localhost:3101 docs/build/flight
 //
-// Options after the folder: frame count (16), and "desktop" or "phone" for one
-// of the two. The width comes from the real model, so it needs the dev server.
+// Options after the folder: frame count (16), "desktop", "phone" or "both", and
+// a part of the page in screens, such as 0-1.2 for the launch. The width comes from the real model, so it needs the dev server.
 // On a production build the sheets are the same but without widths.
 
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 import sharp from "sharp";
 
-const [url = "http://localhost:3101", out = ".shots", count = "16", only] = process.argv.slice(2);
+const [url = "http://localhost:3101", out = ".shots", count = "16", only = "both", part] = process.argv.slice(2);
 const FRAMES = Number(count);
 const WORKERS = 4;
 const GAP = 8;
@@ -20,7 +20,7 @@ const LABEL = 26;
 const screens = [
   { name: "desktop", width: 1440, height: 900, thumb: 480, columns: 4 },
   { name: "phone", width: 375, height: 812, thumb: 230, columns: 8 },
-].filter(({ name }) => !only || only === name);
+].filter(({ name }) => only === "both" || only === name);
 
 /** Width of the moth over one second, as shares of the screen, and how much is cut off. */
 const measure = () => {
@@ -84,9 +84,10 @@ for (const { name, width, height, thumb, columns } of screens) {
       await page.addStyleTag({ content: "nextjs-portal { display: none }" });
       await page.waitForTimeout(1500);
       const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const [from, to] = part ? part.split("-").map((screens) => screens * height) : [0, end];
       while (next < FRAMES) {
         const i = next++;
-        const y = Math.round((end * i) / (FRAMES - 1));
+        const y = Math.round(from + ((to - from) * i) / (FRAMES - 1));
         await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
         await page.waitForTimeout(1300);
         frames[i] = { y, image: await page.screenshot(), size: await page.evaluate(measure) };
