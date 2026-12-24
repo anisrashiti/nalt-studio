@@ -4,13 +4,13 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 23 December 2026.** Stages 0 to 8 are built. Anis then agreed a new content plan (section 8) and a new trip for the moth (section 5). Anis approved stage 8, the launch, and replaced the landing with a quiet last screen, which is built too. Next come stages 9 and 10 in section 9. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Next come stages 9 to 11 in section 9. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
-A new nalt.studio, built from zero: one long scrolling page on near black. A moth drawn entirely in text characters lives on the page. **Scrolling** makes it fly around the page, in two flights past a still camera. The reference is https://dragonfly.com. Take its feel, pacing and sectioned structure. Do not take its content, code, fonts, model or icon.
+A new nalt.studio, built from zero: one long scrolling page on near black. A moth drawn entirely in text characters lives on the page. **Scrolling** makes it fly around the page, in two flights through a garden at night, and the view follows it. The reference is https://dragonfly.com. Take its feel, pacing and sectioned structure. Do not take its content, code, fonts, model or icon.
 
-**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it sits on a branch, flies from section to section beside the text, and leaves for good after the last service. The page ends with one sentence on empty black.
+**The idea.** In 1947 engineers taped a moth into the Harvard Mark II logbook as the "first actual case of bug being found". Moths also fly to light. So the page is a moth's flight: it sits on a branch, flies from section to section beside the text, and leaves for good after the last service. How it works has a growing stem and no moth. The page ends with one sentence on empty black.
 
 **The site's job.** Get clients to write to hello@nalt.studio. Visitors are local business owners first and international clients second. Many are not technical.
 
@@ -104,67 +104,75 @@ Because the 3D render is tiny, this stays cheap. Most of the cost is one full-sc
 - Idle life continues while the page is still: slow breathing, a wing twitch, slight antenna movement. In the air the moth hovers gently in place.
 - No cursor or tilt input anywhere.
 
-### The trip
+### Direction: closer, away or across
 
-**Built so far:** the opening and the launch (stage 8). The rest is planned. Replaces the flight path of 23 December 2026. Anis's feedback: the insect on dragonfly.com launches off something and flies distinctly, while ours never shows which way it is heading.
+**Anis's feedback, 24 December 2026:** "I don't know if it's moving toward me or away from me."
 
-**What dragonfly.com does,** captured every 75 pixels of scroll on 23 December 2026:
+**Why:** in flight the moth is almost always seen flat from above with its head up, like a pinned specimen. It stays nearly the same size, the view stands still, and the branches are switched off after the launch. Nothing on screen shows depth.
 
-- It starts perched on a branch, holding it with its legs.
-- The view swings from behind it round to its face, close up.
-- It lifts off and the branch drops out of the picture. Then we see it from above.
-- Its long body is a bright line that points where it is going. The wings stay dim.
-- It leaves through the top and breaks up into falling characters.
+**What dragonfly.com does:** the view swings around the insect, its size changes a lot, its bright body points where it goes, and branches at several distances slide past at different speeds.
 
-**Why ours is hard to read:** it moves sideways, but its nose never turns more than about 29 degrees from straight up. We see the same view of its back all the time.
+**Tested on our own model:** see `docs/build/plan/poses-that-read.webp` for the poses to use and `docs/build/plan/poses-tested.webp` for the ones that fail. Flying straight at the visitor or straight away flattens the moth into a line. So **it never flies straight in or out. It always moves on a diagonal.**
+
+| Movement | What the visitor sees | Starting values, to the right. Mirror yaw and roll for the left |
+| --- | --- | --- |
+| **Across** | Nose to the side, one wing up, one wing down. Size stays about the same | yaw 1.25, pitch -0.2, roll -0.5 |
+| **Closer** | Face and antennae point down and to the side, towards the visitor. It clearly grows | yaw 1.7 to 2.1, pitch 0.45, roll -0.4 |
+| **Away** | Nose up and to the side, the abdomen is the nearest part. It clearly shrinks | Start near yaw 1, pitch -0.35, roll -0.4 and test it. This one still needs work |
+| **Resting in the air beside text** | The "across" pose with the nose towards the text. Never flat from above | yaw 1 to 1.3, towards the text |
 
 **Rules**
 
-- The nose follows the path. Work out the heading from the direction of travel instead of setting it by hand. While it travels, it may be at most 20 degrees off.
-- It banks into every turn. When it stops beside text, it turns to face the text.
-- The body and antennae are brighter than the wings, so the direction shows at a glance.
-- Best views: from above or behind, with the nose turned 45 to 80 degrees into the direction of travel. Avoid flat views from the front or side. At this size they turn into a thin line.
-- The model has six jointed legs. They hold the perch, push off and fold in flight.
-- The whole moth stays visible with black space around it. Keep the current size limits.
+- Work out the heading from the path in three dimensions, distance included. Do not set it by hand. While the moth travels, the nose is at most 20 degrees off the path.
+- Each leg of the flight does one of the three movements. Growing always goes with the "closer" pose, shrinking always with the "away" pose. Never the other way round.
+- Size changes a lot: 25 to 45% of the screen width while crossing, up to 60% for a moment when it comes close between two texts, down to about 12% when it leaves.
+- Parts nearer to the visitor are brighter than parts further away. The head and antennae are the brightest part of the moth.
+- It banks into every turn.
+- The dust stays where it fell, so it leaves a short trail behind the abdomen.
+- The view follows the moth, but slower, so the moth still travels across the screen and the plants slide past. It never zooms in until the moth fills the page.
+- The six legs hold the perch, push off and fold in flight.
 - Scroll drives everything and plays backwards. The cursor does nothing.
 
-The trip is two flights. Work sits between them on plain black, so the names have the screen to themselves.
+### The environment: a garden at night
 
-| Order | Part | What the moth does on desktop |
+One continuous place, drawn in the same characters. The moth flies through it.
+
+- **Three distances.** Far plants are faint and slow. Middle plants are where the moth flies. A few large, very dim leaves pass close by at the edges of the screen. They move at different speeds.
+- **Real detail.** Bark has grooves and knots, leaves have veins and torn edges, petals have folds. The characters change with the surface. No flat grey shapes.
+- **Order of brightness:** text, then moth, then plants. Near plants reach at most half the brightness of the moth and far plants a quarter.
+- **Quiet behind text.** Plants never cover the moth or the text. The existing quiet areas apply to them too.
+- **Small life:** leaves sway a little, and move when the moth passes or takes off. A few specks of pollen drift.
+- No orange on plants. Orange stays on the eye spots.
+- Build the plants in code, as the branch is now. No new models or downloads.
+
+### The trip
+
+| Part | The moth | The garden |
 | --- | --- | --- |
-| **Flight 1** | Opening | Grips the branch, seen from the side and slightly above. Wings half open, antennae moving |
-| | Launch | Crouches, raises its wings, then jumps. The branch springs back, sheds a few characters and drops out of the picture |
-| | About | Swings out to the right in a wide curve, turns back and hovers facing the text |
-| | Leaving | Climbs out through the top right, nose up |
-| **Away** | Work | Plain black, no rendering |
-| **Flight 2** | Websites | Comes back through the top right, where it left. Dives down the right side, nose first, then turns to face the text |
-| | Online stores | Crosses to the left, nose pointing left |
-| | Custom software | Crosses back to the right, nose pointing right |
-| | Leaving | Flies out through the top right, nose first, and does not come back. It is gone before How it works comes in |
-| **Gone** | How it works, Contact | Plain black, no rendering |
+| **Opening** | Grips the branch, as now | The branch belongs to a tree: it forks, with twigs and clusters of leaves at all three distances |
+| **Launch** | Crouches and jumps, as now | The branch springs back, and the leaves near it shake |
+| **About** | Crosses to the right, swings **closer**, then rests beside the text with its nose towards it | Branches slide past and stay visible, faint, around the moth |
+| **Leaving** | Flies **away** through the top right and shrinks | Its dust falls through the dark and fades above the Work title |
+| **Work** | Gone | Plain black, no rendering. The names have the screen to themselves |
+| **Websites** | Comes **closer** from the top right, then rests with its nose towards the text | One large night flower opens as you scroll |
+| **Online stores** | Crosses to the left | A tall stem with many small blossoms |
+| **Custom software** | Crosses back to the right | A fern unrolls: one shape that repeats at every size |
+| **Leaving** | Flies **away** through the top right, for good | The plants sink out of the picture |
+| **How it works** | Gone | One thin stem grows along the steps as you scroll, with a new leaf at each step. At "It goes live" its bud opens |
+| **Contact** | Gone | Nothing. Plain black, no rendering |
 
-**Phones:** the same two flights in the space above the text.
+**Phones:** the same story in the space above the text, with fewer plants. In How it works the stem may run along one edge. Leave it out if it crowds the text.
 
-**Project pages and Privacy have no moth.**
-
-**Fix on the way**
-
-- The faded branch still hides whatever is behind it, so it cuts a gap in the wing after take-off. Tested: with the branch hidden, the moth stays whole. The branch must stop covering the moth while it fades.
-- On phones the opening pose is tilted so far that it is hard to recognise.
-
-**Build order.** Look at real frames after each step before starting the next:
-
-1. The perch and the launch, on their own (stage 8).
-2. Heading worked out from the path, then the rest of flight 1 (stage 9).
-3. Flight 2, up to leaving after Custom software (stage 9).
-4. Phones (stage 9).
+**Project pages and Privacy have no scene.**
 
 **Done when**
 
-- In a sheet of still frames, someone can point out the direction of the moth in every frame where it travels.
-- The measured heading stays within 20 degrees of the path.
-- The launch reads as a jump off the branch in five frames.
-- Contrast, reduced motion, no WebGL and mobile Lighthouse still pass.
+- Someone who has not seen the site can say "closer", "away" or "across" for every still frame in which the moth travels. Test this with frames in random order.
+- The measured heading stays within 20 degrees of the path, and size grows or shrinks as the table says.
+- With the moth hidden, the frames still show a place with depth.
+- The text is always the first thing you read. Contrast stays at 4.5:1 or more.
+- Reduced motion and no WebGL show a new still picture with the garden in it.
+- Median mobile Lighthouse of five runs is 90 or higher, and scrolling stays as smooth as before. If frames run slow, far plants go first.
 
 ### Performance and fallbacks
 
@@ -266,7 +274,7 @@ Each service gets its own moment in very large type, with one sentence below:
 - **Custom software**: "Tools built around how your company already works."
 
 ### How it works (`#process`)
-Draft copy. Anis must confirm that each step is true. Add who owns the site and what help there is after launch once Anis answers. Four steps on plain black. On large screens each step starts further right, so the order shows without numbers.
+Draft copy. Anis must confirm that each step is true. Add who owns the site and what help there is after launch once Anis answers. Four steps on near black, with the growing stem from section 5 beside them. On large screens each step starts further right, so the order shows without numbers.
 - **You write to us**: "Say what you need in your own words. A few sentences are enough."
 - **We agree on a plan**: "You know what we will build, what it costs and how long it takes before we start."
 - **You see it take shape**: "We show you working versions along the way, so you can still change things."
@@ -304,10 +312,11 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **6. Finish** | Privacy, page titles, share image, sitemap, 404, reduced motion and no-WebGL versions. Delete `/lab` | Every check in section 10 passes |
 | **7. Content order** | Review the uncommitted work from the planning chat: How it works, Copy email, the phone fix in Contact and the search data. Keep, fix or simplify it. Move Work above the services, in the page and both menus. Keep the current flight working in the new order, but do not polish it | The page reads in the new order on desktop and phone, with nothing broken |
 | **8. The launch** | Step 1 of the trip, and the branch fix | **Stop and show Anis.** It reads as a moth pushing off a branch |
-| **9. The trip** | Steps 2 to 4 of the trip. The moth leaves for good after Custom software | **Stop and show Anis.** The "Done when" list of the trip passes |
-| **10. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
+| **9. Direction and the first garden** | Opening, launch, About and leaving, on desktop: the new directions, the view that follows, and the tree at three distances | **Stop and show Anis** before building the rest. The first three "Done when" checks pass for this part |
+| **10. The whole garden** | Services, How it works, then phones | **Stop and show Anis.** The whole "Done when" list passes |
+| **11. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
-Stages 0 to 8 are done and approved. The quiet last screen is built. **Stage 9 is next**, once Anis has seen that screen.
+Stages 0 to 8, the quiet last screen and the web worker are done. **Stage 9 is next, and it is the real test.** The flight has been reworked several times, so do not build stage 10 until Anis has approved stage 9.
 
 ## 10. Final checks
 
@@ -351,7 +360,7 @@ public/
 
 ## 12. Needed from Anis
 
-None of this blocks stages 7 to 9.
+None of this blocks stages 9 and 10.
 
 - **WhatsApp:** the work number.
 - **Project pages:** images and a few rough sentences for each of the three, in `assets-source/projects/<name>/`. That folder stays out of git. The site uses smaller copies.
