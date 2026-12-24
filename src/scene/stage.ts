@@ -1,8 +1,9 @@
-import { Euler, MathUtils, PerspectiveCamera, Quaternion, Scene, Vector3 } from "three";
+import { Euler, MathUtils, Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3 } from "three";
 import { loadMoth } from "./moth";
 import { createDust, createPlace } from "./place";
 import { pause } from "./pause";
 import { createCharacterRenderer, type CharacterRendererOptions, type Size } from "./renderer";
+import { facing, fromCamera, lens } from "./path";
 import type { SceneState, Shot } from "./state";
 
 /** The clip raises the wings above flat. This brings them level. */
@@ -18,6 +19,12 @@ const BEAT = {
   travelling: { depth: 0.8, pace: 3 },
 };
 
+/** How much brighter the moth gets for every unit nearer to the view. */
+const RELIEF = 0.75;
+
+/** On a led path the beat is this much shallower, so the wings never turn into a line. */
+const CALM = 0.45;
+
 /** Screens a second at which the wings beat fastest. */
 const FULL_SPEED = 0.9;
 
@@ -31,7 +38,8 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   const dust = createDust();
   const scene = new Scene().add(moth.root, place.root, dust.points);
   const camera = new PerspectiveCamera(35, 1, 0.05, 80);
-  const at = new Vector3();
+  const [at, sky, behind] = [new Vector3(), new Vector3(), new Vector3()];
+  const basis = new Matrix4();
   const turn = new Euler();
   const seat = { position: new Vector3(), quaternion: new Quaternion() };
   let grid = { width: 1, height: 1 };
@@ -55,32 +63,41 @@ export async function createStage(options: CharacterRendererOptions & { model: s
   };
 
   /** Puts the camera, the moth and the lights where the shot wants them. */
-  const arrange = ({ view, shot, perch, aspect }: SceneState, delta: number) => {
+  const arrange = (state: SceneState, delta: number) => {
+    const { view, camera: now, shot, perch, aspect } = state;
+    // Lets scripts/flight.mjs and scripts/heading.mjs measure the moth. Not in the production build.
+    if (process.env.NODE_ENV !== "production") Object.assign(globalThis, { __flight: { root: moth.root, camera, state } });
     time += delta;
     const [panX, panY] = view.pan;
-    const angle = Math.tan(MathUtils.degToRad(view.fov / 2)) * Math.max(1, aspect / camera.aspect);
-    camera.fov = MathUtils.radToDeg(Math.atan(angle)) * 2;
-    camera.position.set(...view.position);
-    camera.lookAt(0, 0, 0);
+    const seen = lens(view, aspect, camera.aspect);
+    camera.fov = MathUtils.radToDeg(Math.atan(seen.tall / 2)) * 2;
     camera.setViewOffset(grid.width, grid.height, -panX * grid.width, panY * grid.height, grid.width, grid.height);
-    camera.updateMatrixWorld();
 
-    /** The point, seen from the camera, that shows at a place on screen. */
-    const onScreen = (out: Vector3, x: number, y: number, distance: number) =>
-      out.set((x - panX) * 2 * angle * camera.aspect * distance, (y - panY) * 2 * angle * distance, -distance);
+    const look = (position: SceneState["camera"]["position"], swing: number) => {
+      const { right, up, back } = facing(view, swing);
+      camera.position.set(...position);
+      camera.quaternion.setFromRotationMatrix(basis.makeBasis(at.set(...right), sky.set(...up), behind.set(...back)));
+      camera.updateMatrixWorld();
+    };
+
+    /** Where the moth of a shot is in the scene. */
+    const onScreen = (out: Vector3, spot: Shot) => camera.localToWorld(out.set(...fromCamera(spot, view, seen)));
 
     const turned = (out: Quaternion, pitch: number, roll: number, yaw: number) =>
       out.setFromEuler(turn.set(pitch, roll, -yaw, "ZXY")).premultiply(camera.quaternion).multiply(FACING);
 
-    camera.localToWorld(onScreen(seat.position, perch.mothX, perch.mothY, perch.mothZ));
+    // The branch grows where the moth sits in the first picture.
+    look(view.position, 0);
+    onScreen(seat.position, perch);
     turned(seat.quaternion, perch.pitch, perch.roll, perch.yaw);
-    place.arrange({ ...seat, height: shot.branch, light: shot.place, shed: shot.shed });
+
+    look(now.position, now.turn);
 
     // In the air the moth never hangs still: it drifts, bobs and sways a little.
     const drift = shot.air;
     const bob = 0.011 * Math.sin(time * 1.7) + 0.004 * Math.sin(time * 2.9);
-    onScreen(at, shot.mothX + 0.007 * Math.sin(time * 0.9) * drift, shot.mothY + bob * drift, shot.mothZ);
-    moth.root.position.copy(camera.localToWorld(at));
+    const adrift = { ...shot, mothX: shot.mothX + 0.007 * Math.sin(time * 0.9) * drift, mothY: shot.mothY + bob * drift };
+    onScreen(moth.root.position, adrift);
     turned(
       moth.root.quaternion,
       shot.pitch + 0.03 * Math.sin(time * 1.3) * drift,
@@ -88,9 +105,12 @@ export async function createStage(options: CharacterRendererOptions & { model: s
       shot.yaw - 0.03 * Math.sin(time * 0.6) * drift,
     );
 
+    moth.shade(shot.mothZ, RELIEF * shot.lead);
+
     const speed = fly(shot, delta);
+    place.arrange({ seat, moth: moth.root.position, height: shot.branch, light: shot.place, shed: shot.shed, clearing: 0.75 * shot.lead, rush: speed * shot.air, time });
     const { sitting, hovering, travelling } = BEAT;
-    const depth = MathUtils.lerp(sitting.depth, MathUtils.lerp(hovering.depth, travelling.depth, speed), shot.air);
+    const depth = MathUtils.lerp(sitting.depth, MathUtils.lerp(hovering.depth, travelling.depth, speed), shot.air) * (1 - CALM * shot.lead);
     beats += delta * MathUtils.lerp(sitting.pace, MathUtils.lerp(hovering.pace, travelling.pace, speed), shot.air);
 
     // Slow breathing, and now and then a twitch, while the page is still.
@@ -106,8 +126,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
       perch: place.perch,
       grip: shot.grip,
     });
-    dust.points.position.copy(moth.root.position);
-    dust.update(time, spread);
+    dust.update(time, spread * Math.min(1, shot.place + (1 - shot.lead)), state.trail);
   };
 
   return {
@@ -118,8 +137,6 @@ export async function createStage(options: CharacterRendererOptions & { model: s
 
     /** Call once after setSize, before the first render. */
     prepare(state: SceneState) {
-      // Lets scripts/flight.mjs measure the moth. Not in the production build.
-      if (process.env.NODE_ENV !== "production") Object.assign(globalThis, { __flight: { root: moth.root, camera, state } });
       arrange(state, 0);
       return characters.prepare(scene, camera);
     },

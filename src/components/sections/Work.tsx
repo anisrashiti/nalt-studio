@@ -5,7 +5,7 @@ import { work } from "@/content/site";
 export function Work() {
   return (
     <section id="work" className="px-gutter pt-28 pb-24 lg:pt-36 lg:pb-40">
-      <h2 data-leave className="type-title w-fit">
+      <h2 data-quiet data-leave className="type-title w-fit">
         {work.title}
       </h2>
       <SharpenRows>
@@ -14,6 +14,7 @@ export function Work() {
             <li key={name} data-leave className="work-row border-b border-line">
               <div className="work-shift flex flex-col gap-2 py-6 md:flex-row md:items-baseline md:gap-6 lg:py-7">
                 <h3
+                  data-quiet
                   data-sharpen
                   className="work-name text-[clamp(2.375rem,6.1vw,7.25rem)] leading-[1.02] font-medium tracking-[-0.04em]"
                 >

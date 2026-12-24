@@ -1,195 +1,87 @@
-import {
-  AdditiveBlending,
-  BufferAttribute,
-  BufferGeometry,
-  CatmullRomCurve3,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  Points,
-  Quaternion,
-  ShaderMaterial,
-  TubeGeometry,
-  Vector3,
-} from "three";
-import { createInk } from "./ink";
-import { createRandom } from "./moth";
-
-type Branch = { points: [number, number, number][]; radius: number; leaves: number; leafSize: number };
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Points, Quaternion, ShaderMaterial, Vector3, type IUniform } from "three";
+import { createAir } from "./plantInk";
+import { createRandom } from "./random";
+import { TRAIL, type SceneState } from "./state";
+import { growLayer, type Layer } from "./tree";
 
 /**
  * The branch the feet hold, in the directions of the sitting moth: x across, y
  * along its back and z towards its head. It passes just under the body.
  */
-const PERCH: Branch[] = [
-  { points: [[0.5, -1.1, -5], [0.15, -0.55, -2.4], [0, -0.46, -0.7], [0, -0.46, 0.5], [-0.1, -0.55, 1.5], [-0.4, -0.75, 3]], radius: 0.085, leaves: 0, leafSize: 0 },
-  { points: [[0.1, -0.5, -1.8], [0.3, -0.25, -2.3], [0.35, 0.1, -2.8], [0.2, 0.3, -3.4]], radius: 0.026, leaves: 7, leafSize: 0.42 },
-  { points: [[-0.05, -0.45, 1.1], [-0.2, -0.75, 1.4], [-0.25, -1.1, 1.55], [-0.2, -1.5, 1.6]], radius: 0.024, leaves: 8, leafSize: 0.42 },
+const PERCH: Layer = {
+  look: { most: 0.42, fade: [3, 14] },
+  boughs: [
+    { points: [[0.5, -1.1, -5], [0.15, -0.55, -2.4], [0, -0.46, -0.7], [0, -0.46, 0.5], [-0.1, -0.55, 1.5], [-0.4, -0.75, 3]], radius: 0.085 },
+    { points: [[0.1, -0.5, -1.8], [0.3, -0.25, -2.3], [0.35, 0.1, -2.8], [0.2, 0.3, -3.4]], radius: 0.026, leaves: 7, leafSize: 0.42 },
+    { points: [[-0.05, -0.45, 1.1], [-0.2, -0.75, 1.4], [-0.25, -1.1, 1.55], [-0.2, -1.5, 1.6]], radius: 0.024, leaves: 8, leafSize: 0.42 },
+  ],
+};
+
+/** The rest of the tree. The view travels from x 0 to 8, always at a z of 2 to 5. */
+const GARDEN: Layer[] = [
+  // Far: another tree, faint and slow.
+  {
+    look: { most: 0.23, fade: [12, 21] },
+    boughs: [
+      { points: [[2.5, -9, -10], [2.8, -2, -10], [2.2, 4, -10.5], [3, 11, -11]], radius: 0.6 },
+      { points: [[2.7, -1.5, -10], [6, 1.2, -10], [11, 2.4, -11], [17, 5, -12]], radius: 0.24, twigs: 7, leafSize: 1.5 },
+      { points: [[2.4, 2, -10.3], [-2, 4, -10], [-8, 4.4, -10]], radius: 0.22, twigs: 6, leafSize: 1.5 },
+      { points: [[1.5, -7, -9.5], [6, -5, -10], [13, -6, -11]], radius: 0.2, twigs: 5, leafSize: 1.5 },
+      { points: [[-9, -4, -9], [-3, -3.2, -9], [2.5, -4.4, -9.5]], radius: 0.2, twigs: 6, leafSize: 1.5 },
+    ],
+  },
+  // Middle: the tree of the perch, where the moth flies.
+  {
+    look: { most: 0.42, fade: [7, 16] },
+    boughs: [
+      { points: [[-4.8, -7, -2.4], [-4.4, -1.8, -2.4], [-4.8, 3, -3], [-4, 8, -3.4]], radius: 0.5 },
+      { points: [[-4.5, -2, -2.5], [-2, -0.5, -3.4], [1, 1.5, -4.6], [4, 2.9, -5.4], [9, 3.6, -6.4]], radius: 0.2, twigs: 7, leafSize: 0.85 },
+      { points: [[0.6, 1.25, -4.5], [2.6, 0.7, -5.2], [5.4, -0.3, -5.8], [9, -2, -6.2]], radius: 0.12, twigs: 5, leafSize: 0.8 },
+      { points: [[-4.5, -4, -2.4], [-1, -3.2, -3.2], [3.2, -3.6, -3.8], [7.5, -2.8, -5]], radius: 0.14, twigs: 6, leafSize: 0.85 },
+      { points: [[-4.6, -6, -2.6], [-1, -5.2, -3.8], [2.6, -4.7, -4.6], [7, -5.6, -5.6]], radius: 0.17, twigs: 6, leafSize: 0.9 },
+      { points: [[2.2, -4.75, -4.5], [3.6, -3.2, -4.4], [4.6, -1.7, -4.8], [6.5, -0.4, -5.6]], radius: 0.1, twigs: 4, leafSize: 0.8 },
+      { points: [[4, 2.9, -5.4], [7, 5.2, -6.2], [12, 6.4, -7], [19, 9.5, -9]], radius: 0.15, twigs: 6, leafSize: 0.95 },
+    ],
+  },
+  // Near: a few large leaves that pass close by at the edges of the screen.
+  {
+    look: { most: 0.34, fade: [4, 7] },
+    boughs: [
+      { points: [[-1.6, 1.6, 1.5], [-1.25, 1.2, 1.6], [-0.95, 1.02, 1.7]], radius: 0.025, leaves: 4, leafSize: 0.6 },
+      { points: [[2.6, 2.1, 0.6], [2.2, 1.5, 0.8], [1.9, 1.15, 0.9]], radius: 0.03, leaves: 4, leafSize: 0.75 },
+      { points: [[3.8, -3.2, 2.3], [3.1, -2.8, 2.6], [2.5, -2.5, 2.8]], radius: 0.03, leaves: 4, leafSize: 0.6 },
+      { points: [[1.2, 0.4, 2.4], [1.7, 0.7, 2.2], [2.1, 1, 2.1]], radius: 0.03, leaves: 4, leafSize: 0.6 },
+      { points: [[5.6, 4.6, 1.6], [5.1, 4, 1.8], [4.5, 3.7, 1.9]], radius: 0.03, leaves: 4, leafSize: 0.7 },
+      { points: [[5.6, 1, 0.2], [5, 1.5, 0.4], [4.4, 1.9, 0.5]], radius: 0.03, leaves: 5, leafSize: 0.8 },
+    ],
+  },
 ];
-
-/** Branches further back, so the camera has depth. */
-const BACKGROUND: Branch[] = [
-  { points: [[-6, 2.6, -4.2], [-2.5, 2.1, -3.8], [0.5, 2.5, -4.0], [4.5, 1.7, -4.4]], radius: 0.09, leaves: 22, leafSize: 0.85 },
-  { points: [[6, -2.6, -4.6], [3, -1.9, -3.8], [0.2, -2.6, -4.0], [-3.5, -2.2, -4.8]], radius: 0.1, leaves: 22, leafSize: 0.9 },
-];
-
-function createBranch({ points, radius }: Branch, random: () => number) {
-  const curve = new CatmullRomCurve3(points.map((p) => new Vector3(...p)));
-  const geometry = new TubeGeometry(curve, 70, radius, 9, false);
-  const { position, normal, uv } = geometry.attributes;
-  const p = new Vector3();
-  const n = new Vector3();
-  const knots = Array.from({ length: 7 }, () => random());
-  for (let i = 0; i < position.count; i++) {
-    p.fromBufferAttribute(position, i);
-    n.fromBufferAttribute(normal, i);
-    const along = uv.getX(i);
-    const around = uv.getY(i) * Math.PI * 2;
-    const knot = knots.reduce((sum, k) => sum + Math.exp(-(((along - k) * 34) ** 2)), 0);
-    const bark = 0.16 * Math.sin(around * 3 + along * 60) + 0.1 * Math.sin(along * 170 + around);
-    const taper = -0.45 * along;
-    p.addScaledVector(n, radius * (bark + taper + knot * 0.45));
-    position.setXYZ(i, p.x, p.y, p.z);
-  }
-  geometry.computeVertexNormals();
-  return { curve, geometry };
-}
-
-/** A pointed leaf, folded along its middle and curling at the tip. */
-function createLeaf() {
-  const steps = 8;
-  const vertices: number[] = [];
-  const triangles: number[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const width = 0.27 * Math.sin(Math.PI * t ** 0.8) * (1 - 0.25 * t);
-    const curl = -0.22 * t * t;
-    vertices.push(-width, curl + width * 0.45, t, 0, curl, t, width, curl + width * 0.45, t);
-    if (i < steps) {
-      const a = i * 3;
-      triangles.push(a, a + 1, a + 3, a + 1, a + 4, a + 3, a + 1, a + 2, a + 4, a + 2, a + 5, a + 4);
-    }
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(new Float32Array(vertices), 3));
-  geometry.setAttribute("uv", new BufferAttribute(new Float32Array((vertices.length / 3) * 2), 2));
-  geometry.setIndex(triangles);
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-/** Where the moth sits, and how the branch is doing. */
-type Seat = { position: Vector3; quaternion: Quaternion; height: number; light: number; shed: number };
-
-/** Bits of bark that come loose when the moth jumps. */
-const BARK = 46;
 
 /** How far the branch tips over for every unit it is pushed up or down. */
 const BEND = 0.22;
 
-/** The branch the moth sits on and the leaves around it. */
-export function createPlace() {
-  const random = createRandom(23);
-  const bark = createInk({ tone: 0.36, rim: 0.16, fade: [2, 11] });
-  const green = createInk({ tone: 0.5, rim: 0.2, fade: [2, 12] });
-  const leaf = createLeaf();
-
-  const grow = (branches: Branch[]) => {
-    const root = new Group();
-    const placements: Matrix4[] = [];
-    for (const branch of branches) {
-      const { curve, geometry } = createBranch(branch, random);
-      root.add(new Mesh(geometry, bark));
-      for (let i = 0; i < branch.leaves; i++) {
-        const t = 0.12 + (0.88 * (i + 0.7 * random())) / branch.leaves;
-        const along = curve.getTangentAt(Math.min(t, 1));
-        const out = new Vector3(random() - 0.5, random() - 0.5, (random() - 0.5) * 0.7).normalize();
-        const direction = along.multiplyScalar(0.7).add(out).normalize();
-        const turn = new Quaternion()
-          .setFromUnitVectors(new Vector3(0, 0, 1), direction)
-          .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), random() * Math.PI * 2));
-        const size = branch.leafSize * (0.6 + 0.6 * random());
-        placements.push(new Matrix4().compose(curve.getPointAt(Math.min(t, 1)), turn, new Vector3(size, size, size)));
-      }
-    }
-    const leaves = new InstancedMesh(leaf, green, placements.length);
-    placements.forEach((matrix, i) => leaves.setMatrixAt(i, matrix));
-    leaves.frustumCulled = false;
-    root.add(leaves);
-    return root;
-  };
-
-  const perch = grow(PERCH);
-  const background = grow(BACKGROUND);
-  const loose = createBark(random);
-  const root = new Group().add(background, perch, loose.points);
-  // Drawn first and then taken out of the depth, so it never covers the moth.
-  root.traverse((node) => (node.renderOrder = -1));
-  const last = perch.children.at(-1)!;
-  last.renderOrder = -0.5;
-  last.onAfterRender = (renderer) => renderer.clearDepth();
-
-  const bend = new Quaternion();
-  const across = new Vector3(1, 0, 0);
-
-  return {
-    root,
-    perch,
-    /** Puts the branch under the sitting moth, and moves it up or down from there. */
-    arrange({ position, quaternion, height, light, shed }: Seat) {
-      root.visible = light > 0.005;
-      bark.uniforms.light.value = light;
-      green.uniforms.light.value = light;
-      loose.points.position.copy(position);
-      loose.points.quaternion.copy(quaternion);
-      loose.fall(shed);
-      background.position.set(0, height, 0);
-      perch.position.copy(position).y += height;
-      perch.quaternion.copy(quaternion).multiply(bend.setFromAxisAngle(across, -BEND * Math.max(-0.4, height)));
-      perch.updateMatrixWorld(true);
-    },
-    dispose() {
-      root.traverse((node) => {
-        if (node instanceof Mesh) node.geometry.dispose();
-        if (node instanceof InstancedMesh) node.dispose();
-      });
-      loose.dispose();
-      bark.dispose();
-      green.dispose();
-    },
-  };
-}
-
-/** Bark that falls from under the feet, as far as `shed` says. */
-function createBark(random: () => number) {
-  const start = new Float32Array(BARK * 3);
-  const seed = new Float32Array(BARK);
-  for (let i = 0; i < BARK; i++) {
-    start.set([(random() - 0.5) * 0.16, -0.4, (random() - 0.5) * 1.1], i * 3);
-    seed[i] = random();
-  }
+/** Single characters that float or fall. `move` sets `at`, in the scene, and `glow`. */
+function createSpecks(places: number[], random: () => number, uniforms: Record<string, IUniform>, head: string, move: string) {
+  const count = places.length / 3;
   const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(start, 3));
-  geometry.setAttribute("seed", new BufferAttribute(seed, 1));
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(places), 3));
+  geometry.setAttribute("seed", new BufferAttribute(Float32Array.from({ length: count }, random), 1));
   const material = new ShaderMaterial({
     transparent: true,
     blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false,
-    uniforms: { shed: { value: 0 } },
+    uniforms,
     vertexShader: /* glsl */ `
       attribute float seed;
-      uniform float shed;
       varying float vLight;
+      ${head}
       void main() {
-        float spin = seed * 40.0;
-        vec4 at = modelMatrix * vec4(position, 1.0);
-        at.y += shed * (0.5 * fract(seed * 17.0) - 0.05) - shed * shed * (1.0 + 1.1 * seed);
-        at.x += shed * 0.5 * cos(spin);
-        at.z += shed * 0.35 * sin(spin);
-        vLight = smoothstep(0.0, 0.06, shed) * (1.0 - smoothstep(0.55, 1.0, shed)) * (0.35 + 0.6 * fract(seed * 5.0));
-        gl_Position = projectionMatrix * viewMatrix * at;
+        vec3 at = (modelMatrix * vec4(position, 1.0)).xyz;
+        float glow = 0.0;
+        ${move}
+        vLight = glow;
+        gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
         gl_PointSize = 1.0;
       }`,
     fragmentShader: /* glsl */ `
@@ -200,10 +92,6 @@ function createBark(random: () => number) {
   points.frustumCulled = false;
   return {
     points,
-    fall(shed: number) {
-      points.visible = shed > 0 && shed < 1;
-      material.uniforms.shed.value = shed;
-    },
     dispose() {
       geometry.dispose();
       material.dispose();
@@ -211,59 +99,107 @@ function createBark(random: () => number) {
   };
 }
 
-const DUST = 70;
+const scatter = (count: number, place: () => number[]) => Array.from({ length: count }, place).flat();
 
-/** Scales that drift down from the wings, one character each. */
+/** Bark that falls from under the feet when the moth jumps, as far as `shed` says. */
+function createBark(random: () => number, shed: IUniform<number>) {
+  const places = scatter(46, () => [(random() - 0.5) * 0.16, -0.4, (random() - 0.5) * 1.1]);
+  return createSpecks(places, random, { shed }, "uniform float shed;", /* glsl */ `
+    float spin = seed * 40.0;
+    at.y += shed * (0.5 * fract(seed * 17.0) - 0.05) - shed * shed * (1.0 + 1.1 * seed);
+    at.x += shed * 0.5 * cos(spin);
+    at.z += shed * 0.35 * sin(spin);
+    glow = smoothstep(0.0, 0.06, shed) * (1.0 - smoothstep(0.55, 1.0, shed)) * (0.35 + 0.6 * fract(seed * 5.0));`);
+}
+
+/** Pollen that hangs in the air along the way of the moth. */
+function createPollen(random: () => number, uniforms: Record<string, IUniform>) {
+  const places = scatter(80, () => [-3 + 15 * random(), -3.5 + 8 * random(), -5 + 6.5 * random()]);
+  return createSpecks(places, random, uniforms, "uniform float time; uniform float light;", /* glsl */ `
+    float turn = time * (0.1 + 0.12 * seed) + seed * 50.0;
+    at += 0.3 * vec3(sin(turn), 0.7 * sin(turn * 1.3 + 2.0), cos(turn * 0.8));
+    glow = 0.2 * light * (0.6 + 0.4 * sin(turn * 3.0));`);
+}
+
+/** Scales that drift down from the wings. Each stays where the moth lost it. */
 export function createDust() {
   const random = createRandom(91);
-  const start = new Float32Array(DUST * 3);
-  const seed = new Float32Array(DUST);
-  for (let i = 0; i < DUST; i++) {
-    start.set([(random() < 0.5 ? -1 : 1) * (0.2 + 0.75 * random()), (random() - 0.3) * 0.5, 0.1 * random()], i * 3);
-    seed[i] = random();
-  }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new BufferAttribute(start, 3));
-  geometry.setAttribute("seed", new BufferAttribute(seed, 1));
-  const material = new ShaderMaterial({
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-    uniforms: { time: { value: 0 }, light: { value: 1 } },
-    vertexShader: /* glsl */ `
-      attribute float seed;
-      uniform float time;
-      varying float vAge;
-      void main() {
-        float life = 7.0 + 6.0 * seed;
-        vAge = fract(time / life + seed * 7.31);
-        vec3 at = position;
-        at.y -= vAge * (0.9 + 0.9 * seed);
-        at.x += 0.12 * sin(vAge * 9.0 + seed * 40.0);
-        at.z += 0.25 * vAge * (seed - 0.3);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.0);
-        gl_PointSize = 1.0;
-      }`,
-    fragmentShader: /* glsl */ `
-      uniform float light;
-      varying float vAge;
-      void main() {
-        float value = 0.42 * light * smoothstep(0.0, 0.08, vAge) * (1.0 - vAge);
-        gl_FragColor = vec4(value, 0.0, 0.0, 1.0);
-      }`,
-  });
-  const points = new Points(geometry, material);
-  points.frustumCulled = false;
+  const uniforms = {
+    time: { value: 0 },
+    light: { value: 1 },
+    trail: { value: Array.from({ length: TRAIL.count }, () => new Vector3()) },
+  };
+  const places = scatter(110, () => [(random() < 0.5 ? -1 : 1) * (0.2 + 0.75 * random()), (random() - 0.3) * 0.5, 0.1 * random()]);
+  const specks = createSpecks(places, random, uniforms, `uniform float time; uniform float light; uniform vec3 trail[${TRAIL.count}];`, /* glsl */ `
+    // How long ago it came off: 0 just now, 1 at the end of the trail.
+    float ago = fract(seed * 23.7) * fract(seed * 23.7);
+    float place = ago * ${(TRAIL.count - 1).toFixed(1)};
+    int i = int(place);
+    vec3 origin = mix(trail[i], trail[min(i + 1, ${TRAIL.count - 1})], fract(place));
+    float life = 7.0 + 6.0 * seed;
+    float age = fract(time / life + seed * 7.31);
+    at = origin + position * mix(1.0, 0.35, smoothstep(0.0, 0.3, ago));
+    at.y -= age * (0.9 + 0.9 * seed) + 0.5 * ago;
+    at.x += 0.12 * sin(age * 9.0 + seed * 40.0);
+    at.z += 0.25 * age * (seed - 0.3);
+    glow = 0.6 * light * smoothstep(0.0, 0.08, age) * (1.0 - age) * (1.0 - 0.6 * ago);`);
   return {
-    points,
-    update(time: number, light: number) {
-      points.visible = light > 0.01;
-      material.uniforms.time.value = time;
-      material.uniforms.light.value = light;
+    ...specks,
+    update(time: number, light: number, trail: SceneState["trail"]) {
+      specks.points.visible = light > 0.01;
+      uniforms.time.value = time;
+      uniforms.light.value = light;
+      uniforms.trail.value.forEach((place, i) => trail[i] && place.set(...trail[i]));
+    },
+  };
+}
+
+/** Where the moth sits, and how the garden is doing. */
+type Scene = { seat: { position: Vector3; quaternion: Quaternion }; moth: Vector3; height: number; light: number; shed: number; clearing: number; rush: number; time: number };
+
+/** The branch the moth sits on and the garden around it. */
+export function createPlace() {
+  const random = createRandom(23);
+  const air = createAir();
+  const perch = growLayer(PERCH, air, random);
+  const garden = GARDEN.map((layer) => growLayer(layer, air, random));
+  const shed = { value: 0 };
+  const loose = createBark(random, shed);
+  const pollen = createPollen(random, { time: air.time, light: air.light });
+
+  // Drawn from far to near, and then taken out of the depth, so plants never cover the moth.
+  const root = new Group().add(...garden.map((layer) => layer.root), perch.root, loose.points, pollen.points);
+  root.traverse((node) => (node.renderOrder = -1));
+  const last = perch.root.children.at(-1)!;
+  last.renderOrder = -0.5;
+  last.onAfterRender = (renderer) => renderer.clearDepth();
+
+  const bend = new Quaternion();
+  const across = new Vector3(1, 0, 0);
+
+  return {
+    root,
+    perch: perch.root,
+    /** Puts the branch under the sitting moth, and moves it up or down from there. */
+    arrange(scene: Scene) {
+      const { seat, height } = scene;
+      root.visible = scene.light > 0.005;
+      air.light.value = scene.light;
+      air.time.value = scene.time;
+      air.moth.value.copy(scene.moth);
+      air.clearing.value = scene.clearing;
+      // The jump shakes the leaves around the perch, and a passing moth those on its way.
+      air.stir.value = Math.max(4 * scene.shed * (1 - scene.shed), scene.rush);
+      shed.value = scene.shed;
+      loose.points.visible = scene.shed > 0 && scene.shed < 1;
+      loose.points.position.copy(seat.position);
+      loose.points.quaternion.copy(seat.quaternion);
+      perch.root.position.copy(seat.position).y += height;
+      perch.root.quaternion.copy(seat.quaternion).multiply(bend.setFromAxisAngle(across, -BEND * Math.max(-0.4, height)));
+      perch.root.updateMatrixWorld(true);
     },
     dispose() {
-      geometry.dispose();
-      material.dispose();
+      for (const part of [perch, ...garden, loose, pollen]) part.dispose();
     },
   };
 }

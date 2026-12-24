@@ -1,11 +1,12 @@
 import { ScrollTrigger } from "@/components/motion/gsap";
-import { layOut, sample, tall, wide, type Film, type Point, type Track } from "./shots";
+import { createFlight, lens, type Flight } from "./path";
+import { layOut, tall, wide, type Film, type Point } from "./shots";
 import type { SceneState } from "./state";
 
 export function createState(): SceneState {
   const { view, aspect, reels } = wide;
   const { start } = reels[0];
-  return { view, shot: { ...start }, perch: start, aspect, quiet: [] };
+  return { view, camera: { position: view.position, turn: 0 }, shot: { ...start }, perch: start, aspect, trail: [], quiet: [] };
 }
 
 /**
@@ -21,7 +22,7 @@ export function createTimeline(state: SceneState, onChange: () => void) {
   }));
 
   let film: Film = wide;
-  let tracks: Track[] = [];
+  let flights: Flight[] = [];
   let screen = { width: 1, height: 1 };
 
   const measure = () => {
@@ -43,12 +44,17 @@ export function createTimeline(state: SceneState, onChange: () => void) {
       const { top, travel } = span(point.section);
       return top + point.at * (point.at < 0 ? screen.height : travel);
     };
-    tracks = film.reels.map((reel) => layOut(reel, position));
+    const { view, aspect, reels } = film;
+    const seen = lens(view, aspect, screen.width / screen.height);
+    flights = reels.map((reel) => createFlight(layOut(reel, position), reel.start, view, seen, screen.height));
   };
 
   const update = () => {
     const y = window.scrollY;
-    sample(tracks.findLast(({ times }) => y >= times[0]) ?? tracks[0], y, state.shot);
+    const flight = flights.findLast(({ from }) => y >= from) ?? flights[0];
+    flight.shot(y, state.shot);
+    state.camera = flight.camera(y);
+    state.trail = flight.trail(y);
     state.view = film.view;
     state.perch = film.reels[0].start;
     state.aspect = film.aspect;

@@ -355,3 +355,67 @@ This also explains the 99 on localhost. Older saved runs of nearly the same code
 | Reload halfway, `/#work`, resizing, Privacy and back, the last screen | **Passed** |
 
 Not tested: Safari on an Apple device. Playwright's WebKit has no worker canvas, so it only covers the fallback. The live site gets this only when it is published.
+
+## Stage 9: direction and the first garden (24 December 2026)
+
+Desktop only, from the opening to Work. **[16 frames from the opening to Work](build/stage-9/sheet-desktop.webp)**, taken from the production build. The [frames of the direction test](build/stage-9/direction-test.webp) and [the garden with the moth hidden](build/stage-9/garden-only.webp).
+
+Two small worker fixes came first, in their own commit, `cbed5dc`.
+
+### What Dragonfly does
+
+Scrolled 120 pixels at a time over the first three screens. The view swings around the insect, from behind it to its face and then above it. It goes from a small part of the screen to wider than the screen and back. Behind it are whole boughs with leaves, far dimmer than the insect, and they pass at different speeds.
+
+### What ours does now
+
+1. **Launch:** the crouch and the jump are as they were. The branch springs back and stays, and the leaves near it shake.
+2. **Away:** the moth flies up to the right and gets smaller.
+3. **Closer:** it turns round and comes back down towards the text, face first, and grows.
+4. **Beside About:** nose towards the text, drifting slowly. Never flat from above.
+5. **Away again:** it turns and leaves through the top right, getting smaller. Its dust stays behind and fades above the Work title.
+
+The view follows more slowly and swings about 40 degrees in all, so near leaves, boughs and a far trunk slide past at different speeds.
+
+### How it is built
+
+- **One path decides everything** (`src/scene/path.ts`). The points only say where the moth is on screen and how far away. The nose, the bank and the movement of the view are worked out from that, so size and pose cannot disagree.
+- **The garden** (`tree.ts`, `plantInk.ts`, `place.ts`): boughs, twigs and clusters of leaves at three distances, with grooves and knots in the bark, and veins and torn edges on the leaves.
+- **`scripts/heading.mjs`** measures the nose against the real path.
+
+### Decisions
+
+- **The away pose:** nose up and to the side as planned, but with raised wings and a shallower beat. At other moments of the beat the wings turned into a line. 60 variants were compared.
+- **Nearer parts of the moth are brighter,** and the head and antennae stay bright from every side.
+- **Plants are darker right behind the moth,** so its outline stays clear.
+- **The Work title and names now dim what is behind them,** like the other texts. Work itself looks the same.
+- **The moth stays under about 45% of the width.** The plan allows 60% for a moment between two texts, but at that size it is taller than the screen.
+
+### Done when, for this part
+
+| Check | Result |
+| --- | --- |
+| Say closer, away or across for frames in random order | **15 of 15 right.** Judged by Claude, who also built it, so Anis should repeat it |
+| Nose within 20 degrees of the path | **Passed:** 17.4 at most, every 18 pixels |
+| Size follows the pose | **Passed:** every frame that grows shows the closer pose, and every frame that shrinks the away pose |
+| A place with depth without the moth | **Passed** |
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | **Passed** |
+| Worker: normal, foreign stylesheet, cannot start, silent before and after it gets the canvas | **Passed:** the last one shows the still picture after 25 seconds, the two before it draw in the page |
+| Contrast, 4.5:1 | **Passed:** lowest 6.9 at 1440 and 10.5 at 375, against the brightest pixel behind each text |
+| Mobile Lighthouse, median of five | **Passed:** 100, in all five runs, with the moth loaded in each. The build before this stage also scored 100 in alternating runs, so the rise from 91 comes from a quieter computer. Total blocking time 64 ms, largest contentful paint 0.76 s, layout shift 0. Accessibility, best practices and SEO are 100 |
+| Smoothness while scrolling | **Passed:** 8.3 ms a frame, 95% under 8.6, the same as before this stage |
+| No drawing in Work, How it works and Contact | **Passed:** 0 draw calls |
+| Scroll back, reload halfway | **Passed:** the same place, within 2% of the screen from hovering |
+| Reduced motion, no WebGL | **Passed:** the still picture |
+| 360, 390, 768, 1024, 1280, 1920 and a phone held sideways | **Passed:** no sideways scrolling, no console errors |
+
+### Known limits
+
+- **The still picture and the share image show the old branch.** Stage 10 replaces them, once phones have their garden.
+- **Phones keep their old flight.** Their opening already shows the new tree.
+- **The services on desktop keep the old flight** and have no garden yet.
+- Not tested on a real phone or in Safari on an Apple device. The processor slowdown used for the phone test does not reach the worker, so it proves little about real phones.

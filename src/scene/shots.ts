@@ -17,12 +17,12 @@ export type Reel = { start: Shot; points: Point[] };
 export type Film = { aspect: number; view: View; reels: Reel[] };
 
 const SITTING: Shot = {
-  mothX: 0.07, mothY: 0.12, mothZ: 2.85, yaw: 1, pitch: 0.25, roll: -1.35,
+  mothX: 0.07, mothY: 0.12, mothZ: 2.85, yaw: 1, pitch: 0.25, roll: -1.35, lead: 0, follow: 0, swing: 0,
   fold: 0.45, raise: 0.5, grip: 1, air: 0, place: 1, branch: 0, shed: 0, visible: 1,
 };
 
 /** The same pose above the headline on upright screens. */
-const SITTING_TALL: Shot = { ...SITTING, mothX: -0.04, mothY: 0.18, mothZ: 5.6, place: 1.7 };
+const SITTING_TALL: Shot = { ...SITTING, mothX: -0.04, mothY: 0.18, mothZ: 5.6 };
 
 /** Out of sight above the right corner, before the second flight. */
 const AWAY: Shot = { ...SITTING, fold: 0, mothX: 0.5, mothY: 0.95, mothZ: 4.6, yaw: -0.9, pitch: -0.2, roll: -0.4, raise: 0, grip: 0, air: 1, place: 0 };
@@ -36,7 +36,7 @@ type Step = { at: number; x: number; y: number; away: number } & Partial<Shot>;
  * The jump off the branch. `x`, `y` and `away` are measured from where the
  * moth sits: shares of the screen, and how many times further from the camera.
  */
-const LAUNCH: Step[] = [
+const JUMP: Step[] = [
   { at: -1.4, x: 0, y: 0, away: 1 },
   // Crouches: the body sinks towards the feet, the wings go up, the branch gives.
   { at: -1.2, x: -0.03, y: -0.13, away: 1, yaw: 0.92, fold: 0.05, raise: 0.85, branch: -0.09 },
@@ -44,16 +44,20 @@ const LAUNCH: Step[] = [
   // Pushes off: the legs stretch and the branch is kicked down.
   { at: -0.99, x: 0, y: -0.115, away: 1, yaw: 0.72, raise: 0.95, grip: 1, branch: -0.26, shed: 0.05 },
   { at: -0.92, x: 0.05, y: -0.045, away: 1.06, yaw: 0.7, roll: -1.35, raise: 0.7, grip: 0.9, air: 0, branch: -0.24, shed: 0.16 },
-  // In the air: the wings open, the branch springs back and drops away.
+  // In the air: the wings open and the branch springs back.
   { at: -0.81, x: 0.115, y: -0.01, away: 1.15, yaw: 0.8, roll: -0.95, raise: 0.05, grip: 0.45, air: 0.3, place: 1, branch: 0.04, shed: 0.4 },
+];
+
+/** On upright screens the branch drops out of the picture. */
+const DROP: Step[] = [
   { at: -0.66, x: 0.15, y: -0.01, away: 1.3, yaw: 0.9, pitch: 0, roll: -0.7, raise: 0.15, grip: 0, place: 0.8, branch: -1.1, shed: 0.8 },
   { at: -0.48, x: 0.17, y: -0.02, away: 1.46, pitch: -0.2, roll: -0.4, raise: 0, air: 1, place: 0.5, branch: -3.2, shed: 1 },
   { at: -0.36, x: 0.18, y: -0.03, away: 1.52, place: 0, branch: -5 },
 ];
 
 /** Fits the jump to a screen. `reach` scales its moves across and up. */
-const launch = (from: Shot, reach: { x: number; y: number }): Point[] =>
-  LAUNCH.map(({ at, x, y, away, place, ...pose }) => ({
+const launch = (steps: Step[], from: Shot, reach: { x: number; y: number }): Point[] =>
+  steps.map(({ at, x, y, away, place, ...pose }) => ({
     section: "about",
     at,
     shot: {
@@ -83,6 +87,26 @@ const leaveForGood = (shot: Partial<Shot>, at: number): Point[] => [
   { service: "custom-software", at: at + 0.01, shot: { visible: 0 } },
 ];
 
+/**
+ * From the branch to Work on wide screens. The points only say where the moth
+ * is: up and away to the right, round, closer past the text, and off again.
+ */
+const ABOUT: Point[] = [
+  { section: "about", at: -0.66, shot: { mothX: 0.225, mothY: 0.1, mothZ: 3.95, lead: 1, follow: 1, swing: -0.2, raise: 0, grip: 0, air: 1, branch: -0.03, shed: 0.7 } },
+  { section: "about", at: -0.4, shot: { mothX: 0.3, mothY: 0.155, mothZ: 6.1, swing: -0.42, branch: 0, shed: 1 } },
+  { section: "about", at: -0.24, shot: { mothX: 0.33, mothY: 0.14, mothZ: 7.2, swing: -0.42 } },
+  { section: "about", at: -0.06, shot: { mothX: 0.315, mothY: 0.03, mothZ: 6, swing: -0.2 } },
+  { section: "about", at: 0.16, shot: { mothX: 0.285, mothY: -0.055, mothZ: 4.7, swing: 0.08 } },
+  { section: "about", at: 0.5, shot: { mothX: 0.25, mothY: -0.058, mothZ: 4.4, swing: 0.2 } },
+  { section: "about", at: 0.88, shot: { mothX: 0.215, mothY: -0.052, mothZ: 4.15, swing: 0.26 } },
+  { section: "work", at: -0.97, shot: { mothX: 0.2, mothY: 0, mothZ: 4.25 } },
+  { section: "work", at: -0.87, shot: { mothX: 0.215, mothY: 0.08, mothZ: 4.7, swing: 0.1 } },
+  { section: "work", at: -0.66, shot: { mothX: 0.3, mothY: 0.17, mothZ: 6.9, swing: -0.2 } },
+  { section: "work", at: -0.42, shot: { mothX: 0.42, mothY: 0.31, mothZ: 9.8, swing: -0.4, place: 0.7 } },
+  { section: "work", at: -0.24, shot: { mothX: 0.56, mothY: 0.52, mothZ: 13, swing: -0.45, place: 0, visible: 1 } },
+  { section: "work", at: -0.23, shot: { visible: 0 } },
+];
+
 export const wide: Film = {
   aspect: 1.6,
   view: WIDE_VIEW,
@@ -90,11 +114,8 @@ export const wide: Film = {
     {
       start: SITTING,
       points: [
-        ...launch(SITTING, { x: 1, y: 1 }),
-        { section: "about", at: -0.14, shot: { mothX: 0.26, mothY: 0.07, mothZ: 4.7, yaw: 0.5, pitch: -0.25, roll: 0 } },
-        { section: "about", at: 0.2, shot: { mothX: 0.25, mothY: 0.04, mothZ: 4.8, yaw: 0.05, roll: 0.1 } },
-        { section: "about", at: 0.9, shot: { mothX: 0.23, mothY: 0.1, yaw: -0.25, roll: -0.2 } },
-        ...leave(0.3, 0.8),
+        ...launch(JUMP, SITTING, { x: 1, y: 1 }),
+        ...ABOUT,
       ],
     },
     {
@@ -125,7 +146,7 @@ export const tall: Film = {
     {
       start: SITTING_TALL,
       points: [
-        ...launch(SITTING_TALL, { x: 0.6, y: 0.5 }),
+        ...launch([...JUMP, ...DROP], SITTING_TALL, { x: 0.6, y: 0.5 }),
         { section: "about", at: 0, shot: { mothX: 0.1, mothY: 0.14, mothZ: 9.4, yaw: 0.35, pitch: -0.25, roll: 0.15, place: 0 } },
         { section: "about", at: 0.95, shot: { mothX: 0.11, mothY: 0.24, yaw: -0.15, roll: -0.15 } },
         ...leave(0.1, 0.75),
@@ -163,9 +184,13 @@ export function layOut({ start, points }: Reel, position: (point: Point) => numb
   return { times, shots };
 }
 
+const PLACE: ReadonlySet<keyof Shot> = new Set(["mothX", "mothY", "mothZ"]);
+
 /**
  * The shot at one scroll position. A monotone cubic runs through all points, so
- * the moth curves from one to the next and never swings past one.
+ * the moth goes from one to the next and never swings past one. Where the path
+ * leads the nose, the place runs round through its points instead, so that the
+ * direction never jumps.
  */
 export function sample({ times, shots }: Track, time: number, out: Shot) {
   const last = times.length - 1;
@@ -180,6 +205,10 @@ export function sample({ times, shots }: Track, time: number, out: Shot) {
     const tangent = (k: number) => {
       if (k === 0 || k === last) return 0;
       const [before, after] = [slope(k - 1), slope(k)];
+      if (shots[k].lead === 1 && PLACE.has(key)) {
+        const [left, right] = [times[k] - times[k - 1], times[k + 1] - times[k]];
+        return (before * right + after * left) / (left + right);
+      }
       return before * after <= 0 ? 0 : (2 * before * after) / (before + after);
     };
     const [a, b] = [shots[i][key], shots[i + 1][key]];

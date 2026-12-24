@@ -19,6 +19,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { createInk } from "./ink";
 import { createLegs } from "./legs";
 import { pause } from "./pause";
+import { createRandom } from "./random";
 
 const FUR_STRANDS = 5200;
 
@@ -34,6 +35,9 @@ const LEG_PADDING = 0.004;
 /** Above 1 the surface turns pale. The legs and antennae are dark on the real moth. */
 const LIMB_SHADE = 1.6;
 
+/** The head is the brightest part of the body, because it shows where the moth is going. */
+const HEAD_SHADE = 1.35;
+
 /** Half the wing span of the loaded moth, in scene units. */
 const HALF_SPAN = 1;
 
@@ -42,17 +46,6 @@ const OPEN = 0;
 
 type MothPose = { clock: number; fold: number; lift: number; twitch: number; perch: Object3D; grip: number };
 type WingRoot = { bone: Object3D; animated: Quaternion; side: 1 | -1; hind: boolean };
-
-/** Small repeatable random numbers, so the fur is the same on every visit. */
-export function createRandom(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /** Grows short strands on the thorax, head and abdomen, skinned like the body. */
 async function createFur(body: SkinnedMesh) {
@@ -115,7 +108,7 @@ async function createFur(body: SkinnedMesh) {
     back.set(random() - 0.5, random() - 0.5, random() - 0.5).multiplyScalar(0.9);
     tip.copy(n).add(back).normalize().multiplyScalar(long).add(p);
     side.set(random() - 0.5, random() - 0.5, random() - 0.5).cross(n).normalize().multiplyScalar(0.0034 * unit);
-    const shade = 0.35 + 0.65 * random();
+    const shade = (0.35 + 0.65 * random()) * (body.skeleton.bones[joint].name.startsWith("Head") ? HEAD_SHADE : 1);
     [p.clone().add(side), p.clone().sub(side), tip].forEach((v, k) => {
       const at = s * 3 + k;
       v.toArray(out.position, at * 3);
@@ -161,7 +154,7 @@ function strengthenLimbs(body: SkinnedMesh) {
     at.fromBufferAttribute(position, i);
     if (isLeg[joint]) at.addScaledVector(out.fromBufferAttribute(normal, i), LEG_PADDING * unit);
     at.toArray(padded, i * 3);
-    shade[i] = isLimb[joint] ? LIMB_SHADE : 1;
+    shade[i] = isLimb[joint] ? LIMB_SHADE : body.skeleton.bones[joint].name.startsWith("Head") ? HEAD_SHADE : 1;
   }
   body.geometry.setAttribute("position", new BufferAttribute(padded, 3));
   body.geometry.setAttribute("shade", new BufferAttribute(shade, 1));
@@ -230,6 +223,7 @@ export async function loadMoth(url: string) {
   root.updateMatrixWorld(true);
   strengthenLimbs(body);
 
+  const inks = [wingInk, bodyInk, fur.material as typeof bodyInk];
   const legs = createLegs(root, model);
   const wings: WingRoot[] = [];
   const antennae: { bone: Object3D; animated: Quaternion; phase: number }[] = [];
@@ -262,6 +256,14 @@ export async function loadMoth(url: string) {
 
   return {
     root,
+
+    /** Makes the parts nearer than `depth` brighter and the others dimmer, as far as `strength` says. */
+    shade(depth: number, strength: number) {
+      for (const { uniforms } of inks) {
+        uniforms.middle.value = depth;
+        uniforms.relief.value = strength;
+      }
+    },
 
     /**
      * `clock` is the moment in the wing beat clip, 0 to 1. `grip` is how firmly

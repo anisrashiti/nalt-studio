@@ -1,12 +1,18 @@
-/** Where the scene is seen from. It holds still while the moth flies. */
+/** Where the scene is seen from while the moth sits. */
 export type View = {
-  /** Position of the camera. It always looks at the branch, at 0, 0, 0. */
+  /** Position of the camera. It looks at the branch, at 0, 0, 0. */
   position: [x: number, y: number, z: number];
   /** Vertical angle of view, in degrees. */
   fov: number;
   /** Moves the picture on screen, as a share of the screen. Right and up. */
   pan: [x: number, y: number];
 };
+
+/** Where the view is now: its place in the scene, and how far it has swung round, in radians. */
+export type Camera = { position: [x: number, y: number, z: number]; turn: number };
+
+/** The dust the moth leaves: how many of its last places are kept, and how far apart in screens of scroll. */
+export const TRAIL = { count: 12, gap: 0.055 };
 
 /** One moment of the flight. Plain numbers, so any two can be blended. */
 export type Shot = {
@@ -23,6 +29,12 @@ export type Shot = {
   yaw: number;
   pitch: number;
   roll: number;
+  /** 0 the three turns above are used as they are, 1 they come from the path. See path.ts. */
+  lead: number;
+  /** 0 the view holds still, 1 it goes along with the moth, more slowly. */
+  follow: number;
+  /** How far the view has swung round the moth, in radians. */
+  swing: number;
   /** 0 wings spread, 1 swept right back. */
   fold: number;
   /** How far the wings are raised above level, in radians. The beat comes on top. */
@@ -49,10 +61,13 @@ export type Quiet = Rect & { strength: number };
 /** Written by the timeline, read by the stage. Neither knows the other. */
 export type SceneState = {
   view: View;
+  camera: Camera;
   shot: Shot;
   /** The shot in which the moth sits. The branch is placed under it. */
   perch: Shot;
   /** Screen shape the view was framed for. Narrower screens see a wider angle. */
   aspect: number;
+  /** The last places of the moth in the scene, newest first. */
+  trail: [x: number, y: number, z: number][];
   quiet: readonly Quiet[];
 };

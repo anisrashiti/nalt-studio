@@ -1,7 +1,7 @@
 import { DoubleSide, ShaderMaterial, Vector3, type Texture } from "three";
 
 /**
- * The one surface shader. It writes light, not colour: red is brightness,
+ * The surface of the moth. Plants have their own, in plantInk.ts. It writes light, not colour: red is brightness,
  * green is how orange the cell is. The character pass does the rest.
  */
 export type InkOptions = {
@@ -14,8 +14,6 @@ export type InkOptions = {
   gain?: number;
   /** Soft light from the camera, so sides turned away from the key light still show. */
   fill?: number;
-  /** Distance at which the surface has faded to black. */
-  fade?: [near: number, far: number];
   /** The geometry carries a per vertex `shade`. */
   shaded?: boolean;
 };
@@ -58,10 +56,10 @@ const fragmentShader = /* glsl */ `
 uniform sampler2D map;
 uniform float tone;
 uniform float rim;
-uniform float light;
 uniform float gain;
 uniform float fill;
-uniform vec2 fade;
+uniform float middle;
+uniform float relief;
 uniform vec3 keyDirection;
 uniform vec3 rimDirection;
 varying vec2 vUv;
@@ -90,11 +88,14 @@ void main() {
   float back = edge * (0.35 + 0.65 * clamp(dot(n, rimDirection), 0.0, 1.0));
   float value = albedo * (0.10 + 1.05 * key + fill * abs(dot(n, v))) + rim * back * min(vShade, 1.4);
 
-  value *= gain * light * (1.0 - smoothstep(fade.x, fade.y, vDepth));
+  // Nearer parts are brighter, so it shows which end of the moth comes first.
+  // The head and antennae stay bright, also when it flies away.
+  float nearer = clamp(1.0 + relief * (0.2 + middle - vDepth), 0.5, 1.7);
+  value *= gain * mix(nearer, max(nearer, 1.0 + relief), clamp((vShade - 1.0) * 3.0, 0.0, 1.0));
   gl_FragColor = vec4(clamp(value, 0.0, 1.0), eye * step(0.05, value), 0.0, 1.0);
 }`;
 
-export function createInk({ map, tone = 0.5, rim = 0.5, gain = 1, fill = 0, fade = [50, 60], shaded }: InkOptions) {
+export function createInk({ map, tone = 0.5, rim = 0.5, gain = 1, fill = 0, shaded }: InkOptions) {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader,
@@ -104,10 +105,10 @@ export function createInk({ map, tone = 0.5, rim = 0.5, gain = 1, fill = 0, fade
       map: { value: map ?? null },
       tone: { value: tone },
       rim: { value: rim },
-      light: { value: 1 },
       gain: { value: gain },
       fill: { value: fill },
-      fade: { value: fade },
+      middle: { value: 0 },
+      relief: { value: 0 },
       keyDirection: { value: new Vector3(-0.35, 0.85, 0.45).normalize() },
       rimDirection: { value: new Vector3(0.55, 0.45, -0.75).normalize() },
     },
