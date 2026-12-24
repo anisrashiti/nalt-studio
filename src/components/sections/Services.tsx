@@ -9,7 +9,7 @@ import { services } from "@/content/site";
 export function Services() {
   return (
     <section id="services" className="px-gutter pb-16 beside:pb-[55svh] stacked:pb-[41svh]">
-      {services.items.map(({ id, name, line }, index) => (
+      {services.items.map(({ id, name, line, kinds }, index) => (
         <div
           key={id}
           id={id}
@@ -34,6 +34,11 @@ export function Services() {
             >
               {line}
             </p>
+            <ul data-leave className="mt-5 flex max-w-[34rem] flex-wrap gap-x-6 gap-y-1.5 font-mono text-xs tracking-[0.04em] text-muted uppercase lg:mt-7">
+              {kinds.map((kind) => (
+                <li key={kind}>{kind}</li>
+              ))}
+            </ul>
           </div>
         </div>
       ))}

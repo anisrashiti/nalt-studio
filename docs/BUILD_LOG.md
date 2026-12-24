@@ -442,3 +442,24 @@ Asked for by Anis between stages 9 and 10. Positions only, from 1024 pixels wide
 - Lint, typecheck and build pass. Lighthouse was not run again.
 
 Pictures: `docs/build/work-positions`.
+
+## Calmer opening and two small details, 24 December 2026
+
+Anis found the garden of stage 9 too complicated, "a whole video in the hero". Work was approved.
+
+- **Garden removed:** the trunks, far trees, large leaves and pollen are gone. What stays is the moth, its one branch and its dust. The branch fades out before the About text arrives. The flight is unchanged.
+- **Services:** one small line under each service says what kinds of things we build, in the style of the Work labels.
+- **Contact:** one tiny line above the footer about the moth found in a computer in 1947.
+- **Stage 10 is dropped** from the plan, because it was the rest of the garden.
+
+The wording of the new lines is a draft for Anis to confirm.
+
+| Check on the production build | Result |
+| --- | --- |
+| Lint, typecheck, build | Passed |
+| Lowest text contrast, whole page, 1440 and 375 | 5.5:1, on the new small lines |
+| Sentence in Contact, distance from the exact middle | Under 1 pixel at 360, 390, 844x390, 1024 and 1440 |
+| Sideways scrolling, console errors at those sizes | None |
+| Mobile Lighthouse, three runs | 99, 100, 100 |
+
+Pictures: `docs/build/calmer`.

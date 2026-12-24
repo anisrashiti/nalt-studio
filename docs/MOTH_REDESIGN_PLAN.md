@@ -133,7 +133,13 @@ Because the 3D render is tiny, this stays cheap. Most of the cost is one full-sc
 - The six legs hold the perch, push off and fold in flight.
 - Scroll drives everything and plays backwards. The cursor does nothing.
 
-### The environment: a garden at night
+### The environment: one branch, no garden
+
+**Changed by Anis, 24 December 2026, after seeing stage 9:** the garden was too complicated, "a whole video in the hero". The scene is the moth, the one branch it sits on, and its dust. The branch fades out before the About text arrives, and everything behind the text is plain black. The flight and its directions stay.
+
+This replaces the garden everywhere in this file: the garden column of the trip, the flower, blossoms and fern in the services, the stem in How it works, and stage 10. The notes below are kept only as a record.
+
+#### Dropped: a garden at night
 
 One continuous place, drawn in the same characters. The moth flies through it.
 
@@ -275,9 +281,10 @@ Short, quiet pages in the same type and colours, using the same frame as Privacy
 
 ### What we do (`#services`)
 Each service gets its own moment in very large type, with one sentence below:
-- **Websites**: "A site that explains what you do and makes it easy to get in touch."
-- **Online stores**: "Sell your products online, from browsing to payment."
-- **Custom software**: "Tools built around how your company already works."
+Under each sentence, one small muted line in the style of the Work labels says what kinds of things we build (asked for by Anis, 24 December 2026; the words are a draft for Anis to confirm).
+- **Websites**: "A site that explains what you do and makes it easy to get in touch." Company sites, Landing pages, Catalogues.
+- **Online stores**: "Sell your products online, from browsing to payment." Product pages, Checkout, Stock and orders.
+- **Custom software**: "Tools built around how your company already works." Client portals, Booking systems, Internal tools.
 
 ### How it works (`#process`)
 Draft copy. Anis must confirm that each step is true. Add who owns the site and what help there is after launch once Anis answers. Four steps on near black, with the growing stem from section 5 beside them. On large screens each step starts further right, so the order shows without numbers.
@@ -290,6 +297,7 @@ Draft copy. Anis must confirm that each step is true. Add who owns the site and 
 One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects.
 - In the exact middle, small and calm: **"Have a project in mind? Write to hello@nalt.studio"**. It is the h2 of the section, 22 pixels on large screens and 18 below that. The email is a `mailto:` link with an orange underline.
 - Below it, a small muted **Copy email** button for visitors without a mail app. Nothing else in the middle.
+- At the very bottom, just above the footer, one tiny muted line: "In 1947, engineers found a bug in their computer. It was a moth." It explains the moth. Draft for Anis to confirm.
 - The sentence may fade in softly once. No other animation.
 - N, A, L and T stay in their corners.
 - The footer lies along the bottom of this same screen. At the end of the scroll the sentence is still in the exact middle. If the footer needs more room, it follows below and never overlaps the sentence.
@@ -319,7 +327,7 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **7. Content order** | Review the uncommitted work from the planning chat: How it works, Copy email, the phone fix in Contact and the search data. Keep, fix or simplify it. Move Work above the services, in the page and both menus. Keep the current flight working in the new order, but do not polish it | The page reads in the new order on desktop and phone, with nothing broken |
 | **8. The launch** | Step 1 of the trip, and the branch fix | **Stop and show Anis.** It reads as a moth pushing off a branch |
 | **9. Direction and the first garden** | Opening, launch, About and leaving, on desktop: the new directions, the view that follows, and the tree at three distances | **Stop and show Anis** before building the rest. The first three "Done when" checks pass for this part |
-| **10. The whole garden** | Services, How it works, then phones | **Stop and show Anis.** The whole "Done when" list passes |
+| **10. Dropped** | Was the rest of the garden. See section 5 | |
 | **11. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
 Stages 0 to 8, the quiet last screen and the web worker are done. **Stage 9 is next, and it is the real test.** The flight has been reworked several times, so do not build stage 10 until Anis has approved stage 9.
