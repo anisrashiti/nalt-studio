@@ -18,7 +18,7 @@ export function createTimeline(state: SceneState, onChange: () => void) {
   const quiet = [...document.querySelectorAll<HTMLElement>("[data-quiet]")].map((element) => ({
     element,
     // Text that has faded out no longer dims the moth behind it.
-    faders: ["[data-leave]", "[data-release]"].flatMap((name) => element.closest<HTMLElement>(name) ?? []),
+    faders: ["[data-leave]", "[data-release]", "[data-aside]"].flatMap((name) => element.closest<HTMLElement>(name) ?? []),
   }));
 
   let film: Film = wide;

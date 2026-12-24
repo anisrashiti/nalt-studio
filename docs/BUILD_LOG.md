@@ -419,3 +419,26 @@ The view follows more slowly and swings about 40 degrees in all, so near leaves,
 - **Phones keep their old flight.** Their opening already shows the new tree.
 - **The services on desktop keep the old flight** and have no garden yet.
 - Not tested on a real phone or in Safari on an Apple device. The processor slowdown used for the phone test does not reach the worker, so it proves little about real phones.
+
+## Work: new positions on large screens, 24 December 2026
+
+Asked for by Anis between stages 9 and 10. Positions only, from 1024 pixels wide. Fonts, sizes, capitals, colours, the blur entrance and the hover are as they were.
+
+- **Sides:** title, names and lines start 24 pixels from the left, and the lines end 24 pixels from the right, level with the corner letters.
+- **Rows:** the name's line height sets the row height, so it grows with the name.
+- **Corner letters:** L and T fade out just before the title reaches them and come back once the last line is above them.
+- **Top of the screen:** title, rows and the orange fill are gone 84 pixels from the top. The A ends at 80.
+- **Less motion:** these fades also run for visitors who asked for less motion. Nothing moves, and without them the rows would cross the letters.
+
+| Check | 1024 | 1440 | 2000 |
+| --- | --- | --- | --- |
+| Row height | 79 | 111 | 146 |
+| Smallest space between a tail and the line | 6 | 10 | 12 |
+| Label after the name, measured from the visible letters | 10 to 16 | 10 to 17 | 11 to 19 |
+| Something visible crossing a letter or the menu, every 6 pixels of scroll, normal and less motion | None | None | None |
+
+- **Below 1024:** 390, 768 and 1023 have the same layout as before, and no pixel differs at six scroll positions each. The moth was hidden for this comparison.
+- **Moth:** it still leaves through the top right, before the title reaches the upper half of the screen. Lowest text contrast up to Work at 1440 is 10.4:1.
+- Lint, typecheck and build pass. Lighthouse was not run again.
+
+Pictures: `docs/build/work-positions`.

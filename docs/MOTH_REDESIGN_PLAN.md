@@ -210,7 +210,7 @@ One continuous place, drawn in the same characters. The moth flies through it.
 
 **Below 1024 pixels.** No corner letters. Show the normal NALT logo top left and a "Menu" button top right that opens a full-screen menu. It also holds the email, and WhatsApp once Anis gives the number. Esc closes it, focus stays inside while it is open, and the page behind does not scroll.
 
-Content must never run underneath the corners or the menu in a way that makes either hard to read.
+Content must never run underneath the corners or the menu in a way that makes either hard to read. Work runs out to the edges, so there the L and T step aside. See Work in section 8.
 
 ## 8. Page content, in order
 
@@ -242,6 +242,12 @@ Title: **Work**. A full-width list on plain black, with a thin line between rows
 | Onyx Wholesale | Website |
 
 - The name is huge, about 88 pixels at 1440 wide. The label is small and sits beside it on the baseline. On phones the label goes below.
+- **Positions, from 1024 pixels wide** (asked for by Anis, 24 December 2026, after Dragonfly's list. Positions only: fonts, sizes, capitals and colours stay ours):
+  - The section does not use the page gutter. Title, names and lines start 24 pixels from the left, in line with the corner N and L. The lines end 24 pixels from the right, in line with the A and T.
+  - Rows are tight: about 110 pixels high at 1440 wide and 146 at 2000. The tails of g and y never touch the line.
+  - The label starts about 12 pixels after the name. The rest of the row stays empty.
+  - The corner L and T fade out while rows pass behind them, and come back after the list. Names, lines and the orange fill fade out before they reach the N, the menu and the A.
+  - Below 1024 pixels nothing changes.
 - **Entrance:** each name goes from blurred and faint to sharp and ivory as its row scrolls in.
 - **Hover (mouse only):** the row fills with orange, the text turns near black and the name shifts slightly right.
 - **Rows become links only when their content is real.** Until then a row stays plain: no pointer cursor, no arrow, not focusable. Never show a placeholder.

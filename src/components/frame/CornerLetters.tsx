@@ -18,10 +18,10 @@ export function CornerLetters() {
       <div data-quiet className="absolute top-6 right-6">
         <Letter name="A" scale={SCALE} />
       </div>
-      <div data-quiet className="absolute bottom-6 left-6">
+      <div data-quiet data-aside className="absolute bottom-6 left-6">
         <Letter name="L" scale={SCALE} />
       </div>
-      <div data-quiet className="absolute right-6 bottom-6">
+      <div data-quiet data-aside className="absolute right-6 bottom-6">
         <Letter name="T" scale={SCALE} />
       </div>
     </div>
