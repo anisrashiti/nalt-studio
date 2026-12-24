@@ -168,7 +168,8 @@ The trip is two flights. Work sits between them on plain black, so the names hav
 
 ### Performance and fallbacks
 
-- The headline is real HTML and paints first. The scene loads afterwards, by dynamic import, and fades in.
+- The headline is real HTML and paints first. The scene loads afterwards and fades in.
+- The whole 3D scene runs in a web worker, so loading and drawing it never hold up the page. Browsers without WebGL in workers run the same code in the page.
 - Limit pixel ratio to 2. Lower the cell count if frames run slow.
 - Stop rendering when the tab is hidden or the scene is not visible. Dispose of everything on unmount.
 - **Reduced motion:** no scrubbing, smooth scroll or idle movement. Show one still moth in the opening. The sentence in Contact is there from the start, without its fade.
@@ -332,7 +333,9 @@ src/
     sections/     Opening, About, Services, Work, Contact
     motion/       SmoothScroll, RevealText
   scene/
-    MothScene.tsx client component: loads, mounts and disposes the scene
+    MothScene.tsx client component: mounts the canvas and picks worker or page
+    workerPlayer.ts, player.worker.ts  the two ends of the worker
+    player.ts     loads the scene and draws it while it is on screen
     renderer.ts   two-pass character renderer
     glyphs.ts     glyph atlas
     moth.ts       model loading and wing pose

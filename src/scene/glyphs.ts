@@ -7,10 +7,11 @@ export const LETTER_LEVEL = RAMP.length - 4;
 
 /** One row of characters, each exactly one cell of device pixels. */
 export function createGlyphAtlas(cellWidth: number, cellHeight: number, fontFamily: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = cellWidth * RAMP.length;
+  const width = cellWidth * RAMP.length;
+  const canvas = "document" in globalThis ? document.createElement("canvas") : new OffscreenCanvas(width, cellHeight);
+  canvas.width = width;
   canvas.height = cellHeight;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const context = canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | null;
   if (!context) throw new Error("No 2D canvas for the glyph atlas");
 
   context.fillStyle = "white";

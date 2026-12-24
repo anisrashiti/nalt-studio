@@ -2,7 +2,7 @@
 
 import { SplitText } from "gsap/SplitText";
 import { useEffect, useRef } from "react";
-import { gsap, motionAllowed } from "./gsap";
+import { gsap, inTurn, motionAllowed } from "./gsap";
 
 gsap.registerPlugin(SplitText);
 
@@ -16,26 +16,28 @@ export function RevealText({ section, className, children }: { section: string; 
   useEffect(() => {
     const element = ref.current;
     if (!element || !motionAllowed()) return;
-    const context = gsap.context(() => {
-      SplitText.create(element.children, {
-        type: "lines",
-        aria: "none",
-        autoSplit: true,
-        onSplit: ({ lines }) =>
-          gsap.fromTo(
-            lines,
-            { opacity: 0 },
-            {
-              opacity: 1,
-              ease: "none",
-              duration: 1,
-              stagger: 0.7,
-              scrollTrigger: { trigger: section, start: "top 65%", end: "bottom 145%", scrub: true },
-            },
-          ),
+    return inTurn(() => {
+      const context = gsap.context(() => {
+        SplitText.create(element.children, {
+          type: "lines",
+          aria: "none",
+          autoSplit: true,
+          onSplit: ({ lines }) =>
+            gsap.fromTo(
+              lines,
+              { opacity: 0 },
+              {
+                opacity: 1,
+                ease: "none",
+                duration: 1,
+                stagger: 0.7,
+                scrollTrigger: { trigger: section, start: "top 65%", end: "bottom 145%", scrub: true },
+              },
+            ),
+        });
       });
+      return () => context.revert();
     });
-    return () => context.revert();
   }, [section]);
 
   return (

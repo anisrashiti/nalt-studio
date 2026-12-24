@@ -119,7 +119,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
     /** Call once after setSize, before the first render. */
     prepare(state: SceneState) {
       // Lets scripts/flight.mjs measure the moth. Not in the production build.
-      if (process.env.NODE_ENV !== "production") Object.assign(window, { __flight: { root: moth.root, camera, state } });
+      if (process.env.NODE_ENV !== "production") Object.assign(globalThis, { __flight: { root: moth.root, camera, state } });
       arrange(state, 0);
       return characters.prepare(scene, camera);
     },

@@ -310,3 +310,48 @@ Anis approved the launch and asked for a minimal ending in place of the moth tur
 | Sideways scrolling, console errors | **None** |
 
 Not run again: mobile Lighthouse, because the computer was at full load. Not tested: a real phone, where the browser bars matter for the exact middle.
+
+## Mobile loading speed (24 December 2026)
+
+The live site scored 71 to 79 on mobile Lighthouse. Largest contentful paint was fine; the main thread was blocked for too long.
+
+### Result
+
+Five runs each, taken in turns on the same computer, with Lighthouse 13.9.1 and its standard phone settings. The moth loaded in all fifteen.
+
+| Median of five | Live site | Before, local | After, local |
+| --- | --- | --- | --- |
+| Performance score | 73 | 74 | **91** |
+| All five scores | 73, 71, 73, 73, 75 | 74, 71, 74, 72, 74 | 90, 89, 91, 91, 93 |
+| Total blocking time | 1,662 ms | 1,627 ms | **387 ms** |
+| Largest contentful paint | 0.93 s | 0.77 s | 0.80 s |
+| Layout shift | 0 | 0 | 0 |
+
+Other programs kept the computer busy, with a median load of 75 to 98%. The scores should be higher on a quiet one.
+
+### What blocked the page
+
+Lighthouse multiplies every task by four and counts what passes 50 ms, so each task over about 12 ms costs points. Loading the moth was about ten such tasks in a row: starting Three.js, reading the model, growing the fur and the branches, opening WebGL, compiling shaders and the first draws. That was a little over half of all blocking. The rest was React and Next.js, and all scroll effects being set up in one go.
+
+This also explains the 99 on localhost. Older saved runs of nearly the same code scored 94 to 99 when Lighthouse rated the computer's speed at about 3,000, and 72 to 75 when it rated it at 1,300 to 2,000. Many tasks sat just around the limit.
+
+### What changed
+
+- **The 3D scene runs in a web worker.** Loading and drawing no longer happen on the page's main thread, also while scrolling.
+- **Each scroll effect starts in a turn of its own.**
+- **Where a worker cannot use WebGL,** the same code runs in the page as before.
+- **When the moth has left, it stops on an empty frame,** so coming back never shows an old picture.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Lint, typecheck, build | **Passed** |
+| The opening, old and new side by side | **Passed:** 0.5% of pixels differ at 1440 and 0.2% at 390, from the idle movement |
+| Six points along the scroll, desktop and phone | **Passed:** same place and pose. Only the wing beat differs |
+| Chrome and Firefox in the worker, WebKit with the fallback | **Passed** |
+| No WebGL, reduced motion, missing model | **Passed:** the still picture, no layout shift |
+| Work, How it works, Contact | **Passed:** 0 draw calls |
+| Reload halfway, `/#work`, resizing, Privacy and back, the last screen | **Passed** |
+
+Not tested: Safari on an Apple device. Playwright's WebKit has no worker canvas, so it only covers the fallback. The live site gets this only when it is published.

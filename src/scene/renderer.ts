@@ -23,7 +23,7 @@ import type { Quiet } from "./state";
 const MAX_QUIET = 12;
 
 export type CharacterRendererOptions = {
-  canvas: HTMLCanvasElement;
+  canvas: HTMLCanvasElement | OffscreenCanvas;
   fontFamily: string;
   colours: { background: string; ink: string; signal: string };
 };

@@ -24,7 +24,7 @@ const screens = [
 
 /** Width of the moth over one second, as shares of the screen, and how much is cut off. */
 const measure = () => {
-  const film = window.__flight;
+  const film = globalThis.__flight;
   if (!film) return null;
   const { root, camera, state } = film;
   if (state.shot.visible === 0) return { hidden: true };
@@ -90,7 +90,7 @@ for (const { name, width, height, thumb, columns } of screens) {
         const y = Math.round(from + ((to - from) * i) / (FRAMES - 1));
         await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
         await page.waitForTimeout(1300);
-        frames[i] = { y, image: await page.screenshot(), size: await page.evaluate(measure) };
+        frames[i] = { y, image: await page.screenshot(), size: await (page.workers()[0] ?? page).evaluate(measure) };
       }
       await page.close();
     }),
