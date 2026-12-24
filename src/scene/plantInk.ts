@@ -1,12 +1,10 @@
 import { DoubleSide, ShaderMaterial, Vector3 } from "three";
 
-/** What all plants share, so one change reaches every distance at once. */
+/** What the bark and the leaves share, so one change reaches both. */
 export type Air = {
   light: { value: number };
   time: { value: number };
   moth: { value: Vector3 };
-  /** How much plants behind the moth make way for it, 0 to 1. */
-  clearing: { value: number };
   /** How hard the leaves near the moth shake, 0 to 1. */
   stir: { value: number };
 };
@@ -15,16 +13,14 @@ export const createAir = (): Air => ({
   light: { value: 1 },
   time: { value: 0 },
   moth: { value: new Vector3() },
-  clearing: { value: 0 },
   stir: { value: 0 },
 });
 
-export type PlantLook = {
-  /** The brightest a plant at this distance can be. The moth goes up to 1. */
-  most: number;
-  /** Distances from the view between which it fades into the dark. */
-  fade: [near: number, far: number];
-};
+/** The brightest it can be. The moth goes up to 1. */
+const MOST = 0.42;
+
+/** Distances from the view between which it fades into the dark. */
+const FADE = [3, 14];
 
 const vertexShader = /* glsl */ `
 uniform float time;
@@ -65,8 +61,6 @@ void main() {
 const fragmentShader = /* glsl */ `
 uniform float light;
 uniform float most;
-uniform float clearing;
-uniform vec3 moth;
 uniform vec2 fade;
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -124,20 +118,16 @@ void main() {
   float value = tone * (0.16 + 0.85 * key) + 0.25 * edge;
   value = most * (1.0 - exp(-value * 2.4));
   value *= light * (1.0 - smoothstep(fade.x, fade.y, vDepth));
-  // Darker around the moth as it shows on screen, so its outline stands out.
-  vec3 sight = moth - cameraPosition;
-  float beside = length(cross(v, normalize(sight))) * length(sight);
-  value *= 1.0 - clearing * (1.0 - smoothstep(0.5, 1.7, beside));
   gl_FragColor = vec4(clamp(value, 0.0, 1.0), 0.0, 0.0, 1.0);
 }`;
 
 /** The surface of bark, or of leaves. Like ink.ts it writes light, not colour. */
-export function createPlantInk(kind: "bark" | "leaf", { most, fade }: PlantLook, air: Air) {
+export function createPlantInk(kind: "bark" | "leaf", air: Air) {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader,
     side: DoubleSide,
     defines: kind === "leaf" ? { LEAF: "" } : {},
-    uniforms: { ...air, most: { value: most }, fade: { value: fade } },
+    uniforms: { ...air, most: { value: MOST }, fade: { value: FADE } },
   });
 }

@@ -11,7 +11,7 @@ import {
   Vector3,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { createPlantInk, type Air, type PlantLook } from "./plantInk";
+import { createPlantInk, type Air } from "./plantInk";
 
 type Point = [x: number, y: number, z: number];
 
@@ -20,13 +20,8 @@ export type Bough = {
   radius: number;
   /** Leaves that grow on the bough itself. */
   leaves?: number;
-  /** Small branches that fork off it, each ending in a cluster of leaves. */
-  twigs?: number;
   leafSize?: number;
 };
-
-/** Everything at one distance from the view. */
-export type Layer = { look: PlantLook; boughs: Bough[] };
 
 /** Grooves are this far apart around a branch, in scene units. */
 const GROOVE = 0.1;
@@ -85,8 +80,8 @@ function createLeaf() {
   return geometry;
 }
 
-/** Grows one layer: all its wood in one mesh and all its leaves in another. */
-export function growLayer({ look, boughs }: Layer, air: Air, random: () => number) {
+/** Grows the branch: all its wood in one mesh and all its leaves in another. */
+export function growBranch(boughs: Bough[], air: Air, random: () => number) {
   const wood: BufferGeometry[] = [];
   const leaves: Matrix4[] = [];
 
@@ -99,30 +94,16 @@ export function growLayer({ look, boughs }: Layer, air: Air, random: () => numbe
     leaves.push(new Matrix4().compose(curve.getPointAt(t), turn, new Vector3().setScalar(size * (0.6 + 0.6 * random()))));
   };
 
-  for (const { points, radius, leaves: own = 0, twigs = 0, leafSize = 0 } of boughs) {
+  for (const { points, radius, leaves: own = 0, leafSize = 0 } of boughs) {
     const { curve, geometry } = createWood(points.map((point) => new Vector3(...point)), radius, random);
     wood.push(geometry);
     for (let i = 0; i < own; i++) addLeaf(curve, Math.min(1, 0.12 + (0.88 * (i + 0.7 * random())) / own), leafSize);
-    for (let i = 0; i < twigs; i++) {
-      const t = 0.1 + (0.88 * (i + random())) / twigs;
-      const from = curve.getPointAt(t);
-      const way = curve.getTangentAt(t).add(new Vector3(random() - 0.5, (random() - 0.4) * 2, random() - 0.5).multiplyScalar(1.5)).normalize();
-      const long = leafSize * (1.2 + 1.6 * random());
-      const middle = from.clone().addScaledVector(way, long * 0.5);
-      const end = from.clone().addScaledVector(way, long);
-      middle.y += 0.12 * long;
-      end.y -= 0.18 * long;
-      const twig = createWood([from, middle, end], Math.max(0.02, radius * 0.26), random);
-      wood.push(twig.geometry);
-      const cluster = 4 + Math.floor(random() * 4);
-      for (let k = 0; k < cluster; k++) addLeaf(twig.curve, 0.45 + (0.55 * (k + random())) / cluster, leafSize);
-    }
   }
 
   const root = new Group();
-  const bark = new Mesh(mergeGeometries(wood), createPlantInk("bark", look, air));
+  const bark = new Mesh(mergeGeometries(wood), createPlantInk("bark", air));
   wood.forEach((geometry) => geometry.dispose());
-  const foliage = new InstancedMesh(createLeaf(), createPlantInk("leaf", look, air), leaves.length);
+  const foliage = new InstancedMesh(createLeaf(), createPlantInk("leaf", air), leaves.length);
   leaves.forEach((matrix, i) => foliage.setMatrixAt(i, matrix));
   for (const mesh of [bark, foliage]) {
     mesh.frustumCulled = false;

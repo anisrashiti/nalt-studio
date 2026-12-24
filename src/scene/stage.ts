@@ -108,7 +108,7 @@ export async function createStage(options: CharacterRendererOptions & { model: s
     moth.shade(shot.mothZ, RELIEF * shot.lead);
 
     const speed = fly(shot, delta);
-    place.arrange({ seat, moth: moth.root.position, height: shot.branch, light: shot.place, shed: shot.shed, clearing: 0.75 * shot.lead, rush: speed * shot.air, time });
+    place.arrange({ seat, moth: moth.root.position, height: shot.branch, light: shot.place, shed: shot.shed, rush: speed * shot.air, time });
     const { sitting, hovering, travelling } = BEAT;
     const depth = MathUtils.lerp(sitting.depth, MathUtils.lerp(hovering.depth, travelling.depth, speed), shot.air) * (1 - CALM * shot.lead);
     beats += delta * MathUtils.lerp(sitting.pace, MathUtils.lerp(hovering.pace, travelling.pace, speed), shot.air);

@@ -93,17 +93,17 @@ const leaveForGood = (shot: Partial<Shot>, at: number): Point[] => [
  */
 const ABOUT: Point[] = [
   { section: "about", at: -0.66, shot: { mothX: 0.225, mothY: 0.1, mothZ: 3.95, lead: 1, follow: 1, swing: -0.2, raise: 0, grip: 0, air: 1, branch: -0.03, shed: 0.7 } },
-  { section: "about", at: -0.4, shot: { mothX: 0.3, mothY: 0.155, mothZ: 6.1, swing: -0.42, branch: 0, shed: 1 } },
-  { section: "about", at: -0.24, shot: { mothX: 0.33, mothY: 0.14, mothZ: 7.2, swing: -0.42 } },
-  { section: "about", at: -0.06, shot: { mothX: 0.315, mothY: 0.03, mothZ: 6, swing: -0.2 } },
+  { section: "about", at: -0.4, shot: { mothX: 0.3, mothY: 0.155, mothZ: 6.1, swing: -0.42, branch: 0, shed: 1, place: 0.6 } },
+  { section: "about", at: -0.24, shot: { mothX: 0.33, mothY: 0.14, mothZ: 7.2, swing: -0.42, place: 0.2 } },
+  { section: "about", at: -0.06, shot: { mothX: 0.315, mothY: 0.03, mothZ: 6, swing: -0.2, place: 0 } },
   { section: "about", at: 0.16, shot: { mothX: 0.285, mothY: -0.055, mothZ: 4.7, swing: 0.08 } },
   { section: "about", at: 0.5, shot: { mothX: 0.25, mothY: -0.058, mothZ: 4.4, swing: 0.2 } },
   { section: "about", at: 0.88, shot: { mothX: 0.215, mothY: -0.052, mothZ: 4.15, swing: 0.26 } },
   { section: "work", at: -0.97, shot: { mothX: 0.2, mothY: 0, mothZ: 4.25 } },
   { section: "work", at: -0.87, shot: { mothX: 0.215, mothY: 0.08, mothZ: 4.7, swing: 0.1 } },
   { section: "work", at: -0.66, shot: { mothX: 0.3, mothY: 0.17, mothZ: 6.9, swing: -0.2 } },
-  { section: "work", at: -0.42, shot: { mothX: 0.42, mothY: 0.31, mothZ: 9.8, swing: -0.4, place: 0.7 } },
-  { section: "work", at: -0.24, shot: { mothX: 0.56, mothY: 0.52, mothZ: 13, swing: -0.45, place: 0, visible: 1 } },
+  { section: "work", at: -0.42, shot: { mothX: 0.42, mothY: 0.31, mothZ: 9.8, swing: -0.4 } },
+  { section: "work", at: -0.24, shot: { mothX: 0.56, mothY: 0.52, mothZ: 13, swing: -0.45, visible: 1 } },
   { section: "work", at: -0.23, shot: { visible: 0 } },
 ];
 
