@@ -1,11 +1,23 @@
 import type { Look, Page, Player } from "./player";
 import type { Font, FromWorker, ToWorker } from "./player.worker";
 
+/** How long the worker may take, in milliseconds: to say what it can do, and to load the scene. */
+const PATIENCE = { answer: 6_000, start: 25_000 };
+
+/** The rules of a stylesheet. None for a sheet from another origin, which a page may not read. */
+function rules(sheet: CSSStyleSheet): CSSRule[] {
+  try {
+    return [...sheet.cssRules];
+  } catch {
+    return [];
+  }
+}
+
 /** The files behind a font of the page. A worker has to load its fonts itself. */
 function fontFiles(fontFamily: string): Font[] {
   const name = (family: string) => family.split(",")[0].replace(/["']/g, "").trim();
   return [...document.styleSheets].flatMap((sheet) =>
-    [...sheet.cssRules].flatMap((rule) => {
+    rules(sheet).flatMap((rule) => {
       if (!(rule instanceof CSSFontFaceRule)) return [];
       const read = (property: string) => rule.style.getPropertyValue(property);
       if (name(read("font-family")) !== name(fontFamily)) return [];
@@ -16,9 +28,19 @@ function fontFiles(fontFamily: string): Font[] {
   );
 }
 
+/** Some browsers and content rules refuse to make a worker, and throw. */
+function openWorker() {
+  try {
+    return new Worker(new URL("./player.worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Runs the scene in a worker, so that loading and drawing it never hold up
- * scrolling. Gives null where the browser cannot do that, with the canvas untouched.
+ * scrolling. Gives null while the canvas is untouched, so the page can draw
+ * instead. Once the worker has the canvas, a failure or a long silence throws.
  */
 export async function createWorkerPlayer(
   canvas: HTMLCanvasElement,
@@ -27,21 +49,28 @@ export async function createWorkerPlayer(
   onLost: () => void,
 ): Promise<Player | null> {
   if (!("OffscreenCanvas" in window) || !("transferControlToOffscreen" in canvas)) return null;
-  const worker = new Worker(new URL("./player.worker.ts", import.meta.url), { type: "module" });
-  const answer = () =>
+  const worker = openWorker();
+  if (!worker) return null;
+  const answer = (patience: number) =>
     new Promise<FromWorker>((resolve) => {
-      worker.onmessage = ({ data }) => resolve(data);
-      worker.onerror = () => resolve("failed");
+      const timer = setTimeout(() => resolve("failed"), patience);
+      const settle = (message: FromWorker) => {
+        clearTimeout(timer);
+        resolve(message);
+      };
+      worker.onmessage = ({ data }) => settle(data);
+      worker.onerror = () => settle("failed");
     });
   const send = (message: ToWorker, transfer: Transferable[] = []) => worker.postMessage(message, transfer);
 
-  if ((await answer()) !== "ready") {
+  if ((await answer(PATIENCE.answer)) !== "ready") {
     worker.terminate();
     return null;
   }
+  const fonts = fontFiles(look.fontFamily);
   const offscreen = canvas.transferControlToOffscreen();
-  send({ start: { canvas: offscreen, look, fonts: fontFiles(look.fontFamily) }, page: page() }, [offscreen]);
-  if ((await answer()) !== "started") {
+  send({ start: { canvas: offscreen, look, fonts }, page: page() }, [offscreen]);
+  if ((await answer(PATIENCE.start)) !== "started") {
     worker.terminate();
     throw new Error("The scene failed in its worker.");
   }
