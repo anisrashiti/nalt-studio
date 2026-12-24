@@ -297,7 +297,7 @@ Draft copy. Anis must confirm that each step is true. Add who owns the site and 
 One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects.
 - In the exact middle, small and calm: **"Have a project in mind? Write to hello@nalt.studio"**. It is the h2 of the section, 22 pixels on large screens and 18 below that. The email is a `mailto:` link with an orange underline.
 - Below it, a small muted **Copy email** button for visitors without a mail app. Nothing else in the middle.
-- At the very bottom, just above the footer, one tiny muted line: "In 1947, engineers found a bug in their computer. It was a moth." It explains the moth. Draft for Anis to confirm.
+- At the very bottom, just above the footer, one small light line, 16 pixels on large screens and 14 below that: "In 1947, engineers found a bug in their computer. It was a moth." It explains the moth. Draft for Anis to confirm.
 - The sentence may fade in softly once. No other animation.
 - N, A, L and T stay in their corners.
 - The footer lies along the bottom of this same screen. At the end of the scroll the sentence is still in the exact middle. If the footer needs more room, it follows below and never overlaps the sentence.

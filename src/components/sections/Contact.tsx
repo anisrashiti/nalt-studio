@@ -26,7 +26,7 @@ export function Contact() {
       </h2>
       <div className="row-start-3 flex flex-col items-center justify-between gap-4 pt-3 pb-footer">
         <CopyEmail />
-        <p className="font-mono text-xs leading-normal text-balance text-muted lg:pb-4">{contact.note}</p>
+        <p className="font-mono text-sm leading-normal text-balance text-text/80 lg:pb-5 lg:text-base">{contact.note}</p>
       </div>
     </section>
   );

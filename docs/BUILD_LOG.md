@@ -449,7 +449,7 @@ Anis found the garden of stage 9 too complicated, "a whole video in the hero". W
 
 - **Garden removed:** the trunks, far trees, large leaves and pollen are gone. What stays is the moth, its one branch and its dust. The branch fades out before the About text arrives. The flight is unchanged.
 - **Services:** one small line under each service says what kinds of things we build, in the style of the Work labels.
-- **Contact:** one tiny line above the footer about the moth found in a computer in 1947.
+- **Contact:** one small line above the footer about the moth found in a computer in 1947. First 12 pixels and grey, which Anis could not see, so now 16 pixels (14 on phones) and lighter.
 - **Stage 10 is dropped** from the plan, because it was the rest of the garden.
 
 The wording of the new lines is a draft for Anis to confirm.
