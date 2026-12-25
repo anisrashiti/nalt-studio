@@ -463,3 +463,40 @@ The wording of the new lines is a draft for Anis to confirm.
 | Mobile Lighthouse, three runs | 99, 100, 100 |
 
 Pictures: `docs/build/calmer`.
+
+## Clarity pass, part 1, 25 December 2026
+
+Everything under Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built, in three commits plus one fix from the code review. Part 1B and Part 2 are not started.
+
+**Before and after:** [Services and the way to How it works](build/clarity/services-desktop.webp), [short laptop](build/clarity/short-laptop.webp), [Work and Contact](build/clarity/work-and-contact.webp), [the moth on phones](build/clarity/phone-moth.webp), [phone page](build/clarity/phone-page.webp).
+
+**Every half screen, final build:** [1440x900](build/clarity/page-1440x900.webp), [1366x650](build/clarity/page-1366x650.webp), [390x844](build/clarity/page-390x844.webp), [375x553](build/clarity/page-375x553.webp).
+
+### Decisions
+
+- **Short laptops:** wide screens lower than 760 pixels, not 720, get a smaller moth further up and to the right. At 1536x730, a common laptop window, the headline still covered its legs. Only the opening and the first moment after the jump differ.
+- **Phone characters are 4 by 7 pixels,** were 5 by 9. The eye spots now read as rings, and the antennae and legs are separate. 3 by 5 was tried too, but there the characters turn into thin, dim lines.
+- **Work on phones starts 64 pixels earlier,** and the moth leaves About a little more slowly. The page was nearly empty there too, up to 63% of the screen.
+- **On short phones the services hold higher up,** so the longer text fits. The last line used to be cut off at 375x553.
+- **The About text is fully lit slightly sooner,** because it is longer now.
+- **The moth is darker behind the muted service lines.** Their contrast dropped to 3.4:1 at 1366x650, also before this pass.
+- **Still pictures:** a new one for short laptops, and new ones for phones and large screens, without the old garden. The share image is unchanged.
+- **The orange hover is kept for rows that contain a link,** so it comes back by itself in Part 2.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| No more than half a screen without text or moth, every half screen at four sizes | **One picture over:** 54% at 390, one screen down, just before the About title comes in. About the same as before. The space around Contact is left out, as planned |
+| Work does not react to the mouse | **Passed:** none of the five rows |
+| "Copy email" never without its sentence | **Passed:** the same opacity at every step of 12 pixels, at 1440, 1366 and 390 |
+| Text contrast, 4.5:1 | **Passed:** lowest 4.7, against the brightest pixel behind each text |
+| Mobile Lighthouse, median of five | **Passed:** 93. The runs were 93, 99, 99, 74 and 87, with other programs keeping the computer busy. Largest contentful paint 0.8 s, layout shift 0, the other categories 100 |
+| Smoothness on phones, old and new in turns | **Passed:** about 8 ms a frame for both, on this computer |
+| Nose within 20 degrees of the path at 1366x650 | **Passed:** 16.6 at most |
+| Less motion, no WebGL | **Passed:** all text is there, with the still picture |
+| Sideways scrolling and console errors at 360, 375, 390, 768, 844x390, 1024, 1280, 1366, 1440 and 1920 | None |
+| Lint, typecheck, build | Passed |
+| Codex review | One real problem, fixed: with the keyboard, "Copy email" could be reached while still invisible |
+
+Not tested: a real phone, and Safari on an Apple device.
