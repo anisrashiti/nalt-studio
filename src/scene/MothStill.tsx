@@ -1,4 +1,4 @@
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import { LOW } from "./shots";
 
 /**
@@ -18,5 +18,24 @@ export function MothStill() {
       {/* eslint-disable-next-line jsx-a11y/alt-text -- alt comes from getImageProps, which is how next/image supports <picture> */}
       <img {...tall} className="h-full w-full object-cover" />
     </picture>
+  );
+}
+
+/**
+ * The landed moth, for the same visitors. Its feet stand on the lower edge of
+ * the picture, and the point between them is put on the marker it sits in, so
+ * it is on the right letters at every width. It lies behind the note, so that
+ * its background never covers the taller letters beside it.
+ */
+export function LandedStill() {
+  return (
+    <Image
+      alt=""
+      src="/fallback/moth-landed.webp"
+      width={122}
+      height={78}
+      unoptimized
+      className="moth-still absolute bottom-full left-0 -z-10 h-[3.78rem] w-auto max-w-none -translate-x-[calc(54/122*100%)] lg:h-[4.875rem]"
+    />
   );
 }
