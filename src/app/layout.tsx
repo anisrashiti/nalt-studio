@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
-import { opening, site } from "@/content/site";
+import { search, site } from "@/content/site";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-archivo" });
@@ -16,8 +16,8 @@ const motionScript = `if(!matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name}: websites, online stores and custom software`, template: `%s | ${site.name}` },
-  description: `${opening.title} ${opening.line}`,
+  title: { default: `${search.title} | ${site.name}`, template: `%s | ${site.name}` },
+  description: search.description,
   openGraph: { type: "website", siteName: site.name, locale: "en", url: "/" },
   twitter: { card: "summary_large_image" },
 };

@@ -11,6 +11,13 @@ export const site = {
   copyright: "© 2026 NALT Studio",
 } as const;
 
+/** What search engines and shared links show. */
+export const search = {
+  title: "Websites, online stores and software in Prishtina",
+  description:
+    "NALT Studio builds websites, online stores and custom software for businesses in Kosovo and abroad. Based in Prishtina.",
+} as const;
+
 export const navigation = [
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
@@ -27,17 +34,17 @@ export const opening = {
 export const about = {
   title: "About",
   paragraphs: [
-    "NALT is a small software studio in Prishtina, led by Anis Rashiti.",
-    "You talk directly to the people who build your project, from the first conversation to launch.",
+    "NALT is led by Anis Rashiti. You talk directly to the people who build your project, from the first conversation to launch.",
+    "Before we start, you know what we will build, what it costs and how long it takes.",
   ],
 } as const;
 
 export const services = {
-  title: "What we do",
+  title: "Services",
   items: [
-    { id: "websites", name: "Websites", line: "A site that explains what you do and makes it easy to get in touch.", kinds: ["Company sites", "Landing pages", "Catalogues"] },
-    { id: "online-stores", name: "Online stores", line: "Sell your products online, from browsing to payment.", kinds: ["Product pages", "Checkout", "Stock and orders"] },
-    { id: "custom-software", name: "Custom software", line: "Tools built around how your company already works.", kinds: ["Client portals", "Booking systems", "Internal tools"] },
+    { id: "websites", name: "Websites", line: "A site that explains what you do and makes it easy to get in touch.", kinds: "Company sites, landing pages and catalogues" },
+    { id: "online-stores", name: "Online stores", line: "Sell your products online, from browsing to payment.", kinds: "Product pages, checkout, stock and orders" },
+    { id: "custom-software", name: "Custom software", line: "When no ready-made program fits, we build one around the way your company works.", kinds: "Client portals, booking systems and internal tools" },
   ],
 } as const;
 
@@ -61,7 +68,7 @@ export const howItWorks = {
   title: "How it works",
   steps: [
     { name: "You write to us", line: "Say what you need in your own words. A few sentences are enough." },
-    { name: "We agree on a plan", line: "You know what we will build, what it costs and how long it takes before we start." },
+    { name: "We agree on a plan", line: "We send you a plan with the price and the timing. Nothing starts until you agree." },
     { name: "You see it take shape", line: "We show you working versions along the way, so you can still change things." },
     { name: "It goes live", line: "We put it online and show you how to use it." },
   ],

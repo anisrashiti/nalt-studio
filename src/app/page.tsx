@@ -10,7 +10,7 @@ import { Opening } from "@/components/sections/Opening";
 import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Work } from "@/components/sections/Work";
-import { opening, services, site } from "@/content/site";
+import { search, services, site } from "@/content/site";
 import { MothScene } from "@/scene/MothScene";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -24,7 +24,7 @@ const business = {
   email: site.email,
   logo: `${site.url}/brand/logo.svg`,
   image: `${site.url}/opengraph-image.jpg`,
-  description: `${opening.title} ${opening.line}`,
+  description: search.description,
   founder: { "@type": "Person", name: site.founder },
   address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: site.country },
   knowsAbout: services.items.map(({ name }) => name),

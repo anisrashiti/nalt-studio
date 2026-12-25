@@ -34,11 +34,9 @@ export function Services() {
             >
               {line}
             </p>
-            <ul data-leave className="mt-5 flex max-w-[34rem] flex-wrap gap-x-6 gap-y-1.5 font-mono text-xs tracking-[0.04em] text-muted uppercase lg:mt-7">
-              {kinds.map((kind) => (
-                <li key={kind}>{kind}</li>
-              ))}
-            </ul>
+            <p data-leave className="mt-5 max-w-[34rem] font-mono text-xs tracking-[0.04em] text-muted uppercase lg:mt-7">
+              {kinds}
+            </p>
           </div>
         </div>
       ))}
