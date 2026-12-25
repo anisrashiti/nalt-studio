@@ -1,6 +1,6 @@
 # Clarity pass
 
-Written 24 December 2026. **Part 1 approved by Anis on 25 December 2026.** Part 1B, the landing, was asked for by Anis the same day and comes after Part 1. Part 2 waits for material from Anis.
+Written 24 December 2026. **Part 1 is built, and Anis approved the result on 25 December 2026.** Next are the two fixes left over from its review, then Part 1B, the landing. Part 2 waits for material from Anis.
 
 **Goal.** A visitor on a laptop or a phone understands what NALT does, trusts it and is impressed by it.
 
@@ -78,6 +78,15 @@ The price promise is the strongest sentence on the site, and today it is near th
 - Lint, typecheck and build pass.
 
 Stop there and show Anis.
+
+### Left over from the review, 25 December 2026
+
+Part 1 is built. The planning chat reviewed it and found two things to fix before the landing:
+
+1. **The About link hides the price promise.** After a click on "About", or on opening `/#about`, the first line of "Before we start, you know what we will build, what it costs and how long it takes" is almost invisible and the rest is not there at all, on desktop and phone. All of it is lit from 0.45 screens further down. A link to About must end where all its text is lit. The flight and the lighting while scrolling stay as they are.
+2. **The share image** still shows the old branch and leaves. Take it again from the current opening.
+
+The picture at 390 that is 54% empty is accepted.
 
 ## Part 1B. The landing
 
