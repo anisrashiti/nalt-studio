@@ -12,14 +12,18 @@ import { LandedStill } from "@/scene/MothStill";
  * With the moth, the screen then holds still for half a screen of scroll while
  * the moth comes down and lands on the note. A link to Contact runs on to the
  * end of the page, so that it finds the moth landed.
+ *
+ * A phone held sideways, or a very narrow one with enlarged text, has no room
+ * for all of this at once. The email comes first there: a link ends with the
+ * sentence in the middle, and the note and the footer follow below.
  */
 export function Contact() {
   return (
     <section
       id="contact"
-      className="beside:-scroll-mt-[300svh] beside:before:block beside:before:h-[50svh] stacked:-scroll-mt-[300svh] stacked:before:block stacked:before:h-[50svh]"
+      className="beside:before:block beside:before:h-[50svh] roomy:beside:-scroll-mt-[300svh] roomy:stacked:-scroll-mt-[300svh] stacked:before:block stacked:before:h-[50svh]"
     >
-      <FadeIn className="grid min-h-lvh grid-rows-[1fr_auto_1fr] justify-items-center px-gutter text-center beside:sticky beside:bottom-0 stacked:sticky stacked:bottom-0">
+      <FadeIn className="grid min-h-lvh grid-rows-[calc(50svh-1rem)_auto_auto] justify-items-center px-gutter text-center roomy:grid-rows-[1fr_auto_1fr] beside:sticky beside:bottom-0 stacked:sticky stacked:bottom-0">
         <h2 data-fade className="row-start-2 text-lg leading-normal tracking-[-0.01em] lg:text-[1.375rem]">
           {contact.question}{" "}
           <span className="inline-block">
@@ -49,7 +53,8 @@ export function Contact() {
  * five letters of "Harvard" are equally high, and just wide enough for its feet.
  * [data-foothold] marks the spot, on the middle letter and as high as a small
  * letter is. The scene reads its place from the page, and the still picture
- * stands on it without a script.
+ * stands on it without a script. With enlarged text on a very narrow screen the
+ * word is no longer in the first line, and then nothing lands on it.
  */
 function Note() {
   const [before, after] = contact.note.split(contact.foothold);
@@ -58,7 +63,7 @@ function Note() {
       {before}
       <span className="whitespace-nowrap">
         {contact.foothold}
-        <span aria-hidden data-foothold className="relative -left-[3.5ch] inline-block h-[1ex] w-0">
+        <span aria-hidden data-foothold className="relative -left-[3.5ch] hidden h-[1ex] w-0 min-[20rem]:inline-block">
           <LandedStill />
         </span>
       </span>

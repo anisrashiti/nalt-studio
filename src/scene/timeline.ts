@@ -27,6 +27,12 @@ function findLastScreen() {
   return contact && screen && sentence && note && foothold && before ? { contact, screen, sentence, note, foothold, before } : null;
 }
 
+/** Whether the word to land on is there and in the first line. Otherwise the moth would cover the line above it. */
+function inFirstLine({ note, foothold }: { note: HTMLElement; foothold: HTMLElement }) {
+  const { top, height } = foothold.getBoundingClientRect();
+  return height > 0 && top - note.getBoundingClientRect().top < parseFloat(getComputedStyle(note).lineHeight);
+}
+
 /**
  * The one scroll timeline: where the moth is and how it holds itself.
  * Every value follows from the scroll position alone, so jumping, reloading
@@ -63,7 +69,7 @@ export function createTimeline(state: SceneState, canvas: HTMLElement, onChange:
   };
 
   const measureLanding = () => {
-    if (!last) return null;
+    if (!last || !inFirstLine(last)) return null;
     const { contact, screen: held, sentence, foothold, before } = last;
     const { clientWidth: width, clientHeight: height } = canvas;
     const words = document.createRange();
