@@ -21,8 +21,11 @@
 /* Set before first paint, only when the visitor has not asked for less motion. */
 @custom-variant moving (html[data-motion] &);
 
-/* Every screen but a phone held sideways, or a very narrow one with enlarged text. Contact does not fit on those at once. */
-@custom-variant roomy (@media (min-width: 20rem) and (min-height: 24rem));
+/*
+  Room for all of Contact at once. A phone held sideways has none, and neither
+  has a small window. Narrow ones need more height: the note takes more lines.
+*/
+@custom-variant roomy (@media ((min-width: 20rem) and (min-height: 31rem)) or ((min-width: 33rem) and (min-height: 26rem)));
 
 /*
   Where the text goes while the moth is on screen: beside it on wide screens,
