@@ -4,7 +4,7 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Next come stages 9 to 11 in section 9. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. **Next is Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md), approved on 25 December 2026.** Where the two files disagree, that one wins, also on copy. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
@@ -294,7 +294,7 @@ Draft copy. Anis must confirm that each step is true. Add who owns the site and 
 - **It goes live**: "We put it online and show you how to use it."
 
 ### Contact (`#contact`)
-One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects.
+One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects. **Changed on 25 December 2026:** one very small moth lands on the text at the bottom, which also gets new words. See Part 1B of [`CLARITY_PASS.md`](CLARITY_PASS.md).
 - In the exact middle, small and calm: **"Have a project in mind? Write to hello@nalt.studio"**. It is the h2 of the section, 22 pixels on large screens and 18 below that. The email is a `mailto:` link with an orange underline.
 - Below it, a small muted **Copy email** button for visitors without a mail app. Nothing else in the middle.
 - At the very bottom, just above the footer, one small light line, 16 pixels on large screens and 14 below that: "In 1947, engineers found a bug in their computer. It was a moth." It explains the moth. Draft for Anis to confirm.
@@ -330,7 +330,7 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **10. Dropped** | Was the rest of the garden. See section 5 | |
 | **11. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
-Stages 0 to 8, the quiet last screen and the web worker are done. **Stage 9 is next, and it is the real test.** The flight has been reworked several times, so do not build stage 10 until Anis has approved stage 9.
+Stages 0 to 9, the quiet last screen and the web worker are done, and stage 10 is dropped. **Next is Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md),** then its Part 1B, the landing, then stage 11.
 
 ## 10. Final checks
 
