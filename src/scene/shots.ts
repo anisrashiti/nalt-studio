@@ -21,6 +21,9 @@ const SITTING: Shot = {
   fold: 0.45, raise: 0.5, grip: 1, air: 0, place: 1, branch: 0, shed: 0, visible: 1,
 };
 
+/** The same pose on low screens, such as short laptops: smaller, further up and to the right, clear of the headline. */
+const SITTING_LOW: Shot = { ...SITTING, mothX: 0.17, mothY: 0.2, mothZ: 3.6 };
+
 /** The same pose above the headline on upright screens. */
 const SITTING_TALL: Shot = { ...SITTING, mothX: -0.04, mothY: 0.18, mothZ: 5.6 };
 
@@ -90,9 +93,10 @@ const leaveForGood = (shot: Partial<Shot>, at: number): Point[] => [
 /**
  * From the branch to Work on wide screens. The points only say where the moth
  * is: up and away to the right, round, closer past the text, and off again.
+ * `first` is where it is just after the jump.
  */
-const ABOUT: Point[] = [
-  { section: "about", at: -0.66, shot: { mothX: 0.225, mothY: 0.1, mothZ: 3.95, lead: 1, follow: 1, swing: -0.2, raise: 0, grip: 0, air: 1, branch: -0.03, shed: 0.7 } },
+const about = (first: Pick<Shot, "mothX" | "mothY" | "mothZ">): Point[] => [
+  { section: "about", at: -0.66, shot: { ...first, lead: 1, follow: 1, swing: -0.2, raise: 0, grip: 0, air: 1, branch: -0.03, shed: 0.7 } },
   { section: "about", at: -0.4, shot: { mothX: 0.3, mothY: 0.155, mothZ: 6.1, swing: -0.42, branch: 0, shed: 1, place: 0.6 } },
   { section: "about", at: -0.24, shot: { mothX: 0.33, mothY: 0.14, mothZ: 7.2, swing: -0.42, place: 0.2 } },
   { section: "about", at: -0.06, shot: { mothX: 0.315, mothY: 0.03, mothZ: 6, swing: -0.2, place: 0 } },
@@ -115,7 +119,7 @@ export const wide: Film = {
       start: SITTING,
       points: [
         ...launch(JUMP, SITTING, { x: 1, y: 1 }),
-        ...ABOUT,
+        ...about({ mothX: 0.225, mothY: 0.1, mothZ: 3.95 }),
       ],
     },
     {
@@ -139,6 +143,24 @@ export const wide: Film = {
   ],
 };
 
+/** Below this height, in pixels, the headline of a wide screen would cover the sitting moth. */
+export const LOW = 760;
+
+/** The film for those screens. Only the opening differs. */
+export const low: Film = {
+  ...wide,
+  reels: [
+    {
+      start: SITTING_LOW,
+      points: [
+        ...launch(JUMP, SITTING_LOW, { x: 0.8, y: 0.8 }),
+        ...about({ mothX: 0.28, mothY: 0.17, mothZ: 4.6 }),
+      ],
+    },
+    ...wide.reels.slice(1),
+  ],
+};
+
 export const tall: Film = {
   aspect: 0.462,
   view: TALL_VIEW,
@@ -149,7 +171,7 @@ export const tall: Film = {
         ...launch([...JUMP, ...DROP], SITTING_TALL, { x: 0.6, y: 0.5 }),
         { section: "about", at: 0, shot: { mothX: 0.1, mothY: 0.14, mothZ: 9.4, yaw: 0.35, pitch: -0.25, roll: 0.15, place: 0 } },
         { section: "about", at: 0.95, shot: { mothX: 0.11, mothY: 0.24, yaw: -0.15, roll: -0.15 } },
-        ...leave(0.1, 0.75),
+        ...leave(0.1, 0.63),
       ],
     },
     {

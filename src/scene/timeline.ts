@@ -1,7 +1,10 @@
 import { ScrollTrigger } from "@/components/motion/gsap";
 import { createFlight, lens, type Flight } from "./path";
-import { layOut, tall, wide, type Film, type Point } from "./shots";
+import { layOut, low, LOW, tall, wide, type Film, type Point } from "./shots";
 import type { SceneState } from "./state";
+
+/** How much of their light the characters lose behind text. Muted text needs them darker for the same contrast. */
+const DIM = { text: 0.81, muted: 0.92 };
 
 export function createState(): SceneState {
   const { view, aspect, reels } = wide;
@@ -17,6 +20,7 @@ export function createState(): SceneState {
 export function createTimeline(state: SceneState, onChange: () => void) {
   const quiet = [...document.querySelectorAll<HTMLElement>("[data-quiet]")].map((element) => ({
     element,
+    dim: element.dataset.quiet === "muted" ? DIM.muted : DIM.text,
     // Text that has faded out no longer dims the moth behind it.
     faders: ["[data-leave]", "[data-release]", "[data-aside]"].flatMap((name) => element.closest<HTMLElement>(name) ?? []),
   }));
@@ -27,7 +31,7 @@ export function createTimeline(state: SceneState, onChange: () => void) {
 
   const measure = () => {
     screen = { width: document.documentElement.clientWidth, height: window.innerHeight };
-    film = screen.width > screen.height ? wide : tall;
+    film = screen.width <= screen.height ? tall : screen.height < LOW ? low : wide;
     const place = (id: string) => {
       const box = document.getElementById(id)?.getBoundingClientRect();
       return { top: (box?.top ?? 0) + window.scrollY, height: box?.height ?? 0 };
@@ -61,9 +65,9 @@ export function createTimeline(state: SceneState, onChange: () => void) {
     state.quiet =
       state.shot.visible > 0
         ? quiet
-            .map(({ element, faders }) => {
+            .map(({ element, dim, faders }) => {
               const { x, y, width, height } = element.getBoundingClientRect();
-              const strength = faders.reduce((value, { style }) => value * Number(style.opacity || 1), 1);
+              const strength = faders.reduce((value, { style }) => value * Number(style.opacity || 1), dim);
               return { x, y, width, height, strength };
             })
             .filter((box) => box.width > 0 && box.y + box.height > 0 && box.y < screen.height && box.strength > 0)

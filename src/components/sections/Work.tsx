@@ -5,11 +5,12 @@ import { work } from "@/content/site";
  * Names only for now, so the rows are not links, do not look like links and do
  * not react to the mouse. The hover in globals.css waits for a row with a link.
  * On large screens the section runs out to the corner letters: its sides are
- * theirs, not the page gutter.
+ * theirs, not the page gutter. On upright screens it starts a little early, in
+ * the empty foot of About, so the screen is never bare while the moth leaves.
  */
 export function Work() {
   return (
-    <section id="work" className="px-gutter pt-28 pb-24 lg:px-6 lg:pt-36 lg:pb-40">
+    <section id="work" className="px-gutter pt-28 pb-24 lg:px-6 lg:pt-36 lg:pb-40 stacked:-mt-16">
       <h2 data-quiet data-leave="edge" className="type-title w-fit">
         {work.title}
       </h2>

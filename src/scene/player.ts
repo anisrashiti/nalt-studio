@@ -1,7 +1,7 @@
 import { createStage } from "./stage";
 import type { SceneState } from "./state";
 
-const CELLS = { large: [6, 10], small: [5, 9] } as const;
+const CELLS = { large: [6, 10], small: [4, 7] } as const;
 
 /** This many slow frames out of the last hundred ask for fewer characters. */
 const SLOW = { frame: 1 / 40, limit: 60 };

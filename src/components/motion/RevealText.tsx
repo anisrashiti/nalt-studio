@@ -31,7 +31,7 @@ export function RevealText({ section, className, children }: { section: string; 
                 ease: "none",
                 duration: 1,
                 stagger: 0.7,
-                scrollTrigger: { trigger: section, start: "top 65%", end: "bottom 145%", scrub: true },
+                scrollTrigger: { trigger: section, start: "top 65%", end: "bottom 155%", scrub: true },
               },
             ),
         });

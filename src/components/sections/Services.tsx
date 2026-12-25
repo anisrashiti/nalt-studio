@@ -4,11 +4,11 @@ import { services } from "@/content/site";
  * Three moments in very large type. On wide screens the text changes sides and
  * the moth crosses between them. On upright screens it waits in the lower part
  * while the moth flies above it, higher up on short phones so that all of it
- * fits. The space at the end lets the moth fly out before How it works comes in.
+ * fits. The moth flies out while How it works comes in below.
  */
 export function Services() {
   return (
-    <section id="services" className="px-gutter pb-16 beside:pb-[55svh] stacked:pb-[41svh]">
+    <section id="services" className="px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:pb-0">
       {services.items.map(({ id, name, line, kinds }, index) => (
         <div
           key={id}
@@ -34,7 +34,7 @@ export function Services() {
             >
               {line}
             </p>
-            <p data-leave className="mt-4 type-body text-balance text-muted lg:mt-6">
+            <p data-quiet="muted" data-leave className="mt-4 type-body w-fit text-balance text-muted lg:mt-6">
               {kinds}
             </p>
           </div>

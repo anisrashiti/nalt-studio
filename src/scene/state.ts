@@ -55,7 +55,7 @@ export type Shot = {
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-/** Text the characters stay quiet behind. `strength` follows its opacity. */
+/** Text the characters stay quiet behind. `strength` is how much of their light they lose, 0 to 1. */
 export type Quiet = Rect & { strength: number };
 
 /** Written by the timeline, read by the stage. Neither knows the other. */
