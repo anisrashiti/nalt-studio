@@ -3,8 +3,8 @@ import { services } from "@/content/site";
 /**
  * Three moments in very large type. On wide screens the text changes sides and
  * the moth crosses between them. On upright screens it waits in the lower part
- * while the moth flies above it. The space at the end lets the moth fly out
- * before How it works comes in.
+ * while the moth flies above it, higher up on short phones so that all of it
+ * fits. The space at the end lets the moth fly out before How it works comes in.
  */
 export function Services() {
   return (
@@ -15,7 +15,7 @@ export function Services() {
           id={id}
           className="py-12 beside:flex beside:min-h-[80svh] beside:w-1/2 beside:flex-col beside:justify-center beside:py-0 beside:even:ml-auto beside:even:pl-8 stacked:h-[84svh] stacked:pt-0 stacked:pb-[10svh] stacked:first:h-[114svh]"
         >
-          <div data-release data-quiet className={`w-fit stacked:sticky ${index === 0 ? "stacked:top-[53svh]" : "stacked:top-[62svh]"}`}>
+          <div data-release data-quiet className={`w-fit stacked:sticky ${index === 0 ? "stacked:top-[min(53svh,100svh-18rem)]" : "stacked:top-[min(62svh,100svh-19rem)]"}`}>
             {index === 0 && (
               <h2 data-leave className="type-title mb-10 beside:mb-8 stacked:mb-6">
                 {services.title}
@@ -34,7 +34,7 @@ export function Services() {
             >
               {line}
             </p>
-            <p data-leave className="mt-5 max-w-[34rem] font-mono text-xs tracking-[0.04em] text-muted uppercase lg:mt-7">
+            <p data-leave className="mt-4 type-body text-balance text-muted lg:mt-6">
               {kinds}
             </p>
           </div>

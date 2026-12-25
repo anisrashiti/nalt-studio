@@ -2,7 +2,8 @@ import { SharpenRows } from "@/components/motion/SharpenRows";
 import { work } from "@/content/site";
 
 /**
- * Names only for now, so the rows are not links and do not look like links.
+ * Names only for now, so the rows are not links, do not look like links and do
+ * not react to the mouse. The hover in globals.css waits for a row with a link.
  * On large screens the section runs out to the corner letters: its sides are
  * theirs, not the page gutter.
  */
@@ -27,7 +28,7 @@ export function Work() {
                     {name}
                   </span>
                 </h3>
-                <p className="work-label font-mono text-xs tracking-[0.04em] text-muted uppercase">{label}</p>
+                <p className="work-label font-mono text-sm tracking-[0.04em] text-muted uppercase">{label}</p>
               </div>
             </li>
           ))}
