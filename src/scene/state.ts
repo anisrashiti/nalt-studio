@@ -70,4 +70,6 @@ export type SceneState = {
   /** The last places of the moth in the scene, newest first. */
   trail: [x: number, y: number, z: number][];
   quiet: readonly Quiet[];
+  /** The moth is too small for the characters of the page, so it is drawn on a small area with its own. */
+  small: boolean;
 };

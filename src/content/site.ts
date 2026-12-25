@@ -78,7 +78,9 @@ export const contact = {
   question: "Have a project in mind?",
   invitation: "Write to",
   copy: { idle: "Copy email", done: "Copied", failed: "Could not copy" },
-  note: "In 1947, engineers found a bug in their computer. It was a moth.",
+  note: "In 1947, engineers at Harvard found a moth inside their computer. They taped it into the logbook and wrote: “First actual case of bug being found.”",
+  /** The word of the note that the moth lands on. It has to stay in the first line on every screen. */
+  foothold: "Harvard",
 } as const;
 
 export const notFound = {

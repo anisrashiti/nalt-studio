@@ -44,7 +44,7 @@ const HALF_SPAN = 1;
 /** Moment in the one second clip where the wings lie open and flat. */
 const OPEN = 0;
 
-type MothPose = { clock: number; fold: number; lift: number; twitch: number; perch: Object3D; grip: number };
+type MothPose = { clock: number; fold: number; lift: number; twitch: number; perch: Object3D; grip: number; tiptoe: boolean };
 type WingRoot = { bone: Object3D; animated: Quaternion; side: 1 | -1; hind: boolean };
 
 /** Grows short strands on the thorax, head and abdomen, skinned like the body. */
@@ -158,6 +158,7 @@ function strengthenLimbs(body: SkinnedMesh) {
   }
   body.geometry.setAttribute("position", new BufferAttribute(padded, 3));
   body.geometry.setAttribute("shade", new BufferAttribute(shade, 1));
+  return unit;
 }
 
 export async function loadMoth(url: string) {
@@ -221,7 +222,7 @@ export async function loadMoth(url: string) {
   }
   rig.scale.setScalar(HALF_SPAN / Math.max(bounds.max.x, -bounds.min.x));
   root.updateMatrixWorld(true);
-  strengthenLimbs(body);
+  const unit = strengthenLimbs(body);
 
   const inks = [wingInk, bodyInk, fur.material as typeof bodyInk];
   const legs = createLegs(root, model);
@@ -265,17 +266,22 @@ export async function loadMoth(url: string) {
       }
     },
 
+    /** Makes the legs and antennae thicker, in scene units, for when the whole moth is only a few characters wide. */
+    swell(by: number) {
+      bodyInk.uniforms.swell.value = by * unit;
+    },
+
     /**
      * `clock` is the moment in the wing beat clip, 0 to 1. `grip` is how firmly
      * the feet hold `perch`, 0 to 1.
      */
-    pose({ clock, fold, lift, twitch, perch, grip }: MothPose) {
+    pose({ clock, fold, lift, twitch, perch, grip, tiptoe }: MothPose) {
       // Undo last frame's turns first: the mixer skips values that did not change.
       for (const { bone: node, animated } of turned) node.quaternion.copy(animated);
       mixer.setTime(clock);
       for (const part of turned) part.animated.copy(part.bone.quaternion);
       root.updateMatrixWorld(true);
-      legs.reach(perch, grip);
+      legs.reach(perch, grip, tiptoe);
       for (const { bone: node, side, hind } of wings) {
         rotate(node, 0, 0, 1, side * lift);
         rotate(node, 0, 1, 0, side * fold * (hind ? FOLD.hind : FOLD.fore));

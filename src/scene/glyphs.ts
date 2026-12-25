@@ -1,12 +1,13 @@
-import { CanvasTexture, NearestFilter } from "three";
+import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NearestFilter } from "three";
 
 /** Dark to bright. The last four are the letters of the name. */
 const RAMP = [" ", ".", ":", "/", "^", "0", "1", "N", "A", "L", "T"] as const;
 
-export const LETTER_LEVEL = RAMP.length - 4;
+export const GLYPHS = RAMP.length;
+export const LETTER_LEVEL = GLYPHS - 4;
 
-/** One row of characters, each exactly one cell of device pixels. */
-export function createGlyphAtlas(cellWidth: number, cellHeight: number, fontFamily: string) {
+/** One row of characters, each exactly one cell of device pixels. A `scalable` one can be drawn at any smaller size. */
+export function createGlyphAtlas(cellWidth: number, cellHeight: number, fontFamily: string, scalable = false) {
   const width = cellWidth * RAMP.length;
   const canvas = "document" in globalThis ? document.createElement("canvas") : new OffscreenCanvas(width, cellHeight);
   canvas.width = width;
@@ -25,8 +26,8 @@ export function createGlyphAtlas(cellWidth: number, cellHeight: number, fontFami
   });
 
   const texture = new CanvasTexture(canvas);
-  texture.minFilter = NearestFilter;
-  texture.magFilter = NearestFilter;
-  texture.generateMipmaps = false;
+  texture.minFilter = scalable ? LinearMipmapLinearFilter : NearestFilter;
+  texture.magFilter = scalable ? LinearFilter : NearestFilter;
+  texture.generateMipmaps = scalable;
   return texture;
 }

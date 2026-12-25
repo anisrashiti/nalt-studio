@@ -13,10 +13,11 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
   type Camera,
+  type IUniform,
   type Object3D,
   type Texture,
 } from "three";
-import { createGlyphAtlas, LETTER_LEVEL } from "./glyphs";
+import { createGlyphAtlas, GLYPHS, LETTER_LEVEL } from "./glyphs";
 import { pause } from "./pause";
 import type { Quiet } from "./state";
 
@@ -29,6 +30,22 @@ export type CharacterRendererOptions = {
 };
 
 export type Size = { width: number; height: number; pixelRatio: number; cell: [number, number] };
+
+/** How many characters the small area has. Enough for the moth with its wings open, at every angle. */
+export const PATCH = { columns: 96, rows: 64 };
+
+/**
+ * A small area with characters of its own, for a moth that is too small for
+ * those of the page. It goes along with the moth and its characters shrink with
+ * it, so their number never changes. In pixels of the page.
+ */
+export type Patch = { left: number; top: number; cell: [width: number, height: number] };
+
+/** The characters of the small area are drawn this large once, and scaled down from there. */
+const MASTER = { width: 16, height: 24 };
+
+/** So small, a character covers too little of its cell to be bright, so it gets this much heavier. */
+const WEIGHT = "2.0";
 
 const vertexShader = /* glsl */ `
 in vec3 position;
@@ -68,7 +85,13 @@ const characterShader = /* glsl */ `
 precision highp float;
 uniform sampler2D cells;
 uniform sampler2D glyphs;
+#ifdef PATCH
+uniform vec2 corner;
+uniform vec2 cellSize;
+uniform float reduction;
+#else
 uniform ivec2 cellSize;
+#endif
 uniform vec3 background;
 uniform vec3 ink;
 uniform vec3 signal;
@@ -80,18 +103,30 @@ uniform vec2 quietEdge;
 out vec4 result;
 const int LETTERS = ${LETTER_LEVEL};
 void main() {
-  ivec2 pixel = ivec2(gl_FragCoord.xy);
-  ivec2 cell = pixel / cellSize;
+  #ifdef PATCH
+    vec2 place = (gl_FragCoord.xy - corner) / cellSize;
+    ivec2 cell = clamp(ivec2(place), ivec2(0), textureSize(cells, 0) - 1);
+    vec2 centre = corner + (vec2(cell) + 0.5) * cellSize;
+  #else
+    ivec2 pixel = ivec2(gl_FragCoord.xy);
+    ivec2 cell = pixel / cellSize;
+    vec2 centre = (vec2(cell) + 0.5) * vec2(cellSize);
+  #endif
   vec4 state = texelFetch(cells, cell, 0);
   int level = int(state.y + 0.5);
   if (level >= LETTERS) level = LETTERS + (cell.x + cell.y * 2) % 4;
-  float shape = texelFetch(glyphs, ivec2(level * cellSize.x, 0) + pixel % cellSize, 0).a;
+  #ifdef PATCH
+    vec2 within = vec2((float(level) + fract(place.x)) / ${GLYPHS}.0, fract(place.y));
+    // The space stays empty: scaled down, its neighbour would shine through.
+    float shape = level == 0 ? 0.0 : min(1.0, ${WEIGHT} * textureLod(glyphs, within, reduction).a);
+  #else
+    float shape = texelFetch(glyphs, ivec2(level * cellSize.x, 0) + pixel % cellSize, 0).a;
+  #endif
 
   float strength = clamp(state.x / float(LETTERS), 0.0, 1.0);
   float opacity = mix(0.22, 1.0, smoothstep(0.05, 0.8, strength));
 
   // Fade the characters behind text, by whole cells, with a soft edge.
-  vec2 centre = (vec2(cell) + 0.5) * vec2(cellSize);
   float cover = 0.0;
   for (int i = 0; i < quietCount; i++) {
     vec2 gap = max(max(quiet[i].xy - centre, centre - quiet[i].zw), 0.0);
@@ -102,6 +137,28 @@ void main() {
   vec3 colour = mix(ink, signal, smoothstep(0.25, 0.6, state.z));
   result = vec4(mix(background, colour, shape * opacity * visible), 1.0);
 }`;
+
+/** One pixel for each character: the light of the scene, and which character it has become. */
+function createGrid() {
+  const target = { minFilter: NearestFilter, magFilter: NearestFilter, generateMipmaps: false };
+  const light = new WebGLRenderTarget(1, 1, { ...target, samples: 4 });
+  const state = { ...target, type: HalfFloatType, depthBuffer: false };
+  const grid = {
+    light,
+    settled: new WebGLRenderTarget(1, 1, state),
+    previous: new WebGLRenderTarget(1, 1, state),
+    setSize(columns: number, rows: number) {
+      for (const part of [light, grid.settled, grid.previous]) part.setSize(columns, rows);
+    },
+    swap() {
+      [grid.settled, grid.previous] = [grid.previous, grid.settled];
+    },
+    dispose() {
+      for (const part of [light, grid.settled, grid.previous]) part.dispose();
+    },
+  };
+  return grid;
+}
 
 /**
  * Draws a scene as text. The scene is rendered with one pixel per character,
@@ -114,11 +171,10 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.setClearColor(0x000000, 1);
 
-  const target = { minFilter: NearestFilter, magFilter: NearestFilter, generateMipmaps: false };
-  const light = new WebGLRenderTarget(1, 1, { ...target, samples: 4 });
-  const state = { ...target, type: HalfFloatType, depthBuffer: false };
-  let settled = new WebGLRenderTarget(1, 1, state);
-  let previous = new WebGLRenderTarget(1, 1, state);
+  const page = createGrid();
+  const small = createGrid();
+  small.setSize(PATCH.columns, PATCH.rows);
+  let latest = page;
 
   const srgb = (value: string) => new Color().setStyle(value, "").toArray();
   const settle = new RawShaderMaterial({
@@ -128,33 +184,48 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
     depthTest: false,
     depthWrite: false,
     uniforms: {
-      light: { value: light.texture },
+      light: { value: null as Texture | null },
       previous: { value: null as Texture | null },
       delta: { value: 0 },
       reset: { value: 1 },
       motion: { value: 0 },
     },
   });
-  const characters = new RawShaderMaterial({
-    glslVersion: GLSL3,
-    vertexShader,
-    fragmentShader: characterShader,
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
+  const shared = {
+    background: { value: srgb(colours.background) },
+    ink: { value: srgb(colours.ink) },
+    signal: { value: srgb(colours.signal) },
+    visible: { value: 1 },
+    quiet: { value: Array.from({ length: MAX_QUIET }, () => new Vector4()) },
+    quietStrength: { value: new Array<number>(MAX_QUIET).fill(0) },
+    quietCount: { value: 0 },
+    quietEdge: { value: new Vector2(1, 1) },
+  };
+  const createCharacters = <T extends Record<string, IUniform>>(defines: Record<string, string>, own: T) => {
+    const uniforms = {
+      ...shared,
       cells: { value: null as Texture | null },
       glyphs: { value: null as Texture | null },
       cellSize: { value: new Vector2(1, 1) },
-      background: { value: srgb(colours.background) },
-      ink: { value: srgb(colours.ink) },
-      signal: { value: srgb(colours.signal) },
-      visible: { value: 1 },
-      quiet: { value: Array.from({ length: MAX_QUIET }, () => new Vector4()) },
-      quietStrength: { value: new Array<number>(MAX_QUIET).fill(0) },
-      quietCount: { value: 0 },
-      quietEdge: { value: new Vector2(1, 1) },
-    },
-  });
+      ...own,
+    };
+    const material = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader,
+      fragmentShader: characterShader,
+      defines,
+      depthTest: false,
+      depthWrite: false,
+      uniforms,
+    });
+    return { material, uniforms };
+  };
+  const characters = createCharacters({}, {});
+  const smallCharacters = createCharacters(
+    { PATCH: "" },
+    { corner: { value: new Vector2() }, reduction: { value: 0 } },
+  );
+  const empty = new Color(colours.background);
 
   const plane = new PlaneGeometry(2, 2);
   const screen = new Mesh(plane, settle);
@@ -170,6 +241,25 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
   let height = 1;
   let ratio = 1;
 
+  /** Draws the characters of the small area, and nothing around it. */
+  const drawPatch = ({ left, top, cell }: Patch) => {
+    const { material, uniforms } = smallCharacters;
+    const [wide, tall] = [PATCH.columns * cell[0], PATCH.rows * cell[1]];
+    const bottom = height - top - tall;
+    uniforms.glyphs.value ??= createGlyphAtlas(MASTER.width, MASTER.height, fontFamily, true);
+    uniforms.cellSize.value.set(cell[0] * ratio, cell[1] * ratio);
+    uniforms.corner.value.set(left * ratio, bottom * ratio);
+    uniforms.reduction.value = Math.max(0, Math.log2(MASTER.width / (cell[0] * ratio)));
+    renderer.setRenderTarget(null);
+    renderer.setClearColor(empty, 1);
+    renderer.clear();
+    renderer.setClearColor(0x000000, 1);
+    renderer.setScissor(left, bottom, wide, tall);
+    renderer.setScissorTest(true);
+    pass(material, null);
+    renderer.setScissorTest(false);
+  };
+
   return {
     setSize(size: Size) {
       ratio = size.pixelRatio;
@@ -179,13 +269,11 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       const cell = size.cell.map((side) => Math.max(1, Math.round(side * ratio))) as [number, number];
       const columns = Math.ceil(canvas.width / cell[0]);
       const rows = Math.ceil(canvas.height / cell[1]);
-      light.setSize(columns, rows);
-      settled.setSize(columns, rows);
-      previous.setSize(columns, rows);
+      page.setSize(columns, rows);
       characters.uniforms.glyphs.value?.dispose();
       characters.uniforms.glyphs.value = createGlyphAtlas(cell[0], cell[1], fontFamily);
       characters.uniforms.cellSize.value.set(...cell);
-      characters.uniforms.quietEdge.value.set(56 * ratio, 40 * ratio);
+      shared.quietEdge.value.set(56 * ratio, 40 * ratio);
       settle.uniforms.reset.value = 1;
       // The grid may run a little past the right and top edge of the canvas.
       return { width: (columns * cell[0]) / ratio, height: (rows * cell[1]) / ratio };
@@ -202,8 +290,8 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
         const background = renderer.extensions.has("KHR_parallel_shader_compile");
         return background ? renderer.compileAsync(what, from) : renderer.compile(what, from);
       };
-      const ready = [compile(scene, camera, light)];
-      for (const [material, output] of [[settle, settled], [characters, null]] as const) {
+      const ready = [compile(scene, camera, page.light)];
+      for (const [material, output] of [[settle, page.settled], [characters.material, null], [smallCharacters.material, null]] as const) {
         screen.material = material;
         ready.push(compile(screenScene, screenCamera, output));
       }
@@ -217,45 +305,55 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
       for (const part of parts) {
         await pause();
         part.object.visible = true;
-        renderer.setRenderTarget(light);
+        renderer.setRenderTarget(page.light);
         renderer.render(scene, camera);
         part.object.visible = false;
       }
       for (const part of parts) part.object.visible = part.visible;
       await pause();
-      pass(settle, settled);
+      settle.uniforms.light.value = page.light.texture;
+      pass(settle, page.settled);
       await pause();
     },
 
-    /** `motion` is 0 while the picture holds still and 1 in fast flight. */
-    render(scene: Scene, camera: Camera, frame: { delta: number; motion: number; visible: number; quiet: readonly Quiet[] }) {
-      const { delta, motion, visible, quiet } = frame;
-      renderer.setRenderTarget(light);
+    /** `motion` is 0 while the picture holds still and 1 in fast flight. With a `patch`, only that small area is drawn. */
+    render(
+      scene: Scene,
+      camera: Camera,
+      frame: { delta: number; motion: number; visible: number; quiet: readonly Quiet[]; patch: Patch | null },
+    ) {
+      const { delta, motion, visible, quiet, patch } = frame;
+      const grid = patch ? small : page;
+      renderer.setRenderTarget(grid.light);
       renderer.clear();
       renderer.render(scene, camera);
 
-      [settled, previous] = [previous, settled];
-      settle.uniforms.previous.value = previous.texture;
+      grid.swap();
+      settle.uniforms.light.value = grid.light.texture;
+      settle.uniforms.previous.value = grid.previous.texture;
       settle.uniforms.delta.value = delta;
       settle.uniforms.motion.value = motion;
-      pass(settle, settled);
+      if (grid !== latest) settle.uniforms.reset.value = 1;
+      latest = grid;
+      pass(settle, grid.settled);
       settle.uniforms.reset.value = 0;
 
-      characters.uniforms.cells.value = settled.texture;
-      characters.uniforms.visible.value = visible;
+      (patch ? smallCharacters : characters).uniforms.cells.value = grid.settled.texture;
+      shared.visible.value = visible;
       const count = Math.min(quiet.length, MAX_QUIET);
-      characters.uniforms.quietCount.value = count;
+      shared.quietCount.value = count;
       for (let i = 0; i < count; i++) {
         const { x, y, width, height: tall, strength } = quiet[i];
-        characters.uniforms.quietStrength.value[i] = strength;
-        characters.uniforms.quiet.value[i].set(
+        shared.quietStrength.value[i] = strength;
+        shared.quiet.value[i].set(
           x * ratio,
           (height - y - tall) * ratio,
           (x + width) * ratio,
           (height - y) * ratio,
         );
       }
-      pass(characters, null);
+      if (patch) drawPatch(patch);
+      else pass(characters.material, null);
     },
 
     /** The next frame shows the scene as it is, without easing into it. */
@@ -264,12 +362,13 @@ export function createCharacterRenderer({ canvas, fontFamily, colours }: Charact
     },
 
     dispose() {
-      light.dispose();
-      settled.dispose();
-      previous.dispose();
-      characters.uniforms.glyphs.value?.dispose();
+      page.dispose();
+      small.dispose();
       settle.dispose();
-      characters.dispose();
+      for (const { material, uniforms } of [characters, smallCharacters]) {
+        uniforms.glyphs.value?.dispose();
+        material.dispose();
+      }
       plane.dispose();
       renderer.dispose();
     },

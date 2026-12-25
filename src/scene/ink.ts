@@ -22,6 +22,7 @@ const vertexShader = /* glsl */ `
 #include <common>
 #include <skinning_pars_vertex>
 attribute float shade;
+uniform float swell;
 varying vec2 vUv;
 varying vec3 vNormal;
 varying vec3 vView;
@@ -38,6 +39,10 @@ void main() {
   #include <skinbase_vertex>
   #include <skinnormal_vertex>
   #include <begin_vertex>
+  #ifdef USE_SHADE
+    // Only the legs and antennae are shaded this strongly.
+    transformed += normal * swell * step(1.5, shade);
+  #endif
   #include <skinning_vertex>
   vec4 local = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
@@ -109,6 +114,7 @@ export function createInk({ map, tone = 0.5, rim = 0.5, gain = 1, fill = 0, shad
       fill: { value: fill },
       middle: { value: 0 },
       relief: { value: 0 },
+      swell: { value: 0 },
       keyDirection: { value: new Vector3(-0.35, 0.85, 0.45).normalize() },
       rimDirection: { value: new Vector3(0.55, 0.45, -0.75).normalize() },
     },

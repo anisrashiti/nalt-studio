@@ -84,7 +84,7 @@ export function MothScene() {
       try {
         await afterPaint();
         if (gone) return;
-        timeline = createTimeline(state, update);
+        timeline = createTimeline(state, frame, update);
         const look = readLook();
         const created =
           (await createWorkerPlayer(canvas, look, page, fail)) ?? (await createPagePlayer(canvas, look, page, fail));
