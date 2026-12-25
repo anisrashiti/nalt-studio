@@ -1,6 +1,6 @@
 # Clarity pass
 
-Written 24 December 2026. **Part 1 is built, and Anis approved the result on 25 December 2026.** The two fixes left over from its review and Part 1B, the landing, are built too. Anis approved them on 25 December 2026. Next is a private preview, to test on real phones. Part 2 waits for material from Anis.
+Written 24 December 2026. **Part 1 is built, and Anis approved the result on 25 December 2026.** The two fixes left over from its review and Part 1B, the landing, are built too. Anis approved them on 25 December 2026. They went live from `main` on 25 December 2026, before a test on real phones. Part 2 waits for material from Anis.
 
 **Goal.** A visitor on a laptop or a phone understands what NALT does, trusts it and is impressed by it.
 

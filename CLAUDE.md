@@ -17,7 +17,7 @@ The source of truth for design, copy and build order is `docs/MOTH_REDESIGN_PLAN
 - Colours come from theme tokens. No hex values in components.
 - Copy lives in `src/content/site.ts`. No dashes as sentence separators. No invented clients, results or numbers.
 - Work in stages and stop for approval after each one.
-- Do not push, merge, deploy or touch `main` unless asked.
+- Commit and push straight to `main`. No separate branches, pull requests or preview links. A push to `main` publishes to nalt.studio, so build, lint and typecheck must pass first.
 
 ## Quality bar
 - Mobile Lighthouse 90+, LCP under 2.5s, CLS near 0.
