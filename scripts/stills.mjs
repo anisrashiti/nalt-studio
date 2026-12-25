@@ -12,7 +12,8 @@ import sharp from "sharp";
 
 const [url = "http://localhost:3000", only = ""] = process.argv.slice(2);
 const CANVAS_ONLY = "body > :not(.moth-canvas) { opacity: 0 }";
-const SHARE = "header, #top a, #top p { visibility: hidden } #top { padding-bottom: 2.4rem !important } #top h1 { font-size: 3.7rem !important }";
+// The menu is taken out, not only hidden, because the moth is darker behind it.
+const SHARE = "header { display: none } #top a, #top p { visibility: hidden } #top { padding-bottom: 2.4rem !important } #top h1 { font-size: 3.7rem !important }";
 
 const shots = [
   { out: "public/fallback/moth-wide.webp", width: 1440, height: 900, scale: 4 / 3, style: CANVAS_ONLY },
