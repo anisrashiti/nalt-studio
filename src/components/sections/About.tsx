@@ -1,10 +1,14 @@
 import { RevealText } from "@/components/motion/RevealText";
 import { about } from "@/content/site";
 
-/** The text holds still at the left, or below on upright screens, while the moth hovers beside it. */
+/**
+ * The text holds still at the left, or below on upright screens, while the moth
+ * hovers beside it. A link to About ends half a screen in, just after RevealText
+ * has lit the last line.
+ */
 export function About() {
   return (
-    <section id="about" className="moving:h-[200svh]">
+    <section id="about" className="moving:-scroll-mt-[50svh] moving:h-[200svh]">
       <div
         data-release
         className="flex flex-col justify-end px-gutter py-16 moving:sticky moving:top-0 moving:h-svh lg:py-24 beside:justify-center beside:max-lg:pt-18 beside:max-lg:pb-4 stacked:[@media(height<40rem)]:pb-8"
