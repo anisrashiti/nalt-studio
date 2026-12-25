@@ -4,7 +4,7 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. **Next is its Part 1B, the landing.** Where the two files disagree, that one wins, also on copy. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. **Next is a private preview, to test on real phones.** Where the two files disagree, that one wins, also on copy. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
@@ -330,7 +330,7 @@ Each stage ends with a commit, screenshots, a short list of decisions and a **st
 | **10. Dropped** | Was the rest of the garden. See section 5 | |
 | **11. Real content** | WhatsApp, project pages, live links, social links, and the final answers in How it works. Build each part when its material arrives | Nothing on the site is a placeholder or a guess |
 
-Stages 0 to 9, the quiet last screen and the web worker are done, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is done too. **Next is its Part 1B, the landing,** then stage 11.
+Stages 0 to 9, the quiet last screen and the web worker are done, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is done too. So is its Part 1B, the landing. **Next is a private preview, to test on real phones,** then stage 11 when its material arrives.
 
 ## 10. Final checks
 
