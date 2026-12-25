@@ -500,3 +500,62 @@ Everything under Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built, in thr
 | Codex review | One real problem, fixed: with the keyboard, "Copy email" could be reached while still invisible |
 
 Not tested: a real phone, and Safari on an Apple device.
+
+## Clarity pass, part 1B: the landing, 25 December 2026
+
+The two fixes left over from the review of Part 1 and everything under Part 1B of [`CLARITY_PASS.md`](CLARITY_PASS.md) are built. Part 2 is not started.
+
+**The last screen:** [1440x900](build/landing/last-desktop.webp), [390x844](build/landing/last-phone.webp).
+
+**The landing:** [desktop](build/landing/flight-desktop.webp), [phone](build/landing/flight-phone.webp), [close up at 1440](build/landing/close-up.webp).
+
+### The two fixes
+
+[After a click on About, and the old and the new share image](build/landing/about-and-share.webp).
+
+- **About:** a link now ends half a screen further down, where all the text is lit. Checked by click, from the footer, from the privacy page and by opening `/#about`, at 1440, 1366, 768, 390 and 375.
+- **Share image:** taken again from the current opening.
+
+### The test with still pictures
+
+[Three sizes of characters, at 1440 and 390](build/landing/character-sizes.webp), from 1.5 by 2.25 pixels in the top row to 3 by 4.5 in the bottom row. All three are clearly a moth. 2 by 3 was chosen: in the largest size the legs break up. The pose was then improved with larger wings and finer legs.
+
+### Decisions
+
+- **It stands on "Harvard".** The letters "arvar" are equally high and just wide enough for the feet. That is 52% along the line on large screens and about 69% on phones.
+- **The moth is always 78 characters wide,** so its characters shrink with it, without steps. They are 2 by 3 pixels at the end on large screens and about 1.6 by 2.3 on phones.
+- **Below 1024 pixels wide it is the phone size,** because the text is smaller there too.
+- **The flight is counted back from the end of the page,** so the moth has always landed there, also when a phone hides its bars.
+- **Contact holds still for half a screen.** The footer comes in at the end of that.
+- **Links to Contact and "Start a project" end at the bottom of the page,** with the moth landed.
+- **On phones held sideways, and in small windows,** there is no room for that. A link ends with the email in the middle, and the moth lands as you scroll on. Checked in 864 window sizes: the email is always clear of the menu.
+- **With enlarged text on a narrow phone** "Harvard" moves to the second line. Nothing lands then, because the moth would cover the first line.
+- **On phones the moth comes down along the right edge,** partly outside the screen and with its wings half folded, so that it stays clear of the email.
+- **The text dips by two pixels** when the moth touches it. Scroll drives that too.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Feet touch the text at 360, 390, 768, 1024, 1440 and 1920 | **Passed:** no gap, and at most 4 pixels of the display touch a letter. Also at 1280, 1366, 1536, 2560, 375, 412, 320 and three sizes held sideways |
+| Size when it sits | 90 by 75 pixels on large screens, about 70 by 58 on phones |
+| No jump in either direction | **Passed:** the same place both ways. The size changes by less than 1% for every 6 pixels of scroll |
+| Never crosses the email or "Copy email" | **Passed,** checked every 8 pixels of scroll on six phone sizes and every 24 to 48 on the others |
+| Sentence in the exact middle | **Passed:** at most 0.4 pixels off. On screens too short for everything it ends higher: 13 pixels at 360x640, 57 at 375x553, 106 at 320x568 and 80 at 844x390 |
+| At least 24 pixels under "Copy email" | **Passed:** 25 at least |
+| How it works draws nothing | **Passed:** the moth comes in after its last step has faded |
+| Landed after a reload, `/#contact`, the menu, "Start a project" and the End key | **Passed** at 1440 and 390 |
+| Less motion, no WebGL | **Passed:** the still picture stands on the same letters at seven sizes, and all text is there |
+| Smoothness against the opening | **Passed:** as smooth or smoother, also with the processor slowed down six times |
+| Mobile Lighthouse, median of five | **Passed** with the laptop plugged in: 100, from runs of 100, 99, 100, 100 and 100. After the last small fixes the laptop ran on battery, at about half its speed: 85, and 96 with Lighthouse set to match that speed. Layout shift 0 |
+| Text contrast, 4.5:1 | **Passed:** lowest 4.8. On "Harvard" the feet stand between the tall letters, without covering them |
+| The rest of the flight | Looks the same as before, side by side at 1440 and 390 |
+| Sideways scrolling and console errors | None |
+| Lint, typecheck, build | Passed |
+| Codex review, two rounds | Three real problems, all about small screens, all fixed: the email could end up under the menu on low screens, the same in small upright windows, and the moth could cover the first line when the text is enlarged. The last fix came after the second round, so Codex has not seen it |
+
+### Open
+
+- **Chrome sometimes crashed during the tests,** with a memory error inside the browser (0xC0000005). It happened several times in the script that measures the landing from many pictures, and once while the version from before the landing was only loading. Opening the new version about 290 times, and scrolling it 65 times, gave no crash. The cause is not known.
+- Not tested: a real phone, Safari and Firefox.
+- Nobody outside the project has seen the last screen yet, so "someone says: a moth sitting on the text" is still our own judgment.
