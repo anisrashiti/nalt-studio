@@ -4,7 +4,7 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins. On 28 December 2026 Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). Both are built, and section 8 below has the current words and rules. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins. On 28 December 2026 Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). Both are built. The same day Anis chose a new project list and a hover with pictures, see [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md). That is built too, and section 8 below has the current words and rules. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
@@ -18,7 +18,7 @@ A new nalt.studio, built from zero: one long scrolling page on near black. A mot
 
 - Scroll drives the moth. The cursor does not affect it at all.
 - The letters N, A, L, T sit in the four corners of the screen.
-- Work shows five project names in big type, each with a small type label, using Dragonfly's row animation.
+- Work shows five project names in big type, each with a small type label. With a mouse, a picture of the project follows the mouse over the list. On touch screens every project shows its picture.
 - Work comes before the services, so visitors see proof early.
 - Three projects get their own page, one per service. The other two open their live websites.
 - Contact is by email and WhatsApp. No form.
@@ -202,7 +202,7 @@ One continuous place, drawn in the same characters. The moth flies through it.
 
 - Define these once as Tailwind theme tokens. No hex values in components.
 - **Archivo** for headlines and body: large, tight tracking, weights 400 and 500. **JetBrains Mono** for the moth and small labels only.
-- Orange is for the logo chevron, eye spots, links, focus outlines and the hovered Work row. Nowhere else. The "Start a project" button is ivory with near black text.
+- Orange is for the logo chevron, eye spots, links, focus outlines and the View circle in Work. Nowhere else. The "Start a project" button is ivory with near black text.
 - Structure comes from thin lines and space. No cards, gradients, glows or shadows.
 - Keep text readable over the moth by dimming the characters behind it in the shader, not with a box behind the text.
 
@@ -241,36 +241,37 @@ Title: **Work**, the largest type on the page, so that it is clear that a new se
 
 Below it, a full-width list on plain black, with a thin line between rows:
 
-| Name | Label |
-| --- | --- |
-| Onyx Silver | Online store |
-| Villa Ada | Website |
-| Avea Lighting | Website |
-| Mind Nexus Portal | Custom software |
-| Onyx Wholesale | Website |
+| Name | Label | Link |
+| --- | --- | --- |
+| Onyx Silver | Online store | None yet |
+| Avea Lighting | Website | https://avea-kappa.vercel.app |
+| Trapstarzz | Website | None yet |
+| Villa Ada | Website | https://www.villaada.info |
+| Punopak | Custom software | https://punopak.vercel.app |
 
-- The name is huge, about 88 pixels at 1440 wide. The label is small and sits beside it on the baseline. On phones the label goes below.
+- Every project has a square picture of 880 pixels in `public/work`: a screenshot on a plain colour. It is always shown whole, without a frame, shadow or rounded corners.
+- The name is huge, about 88 pixels at 1440 wide. The label is small and stands at the right end of the row. On phones the label goes below the name.
 - **Positions, from 1024 pixels wide** (asked for by Anis, 24 December 2026, after Dragonfly's list. Positions only: fonts, sizes, capitals and colours stay ours):
   - The section does not use the page gutter. Title, names and lines start 24 pixels from the left, in line with the corner N and L. The lines end 24 pixels from the right, in line with the A and T.
-  - Rows are tight: about 110 pixels high at 1440 wide and 146 at 2000. The tails of g and y never touch the line.
-  - The label starts about 12 pixels after the name. The rest of the row stays empty.
-  - The corner L and T fade out while rows pass behind them, and come back after the list. Names, lines and the orange fill fade out before they reach the N, the menu and the A. So does the title, over a longer distance because it is so tall.
+  - Rows are about 10% of the screen width high, so 144 pixels at 1440 wide. The tails of g and y never touch the line.
+  - The label ends at the right end of the line. The space between stays empty for the picture.
+  - The corner L and T fade out while rows pass behind them, and come back after the list. Names and lines fade out before they reach the N, the menu and the A. So does the title, over a longer distance because it is so tall.
   - Below 1024 pixels nothing changes.
 - **Entrance:** never blurred. A row fades in over the first 66 pixels after its top edge enters the screen, name, label and line together. After that it is fully lit, the same on the way down and on the way up.
-- **Hover (mouse only):** every row reacts, with or without a link. It fills with orange in 0.12 seconds and lets go in 0.6, so moving down the list leaves a short trail. The text turns near black, and the name and label move right by 1.5rem in 0.4 seconds. With less motion the colours change and nothing moves. A row with a link shows the same on keyboard focus.
-- **Rows become links only when their content is real.** Until then a row reacts to the mouse but does not promise a click: no pointer cursor, no arrow, not focusable. Never show a placeholder.
-- Rows with their own page open it. Rows that open a live website use a new tab and show a small drawn arrow, with "opens in a new tab" for screen readers.
-- Keep the five projects in one typed array. A project has a page, a live link, or neither.
-
-| Project | On click |
-| --- | --- |
-| Onyx Silver | Own page (the online store example) |
-| Mind Nexus Portal | Own page (the custom software example). Needs the client's permission, and screenshots without real customer data |
-| Villa Ada or Avea Lighting | Own page for the one with better images (the website example). The other opens its live site |
-| Onyx Wholesale | Opens its live site |
+- **Hover (mouse only),** after the "Recent work" list on dennissnellenberg.com, with our own code:
+  - The picture of the project, about 24% of the screen width, grows out of the mouse in 0.4 seconds and follows it softly. It shrinks away in 0.4 seconds when the mouse leaves the list.
+  - Between two rows, the pictures slide past in one strip in 0.5 seconds.
+  - A row with a link also shows an orange circle with the word "View" in the middle of the picture. The circle follows faster than the picture, and the word faster than the circle.
+  - The text of the row under the mouse fades to 33%. The name and the label move 20 pixels towards each other.
+  - The picture stays inside the window and below the menu. It follows when the page scrolls under a still mouse, and closes when the list has gone.
+  - With the keyboard, the picture stands in the middle of the focused row, which has an orange outline.
+  - With less motion it appears and changes at once, and nothing moves or trails.
+- **Touch screens:** every row shows its picture below the name and the label, as wide as the text. In landscape there are two columns. A row with a link shows the orange "View" circle in the corner of its picture. The pictures do not fade like the text: they dissolve under a dark edge just before they reach the menu. Below the last one there is 40% of a screen of black, so it has left before the moth comes back.
+- **Rows become links only when their site is public.** The whole row is the link. It opens in a new tab, and screen readers hear "opens in a new tab". A row without a link does not promise a click: no pointer cursor, no "View", not focusable. Never show a placeholder.
+- The projects are one typed array in `src/content/site.ts`. Adding a link later is one line.
 
 ### Project pages (`/work/<name>`)
-Short, quiet pages in the same type and colours, using the same frame as Privacy.
+Later, and only if Anis wants them: at the moment linked rows open the live site. Short, quiet pages in the same type and colours, using the same frame as Privacy.
 - The name in very large type, with the small type label beside it.
 - One large image. Images are sharp and in full colour, never turned into characters.
 - "What they needed": two or three sentences.
@@ -403,7 +404,7 @@ The source of truth for design, copy and build order is `docs/MOTH_REDESIGN_PLAN
 
 ## Rules
 - Scroll drives the moth. The cursor never does.
-- Orange only for the logo chevron, eye spots, links, focus outlines and the hovered Work row.
+- Orange only for the logo chevron, eye spots, links, focus outlines and the View circle in Work.
 - Never redraw the logo. Use the SVGs in `public/brand`.
 - Colours come from theme tokens. No hex values in components.
 - Copy lives in `src/content/site.ts`. No dashes as sentence separators. No invented clients, results or numbers.

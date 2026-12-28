@@ -603,3 +603,53 @@ Everything in [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md) is built.
 - Not tested: a real phone, Safari and Firefox.
 - With the text of the browser set to twice its size, the word "Websites" is wider than a phone and the page scrolls sideways. This was so before, and Work is not the cause.
 - **The titles of About, Services and How it works** kept their size, as asked. They are 51 pixels at 1440, next to 317 for Work.
+
+## A new project list and pictures in Work, 28 December 2026
+
+Everything in [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md) is built. Anis chose the hover, after dennissnellenberg.com, and the five pictures. The sizes and the layout on touch screens are a proposal that Anis has not seen yet.
+
+**With a mouse:** [a project with a link](build/work-hover/hover-link.webp), [between two projects](build/work-hover/hover-between.webp), [a project without a link](build/work-hover/hover-no-link.webp).
+
+**On touch screens:** [phone](build/work-hover/phone.webp), [tablet held sideways](build/work-hover/tablet.webp).
+
+### Decisions
+
+- **`PictureTrail` is new and our own code.** GSAP moves the picture, the circle and the word, each with its own delay. CSS lets them grow and shrink. These are separate boxes, because GSAP takes over the scale of everything it moves.
+- **The curves are measured on the reference site:** the picture opens fast and settles, and closes slowly and then snaps shut. While it closes it still follows the mouse, as it does there.
+- **The picture stays inside the window** and at least 96 pixels from the top. A light picture behind the menu would make the menu hard to read. Near an edge the mouse is therefore not in the middle of the picture.
+- **A row that has faded out at the top cannot be clicked,** so nobody opens a site by clicking on empty black.
+- **Touch screens show the picture in every row.** It does not fade like the text, or it would be faint while most of it is still on the screen. It dissolves under a dark edge that sticks to the top.
+- **The "View" circle on touch screens** stands in the plain corner of the picture, so it never covers the screenshot.
+- **In landscape, touch screens get two columns,** phones included. One square picture would be higher than the screen.
+- **Below the last picture there is 40% of a screen of black on touch screens.** Without it, the moth would come back behind the picture.
+- **No arrow.** The word "View" and the pointer say the same.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Five projects in the right order, the old two gone from `src` | **Passed** |
+| The movement next to the reference site | **Passed:** the picture is there after about 0.6 seconds and the circle after 0.35, it opens and closes in 0.4, and the strip slides in 0.5 |
+| The right picture in the right place: from every side, fast passes, back halfway, scrolling under a still mouse, past the end and back | **Passed:** 95 of 95 at five sizes. None is ever left behind |
+| The whole row is the link, also on the moving label | **Passed:** 30 of 30 clicks and 60 of 60 taps. Rows without a link do nothing |
+| New tab, `rel="noopener"`, read out by screen readers | **Passed** |
+| Keyboard | **Passed:** the picture is in the focused row, with a visible outline. 48 of 48 times the row was clear of the fade |
+| Less motion | **Passed:** picture and strip change at once, the text fades and does not move |
+| No script | **Passed:** names and links work, and touch screens show the pictures |
+| Pictures load late | **Passed:** none before the visitor scrolls. Layout shift 0 |
+| Names sharp and equally bright in both directions | **Passed** at five sizes |
+| The start of Work | **Passed:** title and first line at the same pixel as on the live site before, at 1440x900, 390x844 and 844x390 |
+| Menu and direct links | **Passed** at seven sizes |
+| The moth lands on "Harvard" after scrolling, a reload, the menu, `/#contact` and in the still version | **Passed** at 1440, 768 and 390 |
+| The moth and the pictures | **Passed:** never on the screen in the same place, at 390x844, 768x1024 and 844x390 |
+| Text contrast | **Passed:** 4.7 at the lowest, as before |
+| Sideways scrolling and console errors at eleven sizes | None |
+| Lint, typecheck, build | Passed |
+| Codex review, two rounds | Three real problems, all fixed: a picture opened with the keyboard stayed on the screen after scrolling away, faded rows could still be clicked, and the moving label swallowed clicks. Two more points did not hold up when tested. The label fix came after the second round, so Codex has not seen it |
+| Mobile Lighthouse, median of five, plugged in | **Passed:** 100, from runs of 87, 100, 99, 100 and 100. Largest contentful paint 0.8 s, layout shift 0, the other categories 100 |
+
+### Open
+
+- Not tested: a real phone, Safari and Firefox.
+- Links for Onyx Silver and Trapstarzz, when their sites are public. Each is one line in `src/content/site.ts`.
+- With the text of the browser set to twice its size, phones still scroll sideways. This was so before, and Work is not the cause.

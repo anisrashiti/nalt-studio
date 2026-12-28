@@ -2,7 +2,7 @@
 
 Written 24 December 2026. **Part 1 is built, and Anis approved the result on 25 December 2026.** The two fixes left over from its review and Part 1B, the landing, are built too. Anis approved them on 25 December 2026. They went live from `main` on 25 December 2026, before a test on real phones. Part 2 waits for material from Anis.
 
-**Changed on 28 December 2026.** Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). The copy tables and the rules for Work below are updated to match.
+**Changed on 28 December 2026.** Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). The same day Anis chose a new project list and a hover with pictures, see [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md). Both are built. The copy tables and the rules for Work below are updated to match.
 
 **Goal.** A visitor on a laptop or a phone understands what NALT does, trusts it and is impressed by it.
 
@@ -68,8 +68,8 @@ The price promise is the strongest sentence on the site, and today it is near th
 ### Page
 
 1. **Small lines under the services.** Set them in Archivo, in sentence case, at the `type-body` size, in the muted colour. Render each as one sentence instead of a list of capitals.
-2. **Work labels.** Raise them from 12 to 14 pixels. Keep their position and style.
-3. **Work hover.** Every row turns orange and moves under the mouse, with or without a link. Only a row with a link gets a pointer cursor, an arrow and keyboard focus. (Until 28 December 2026 only rows with a link were to react.)
+2. **Work labels.** Raise them from 12 to 14 pixels. Keep their style. (Since 28 December 2026 they stand at the right end of the row.)
+3. **Work hover.** A picture of the project follows the mouse over every row, with or without a link. Only a row with a link gets a pointer cursor, the orange "View" circle and keyboard focus. On touch screens every row shows its picture. The full rules are in section 8 of the main plan. (Changed on 28 December 2026. Before that, rows turned orange.)
 4. **Empty scroll before How it works.** After "Custom software" the screen is almost empty for about one full screen, on desktop and phone. Shorten the space at the end of Services so that the How it works title comes in while the moth flies out. The moth must still leave without a jump.
 5. **Contact.** "Copy email" is on screen before the sentence it belongs to. At 1440x900 this lasts for more than 100 pixels of scroll. Fade the two in together.
 6. **Short laptops.** At 1366x650 the headline covers the lower half of the moth. Move the moth up and to the right, or make it smaller, when the screen is less than about 720 pixels high.
@@ -160,23 +160,23 @@ Stop there and show Anis.
 
 This part matters most. A studio is judged by its work, and the site does not show any yet.
 
-1. **Links.** Add each live address to its row, and the row becomes a link. This needs only the addresses.
+1. **Links.** Avea Lighting, Villa Ada and Punopak link to their live sites since 28 December 2026. Onyx Silver and Trapstarzz follow when their sites are public. This needs only the addresses.
 2. **A longer label for each project.** It keeps its place and style, and says who the client is:
 
    | Project | Label now | Label to fill in |
    | --- | --- | --- |
    | Onyx Silver | Online store | Online store for ... |
-   | Villa Ada | Website | Website for ... |
    | Avea Lighting | Website | Website for ... |
-   | Mind Nexus Portal | Custom software | Portal where ... |
-   | Onyx Wholesale | Website | Website for ... |
+   | Trapstarzz | Website | Website for ... |
+   | Villa Ada | Website | Website for ... |
+   | Punopak | Custom software | Software for ... |
 
-3. **Project pages** for Onyx Silver, Mind Nexus Portal and one of Villa Ada or Avea Lighting, as described in section 8 of the main plan. The large, sharp, full-colour pictures there will stand out after a page of black and ivory.
+3. **Project pages,** as described in section 8 of the main plan, if they are still wanted now that Work shows pictures and links to the live sites.
 4. **WhatsApp** in the menu and the footer.
 
 ## Questions for Anis
 
 1. Does the client always know the price and the timing before you start? **Yes, always** (25 December 2026).
-2. What does each of the five clients do, in a few words, and what is the address of each live site?
+2. What does each of the five clients do, in a few words? When do Onyx Silver and Trapstarzz get a public address?
 3. After launch, does the client own the site? **Yes:** the approved copy says "It's yours" (28 December 2026). Do you help if something breaks? Still open.
 4. What is the WhatsApp number?
