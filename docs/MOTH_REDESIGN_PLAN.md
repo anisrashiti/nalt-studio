@@ -4,7 +4,7 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins, also on copy. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins. On 28 December 2026 Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). Both are built, and section 8 below has the current words and rules. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
 
 ## 1. What we are building
 
@@ -220,24 +220,26 @@ Content must never run underneath the corners or the menu in a way that makes ei
 
 ## 8. Page content, in order
 
-**Order:** Opening, About, Work, What we do, How it works, Contact, Footer.
+**Order:** Opening, About, Work, Services, How it works, Contact, Footer.
 
-Use this copy exactly. Never use dashes as sentence separators. Never invent clients, results, reviews or numbers.
+Use this copy exactly. Never use dashes as sentence separators. Never invent clients, results, reviews or numbers. The tone is calm statements in simple English, without jokes or sales talk. Write as "we", but never say how many people work at NALT or suggest that there is a team. Do not mention clients abroad.
 
 ### Opening (`#top`)
-- H1: **We build websites, online stores and custom software.**
-- Line: "A small studio in Prishtina, working with businesses in Kosovo and abroad."
+- H1: **There are enough average websites.**
+- Line: "We make the other kind, in Prishtina. Websites, online stores and custom software."
 - Button: **Start a project**, which goes to Contact.
 - One full screen. The headline sits low and left, with the moth above and to the right. On phones the moth sits above the headline.
 
 ### About (`#about`)
 - Title: **About**
-- "NALT is a small software studio in Prishtina, led by Anis Rashiti."
-- "You talk directly to the people who build your project, from the first conversation to launch."
+- "Average happens when nobody asks questions. We ask a lot of them before we build anything."
+- "Before we start, you know what we will build, what it costs and how long it takes."
 - Text fades in line by line with scroll.
 
 ### Work (`#work`)
-Title: **Work**. A full-width list on plain black, with a thin line between rows:
+Title: **Work**, the largest type on the page, so that it is clear that a new section starts: about 22% of the screen width, and 7rem on phones. It stands on the left edge of the list, with clear black space above it and the first project close below. It scrolls with the page. No section number, no orange, not centred and no plus marks.
+
+Below it, a full-width list on plain black, with a thin line between rows:
 
 | Name | Label |
 | --- | --- |
@@ -252,11 +254,11 @@ Title: **Work**. A full-width list on plain black, with a thin line between rows
   - The section does not use the page gutter. Title, names and lines start 24 pixels from the left, in line with the corner N and L. The lines end 24 pixels from the right, in line with the A and T.
   - Rows are tight: about 110 pixels high at 1440 wide and 146 at 2000. The tails of g and y never touch the line.
   - The label starts about 12 pixels after the name. The rest of the row stays empty.
-  - The corner L and T fade out while rows pass behind them, and come back after the list. Names, lines and the orange fill fade out before they reach the N, the menu and the A.
+  - The corner L and T fade out while rows pass behind them, and come back after the list. Names, lines and the orange fill fade out before they reach the N, the menu and the A. So does the title, over a longer distance because it is so tall.
   - Below 1024 pixels nothing changes.
-- **Entrance:** each name goes from blurred and faint to sharp and ivory as its row scrolls in.
-- **Hover (mouse only):** the row fills with orange, the text turns near black and the name shifts slightly right.
-- **Rows become links only when their content is real.** Until then a row stays plain: no pointer cursor, no arrow, not focusable. Never show a placeholder.
+- **Entrance:** never blurred. A row fades in over the first 66 pixels after its top edge enters the screen, name, label and line together. After that it is fully lit, the same on the way down and on the way up.
+- **Hover (mouse only):** every row reacts, with or without a link. It fills with orange in 0.12 seconds and lets go in 0.6, so moving down the list leaves a short trail. The text turns near black, and the name and label move right by 1.5rem in 0.4 seconds. With less motion the colours change and nothing moves. A row with a link shows the same on keyboard focus.
+- **Rows become links only when their content is real.** Until then a row reacts to the mouse but does not promise a click: no pointer cursor, no arrow, not focusable. Never show a placeholder.
 - Rows with their own page open it. Rows that open a live website use a new tab and show a small drawn arrow, with "opens in a new tab" for screen readers.
 - Keep the five projects in one typed array. A project has a page, a live link, or neither.
 
@@ -279,19 +281,19 @@ Short, quiet pages in the same type and colours, using the same frame as Privacy
 - Own title, description and share image. Add the pages to the sitemap.
 - Text comes from Anis and is only polished. Never invent results.
 
-### What we do (`#services`)
+### Services (`#services`)
 Each service gets its own moment in very large type, with one sentence below:
-Under each sentence, one small muted line in the style of the Work labels says what kinds of things we build (asked for by Anis, 24 December 2026; the words are a draft for Anis to confirm).
-- **Websites**: "A site that explains what you do and makes it easy to get in touch." Company sites, Landing pages, Catalogues.
-- **Online stores**: "Sell your products online, from browsing to payment." Product pages, Checkout, Stock and orders.
-- **Custom software**: "Tools built around how your company already works." Client portals, Booking systems, Internal tools.
+Under each sentence, one small muted line in the style of the Work labels says what kinds of things we build (asked for by Anis, 24 December 2026).
+- **Websites**: "In a few seconds, people should know what you do and how to reach you." Company sites, landing pages and catalogues.
+- **Online stores**: "Buying should be easy. Customers browse, order and pay at any hour." Product pages, checkout, stock and orders.
+- **Custom software**: "Software should fit your company, not the other way around. When nothing ready-made fits, we build it." Client portals, booking systems and internal tools.
 
 ### How it works (`#process`)
-Draft copy. Anis must confirm that each step is true. Add who owns the site and what help there is after launch once Anis answers. Four steps on near black, with the growing stem from section 5 beside them. On large screens each step starts further right, so the order shows without numbers.
+Approved by Anis on 28 December 2026. Add what help there is after launch once Anis answers. Four steps on near black. On large screens each step starts further right, so the order shows without numbers.
 - **You write to us**: "Say what you need in your own words. A few sentences are enough."
-- **We agree on a plan**: "You know what we will build, what it costs and how long it takes before we start."
-- **You see it take shape**: "We show you working versions along the way, so you can still change things."
-- **It goes live**: "We put it online and show you how to use it."
+- **We agree on a plan**: "We send you the plan, the price and the timing. Nothing starts until you say yes."
+- **You see it take shape**: "We show you working versions along the way, while changes are still easy."
+- **It goes live**: "We put it online and show you how to use it. It's yours."
 
 ### Contact (`#contact`)
 One screen of plain near black. The empty space is the design, so nothing fills it: no moth, large type, lines or effects. **Changed on 25 December 2026:** one very small moth lands on the text at the bottom, which also gets new words. See Part 1B of [`CLARITY_PASS.md`](CLARITY_PASS.md).
@@ -304,7 +306,7 @@ One screen of plain near black. The empty space is the design, so nothing fills 
 - WhatsApp goes in the menu and the footer, not in the middle. A `https://wa.me/` link that opens a chat. Leave it out until Anis gives the number.
 
 ### Footer
-Small and muted. Section links, WhatsApp, "Prishtina, Kosovo", "© 2026 NALT Studio" and Privacy. Add Instagram and LinkedIn only when Anis gives the real addresses. No dead links.
+Small and muted. Section links, WhatsApp, "Prishtina, Kosovo", "© NALT Studio" and Privacy. Add Instagram and LinkedIn only when Anis gives the real addresses. No dead links.
 
 ### Privacy (`/privacy`)
 A quiet text page with the same type and colours, and no moth. Describe only what the site really does, and include the model credit. When WhatsApp goes live, say that messages sent there also go through WhatsApp. Anis must review the text before launch.
@@ -379,8 +381,8 @@ None of this blocks stages 9 and 10.
 - **WhatsApp:** the work number.
 - **Project pages:** images and a few rough sentences for each of the three, in `assets-source/projects/<name>/`. That folder stays out of git. The site uses smaller copies.
 - **Links** to the live websites.
-- **How it works:** is each step true? Who owns the site after launch, and what help is there?
-- **Text to approve:** the opening line, the two About sentences and the Privacy page.
+- **How it works:** what help is there after launch?
+- **Text to approve:** the Privacy page.
 - **Instagram and LinkedIn** addresses.
 - **A scroll test** on a real iPhone and a real Android phone after stage 9.
 

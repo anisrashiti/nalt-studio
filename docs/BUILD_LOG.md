@@ -559,3 +559,47 @@ The two fixes left over from the review of Part 1 and everything under Part 1B o
 - **Chrome sometimes crashed during the tests,** with a memory error inside the browser (0xC0000005). It happened several times in the script that measures the landing from many pictures, and once while the version from before the landing was only loading. Opening the new version about 290 times, and scrolling it 65 times, gave no crash. The cause is not known.
 - Not tested: a real phone, Safari and Firefox.
 - Nobody outside the project has seen the last screen yet, so "someone says: a moth sitting on the text" is still our own judgment.
+
+## New copy and a new Work section, 28 December 2026
+
+Everything in [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md) is built. Anis approved the copy before it was built. The design of the Work title is a proposal that Anis has not seen yet.
+
+**Before and after:** [the opening](build/copy-and-work/opening-before-after.webp), [Work comes in](build/copy-and-work/work-comes-in-before-after.webp), [the start of Work](build/copy-and-work/work-before-after.webp), [phone](build/copy-and-work/phone-before-after.webp).
+
+**New:** [opening](build/copy-and-work/opening-desktop.webp), [Work](build/copy-and-work/work-desktop.webp), [a row under the mouse](build/copy-and-work/hover.webp), [the trail after a quick pass down the list](build/copy-and-work/hover-trail.webp), [phone](build/copy-and-work/phone.webp).
+
+### Decisions
+
+- **The Work title** is 317 pixels at 1440 and 112 on phones. On narrow screens with enlarged text it stops at 36% of the width, so it never runs off the screen.
+- **The space above it** is 30% of the screen height on wide screens and 25% on upright ones. By the time the title comes in, the About text has gone. The flight is the same as before.
+- **A link to Work ends with the title fully lit** and the first projects below it. The title starts to fade as soon as it goes higher than that, and is gone before it reaches the menu.
+- **The rows fade in with a small part of their own,** `ArriveAtFoot`, which replaces `SharpenRows`. It sits on another element than the fade at the top, so the two cannot fight. It reads the height of the screen on every scroll, because phones change it when they show or hide their bars.
+- **A link to Services ends 88 pixels earlier on wide screens.** On low ones, such as 1366x650, its title was already almost faded out under the menu. The live site had this before too.
+- **On screens lower than 600 pixels the fade at the top is shorter,** so a phone held sideways can show more text at once.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Every approved line, letter for letter, on the page and in `src` | **Passed:** 14 of 14, and none of the replaced lines is left |
+| A row more than 66 pixels into the screen is fully lit, both ways | **Passed:** the same value down and up at every step, at nine sizes. No blur anywhere |
+| The same place at 1440x900 from above, from below and after a reload | **Passed:** the three pictures have no differing pixel |
+| Title and rows gone before the N, the menu and the A. L and T gone before the title | **Passed** |
+| The first project is visible when the title is in the middle | **Passed** at 1440, 1366, 1024, 768, 390, 375, 320 and 844x390 |
+| Hover: all five rows turn orange | **Passed:** full colour after 0.12 seconds, 24 pixels to the right after 0.4. With less motion the colours change and nothing moves |
+| A tap on a phone | **Passed:** nothing changes |
+| Custom software text fits | **Passed:** 55 pixels to spare at 390x844, 38 at 375x553 and 13 at 320x568 |
+| Menu and direct links to all four sections, seven sizes | **Passed:** they end in the right place, with the text lit |
+| The moth lands on "Harvard" after scrolling, a reload, the menu and `/#contact` | **Passed** at 1440, 768 and 390, and the still picture stands there too |
+| Less motion, no WebGL, no script | **Passed:** all text is there |
+| Text contrast | **Passed:** 4.7 at the lowest, the same as the live site before |
+| Sideways scrolling and console errors at eleven sizes | None |
+| Lint, typecheck, build | Passed |
+| Codex review, two rounds | Three real problems on small screens, all fixed: the row fade did not follow a phone's bars, a hovered row could make a narrow window 4 pixels too wide, and text vanished at once on screens lower than 300 pixels. The last fix came after the second round, so Codex has not seen it |
+| Mobile Lighthouse, median of five, plugged in | **Passed, but only just:** 90, from runs of 93, 97, 90, 75 and 78, all with the computer at full speed at the start of the run. Two earlier sets gave 84 and 85 while other programs slowed the computer to less than half its speed. In turns with the version before this one, under the same load, the new version scored 91, 87 and 85 and the old one 84, 84 and 78, so this change did not make the page slower. Largest contentful paint 0.8 to 0.9 s, layout shift 0, the other categories 100 |
+
+### Open
+
+- Not tested: a real phone, Safari and Firefox.
+- With the text of the browser set to twice its size, the word "Websites" is wider than a phone and the page scrolls sideways. This was so before, and Work is not the cause.
+- **The titles of About, Services and How it works** kept their size, as asked. They are 51 pixels at 1440, next to 317 for Work.

@@ -2,6 +2,8 @@
 
 Written 24 December 2026. **Part 1 is built, and Anis approved the result on 25 December 2026.** The two fixes left over from its review and Part 1B, the landing, are built too. Anis approved them on 25 December 2026. They went live from `main` on 25 December 2026, before a test on real phones. Part 2 waits for material from Anis.
 
+**Changed on 28 December 2026.** Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). The copy tables and the rules for Work below are updated to match.
+
 **Goal.** A visitor on a laptop or a phone understands what NALT does, trusts it and is impressed by it.
 
 Where this file and `MOTH_REDESIGN_PLAN.md` disagree, this file wins. The order of the page, the flight, the colours and the fonts stay as they are. The quiet ending stays too, with one addition: the landing in Part 1B.
@@ -23,13 +25,13 @@ Checked on the dev build at 1440x900, 1366x650, 390x844 and 375x553.
 
 ### Copy
 
-The two lines about price and timing are promises. Anis confirmed on 25 December 2026 that they are always true, so use all the new copy below.
+The two lines about price and timing are promises. Anis confirmed on 25 December 2026 that they are always true, so use all the new copy below. The words in the last column are the ones Anis approved on 28 December 2026.
 
 **About**
 
 | Now | New |
 | --- | --- |
-| NALT is a small software studio in Prishtina, led by Anis Rashiti. | NALT is led by Anis Rashiti. You talk directly to the people who build your project, from the first conversation to launch. |
+| NALT is a small software studio in Prishtina, led by Anis Rashiti. | Average happens when nobody asks questions. We ask a lot of them before we build anything. |
 | You talk directly to the people who build your project, from the first conversation to launch. | Before we start, you know what we will build, what it costs and how long it takes. |
 
 The price promise is the strongest sentence on the site, and today it is near the bottom of the page.
@@ -38,31 +40,36 @@ The price promise is the strongest sentence on the site, and today it is near th
 
 | Service | Sentence | Small line |
 | --- | --- | --- |
-| Websites | A site that explains what you do and makes it easy to get in touch. (unchanged) | Company sites, landing pages and catalogues |
-| Online stores | Sell your products online, from browsing to payment. (unchanged) | Product pages, checkout, stock and orders |
-| Custom software | When no ready-made program fits, we build one around the way your company works. | Client portals, booking systems and internal tools |
+| Websites | In a few seconds, people should know what you do and how to reach you. | Company sites, landing pages and catalogues |
+| Online stores | Buying should be easy. Customers browse, order and pay at any hour. | Product pages, checkout, stock and orders |
+| Custom software | Software should fit your company, not the other way around. When nothing ready-made fits, we build it. | Client portals, booking systems and internal tools |
 
 **How it works**
 
 | Step | Now | New |
 | --- | --- | --- |
 | You write to us | Say what you need in your own words. A few sentences are enough. | Unchanged |
-| We agree on a plan | You know what we will build, what it costs and how long it takes before we start. | We send you a plan with the price and the timing. Nothing starts until you agree. |
-| You see it take shape | We show you working versions along the way, so you can still change things. | Unchanged |
-| It goes live | We put it online and show you how to use it. | Unchanged until Anis answers question 3 below |
+| We agree on a plan | You know what we will build, what it costs and how long it takes before we start. | We send you the plan, the price and the timing. Nothing starts until you say yes. |
+| You see it take shape | We show you working versions along the way, so you can still change things. | We show you working versions along the way, while changes are still easy. |
+| It goes live | We put it online and show you how to use it. | We put it online and show you how to use it. It's yours. |
 
 **Search result**
 
 - Page title: "Websites, online stores and software in Prishtina | NALT Studio"
-- Description: "NALT Studio builds websites, online stores and custom software for businesses in Kosovo and abroad. Based in Prishtina."
+- Description: "NALT Studio builds websites, online stores and custom software in Prishtina, Kosovo. You know the price and the timing before we start."
 
-**Unchanged:** the headline, the line below it, "Start a project", the contact sentence and, until Part 1B, the 1947 line.
+**Opening**
+
+- Headline: "There are enough average websites."
+- Line below it: "We make the other kind, in Prishtina. Websites, online stores and custom software."
+
+**Unchanged:** "Start a project", the contact sentence and, until Part 1B, the 1947 line.
 
 ### Page
 
 1. **Small lines under the services.** Set them in Archivo, in sentence case, at the `type-body` size, in the muted colour. Render each as one sentence instead of a list of capitals.
 2. **Work labels.** Raise them from 12 to 14 pixels. Keep their position and style.
-3. **Work hover.** A row turns orange and moves under the mouse, but nothing happens on a click. Give the orange hover only to rows that are links.
+3. **Work hover.** Every row turns orange and moves under the mouse, with or without a link. Only a row with a link gets a pointer cursor, an arrow and keyboard focus. (Until 28 December 2026 only rows with a link were to react.)
 4. **Empty scroll before How it works.** After "Custom software" the screen is almost empty for about one full screen, on desktop and phone. Shorten the space at the end of Services so that the How it works title comes in while the moth flies out. The moth must still leave without a jump.
 5. **Contact.** "Copy email" is on screen before the sentence it belongs to. At 1440x900 this lasts for more than 100 pixels of scroll. Fade the two in together.
 6. **Short laptops.** At 1366x650 the headline covers the lower half of the moth. Move the moth up and to the right, or make it smaller, when the screen is less than about 720 pixels high.
@@ -71,7 +78,7 @@ The price promise is the strongest sentence on the site, and today it is near th
 ### Done when
 
 - Screenshots every half screen at 1440x900, 1366x650, 390x844 and 375x553 show no stretch longer than half a screen without text or the moth. The empty space around the contact sentence is meant to be there and does not count.
-- Nothing in Work reacts to the mouse unless it can be clicked.
+- Every row in Work reacts to the mouse, and nothing there looks clickable unless it is.
 - "Copy email" is never visible without its sentence.
 - Text contrast is at least 4.5:1, and the median mobile Lighthouse score of five runs is at least 90.
 - With less motion and without WebGL, the page still shows everything.
@@ -171,5 +178,5 @@ This part matters most. A studio is judged by its work, and the site does not sh
 
 1. Does the client always know the price and the timing before you start? **Yes, always** (25 December 2026).
 2. What does each of the five clients do, in a few words, and what is the address of each live site?
-3. After launch, does the client own the site, and do you help if something breaks?
+3. After launch, does the client own the site? **Yes:** the approved copy says "It's yours" (28 December 2026). Do you help if something breaks? Still open.
 4. What is the WhatsApp number?
