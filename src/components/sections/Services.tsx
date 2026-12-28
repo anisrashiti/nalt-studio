@@ -5,10 +5,13 @@ import { services } from "@/content/site";
  * the moth crosses between them. On upright screens it waits in the lower part
  * while the moth flies above it, higher up on short phones so that all of it
  * fits. The moth flies out while How it works comes in below.
+ *
+ * On wide screens a link to Services ends a little early, so that on low ones
+ * the title is not already fading out under the menu.
  */
 export function Services() {
   return (
-    <section id="services" className="px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:pb-0">
+    <section id="services" className="scroll-mt-22 px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:scroll-mt-0 stacked:pb-0">
       {services.items.map(({ id, name, line, kinds }, index) => (
         <div
           key={id}

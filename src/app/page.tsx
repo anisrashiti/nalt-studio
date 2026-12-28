@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CornerLetters } from "@/components/frame/CornerLetters";
 import { Footer } from "@/components/frame/Footer";
 import { Nav } from "@/components/frame/Nav";
+import { ArriveAtFoot } from "@/components/motion/ArriveAtFoot";
 import { LeaveAtTop } from "@/components/motion/LeaveAtTop";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { About } from "@/components/sections/About";
@@ -36,6 +37,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }} />
       <SmoothScroll />
       <LeaveAtTop />
+      <ArriveAtFoot />
       <MothScene />
       <CornerLetters />
       <Nav />

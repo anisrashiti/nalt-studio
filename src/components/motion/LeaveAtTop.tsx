@@ -11,6 +11,8 @@ import { gsap, inTurn, motionAllowed } from "./gsap";
  * stage, its value names the section whose end releases it. "early" is for the
  * opening, which clears the way for the moth to take off. "edge" is for Work,
  * which runs out to the corners of large screens and so has to clear the A too.
+ * "title" is for its title, which is so tall that it starts to fade as soon as
+ * it is higher than where a link to Work leaves it.
  *
  * [data-aside] is for the corner L and T, which step aside for the same rows.
  *
@@ -45,7 +47,8 @@ export function LeaveAtTop() {
         const stacked = conditions!.stacked && !still;
         const large = conditions!.large;
         for (const element of gsap.utils.toArray<HTMLElement>("[data-leave]")) {
-          const edge = large && element.dataset.leave === "edge";
+          const title = element.dataset.leave === "title";
+          const edge = large && (title || element.dataset.leave === "edge");
           if (!moving && !edge) continue;
           if (element.dataset.leave === "early" && !still) {
             // Counted from the top of the page: on low screens the text starts high up.
@@ -56,7 +59,11 @@ export function LeaveAtTop() {
           const section = element.dataset.leave?.startsWith("#") && element.dataset.leave;
           const at = (y: number) =>
             section ? `bottom ${element.offsetParent!.clientHeight - element.offsetTop + y}px` : `top ${y}px`;
-          fade(element, section || element, () => at(150), () => at(edge ? 84 : 76));
+          // A phone held sideways has no 150 pixels to spare, but the text never just disappears.
+          const gone = edge ? 84 : 76;
+          const from = () =>
+            title ? Number.parseFloat(getComputedStyle(element.parentElement!).paddingTop) : Math.min(150, innerHeight / 4);
+          fade(element, section || element, () => at(Math.max(gone + 20, from())), () => at(gone));
         }
         if (large) {
           // Gone before the title reaches them, back once the last line is above them.
