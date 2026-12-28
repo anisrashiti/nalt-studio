@@ -12,7 +12,7 @@ The source of truth for design, copy and build order is `docs/MOTH_REDESIGN_PLAN
 
 ## Rules
 - Scroll drives the moth. The cursor never does.
-- Orange only for the logo chevron, eye spots, links, focus outlines and the hovered Work row.
+- Orange only for the logo chevron, eye spots, links, focus outlines and the View circle in Work.
 - Never redraw the logo. Use the SVGs in `public/brand`.
 - Colours come from theme tokens. No hex values in components.
 - Copy lives in `src/content/site.ts`. No dashes as sentence separators. No invented clients, results or numbers.

@@ -47,17 +47,9 @@
   }
 }
 
-/* A Work row under the mouse, or with the keyboard on its link. Never on touch, where a tap would leave it lit. */
-@custom-variant lit {
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      @slot;
-    }
-  }
-  &:has(a:focus-visible) {
-    @slot;
-  }
-}
+/* With a mouse, one picture follows it over the rows of Work. On all other screens every row shows its own. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+@custom-variant touch (@media not ((hover: hover) and (pointer: fine)));
 
 @media (width >= 48rem) {
   :root {
@@ -124,46 +116,4 @@ html[data-still] .moth-still {
 html:not([data-motion]) .moth-canvas,
 html[data-still] .moth-canvas {
   display: none;
-}
-
-/*
-  Work rows. The colour comes in at once and goes out slowly, so moving down the
-  list leaves a short trail.
-*/
-.work-row,
-.work-name,
-.work-label {
-  transition:
-    background-color 0.6s ease-out,
-    color 0.6s ease-out;
-}
-
-.work-shift {
-  transition: transform 0.4s var(--ease-out);
-}
-
-.work-row {
-  @variant lit {
-    background-color: var(--color-signal);
-
-    &,
-    .work-name,
-    .work-label {
-      transition-duration: 0.12s;
-    }
-
-    .work-name,
-    .work-label {
-      color: var(--color-background);
-    }
-
-    /* On the orange row, an orange outline would not show. */
-    a:focus-visible {
-      outline-color: var(--color-background);
-    }
-
-    html[data-motion] & .work-shift {
-      transform: translateX(1.5rem);
-    }
-  }
 }
