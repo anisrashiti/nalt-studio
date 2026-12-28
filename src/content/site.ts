@@ -8,14 +8,14 @@ export const site = {
   city: "Prishtina",
   country: "XK",
   founder: "Anis Rashiti",
-  copyright: "© 2026 NALT Studio",
+  copyright: "© NALT Studio",
 } as const;
 
 /** What search engines and shared links show. */
 export const search = {
   title: "Websites, online stores and software in Prishtina",
   description:
-    "NALT Studio builds websites, online stores and custom software for businesses in Kosovo and abroad. Based in Prishtina.",
+    "NALT Studio builds websites, online stores and custom software in Prishtina, Kosovo. You know the price and the timing before we start.",
 } as const;
 
 export const navigation = [
@@ -26,15 +26,15 @@ export const navigation = [
 ] as const;
 
 export const opening = {
-  title: "We build websites, online stores and custom software.",
-  line: "A small studio in Prishtina, working with businesses in Kosovo and abroad.",
+  title: "There are enough average websites.",
+  line: "We make the other kind, in Prishtina. Websites, online stores and custom software.",
   action: "Start a project",
 } as const;
 
 export const about = {
   title: "About",
   paragraphs: [
-    "NALT is led by Anis Rashiti. You talk directly to the people who build your project, from the first conversation to launch.",
+    "Average happens when nobody asks questions. We ask a lot of them before we build anything.",
     "Before we start, you know what we will build, what it costs and how long it takes.",
   ],
 } as const;
@@ -42,9 +42,9 @@ export const about = {
 export const services = {
   title: "Services",
   items: [
-    { id: "websites", name: "Websites", line: "A site that explains what you do and makes it easy to get in touch.", kinds: "Company sites, landing pages and catalogues" },
-    { id: "online-stores", name: "Online stores", line: "Sell your products online, from browsing to payment.", kinds: "Product pages, checkout, stock and orders" },
-    { id: "custom-software", name: "Custom software", line: "When no ready-made program fits, we build one around the way your company works.", kinds: "Client portals, booking systems and internal tools" },
+    { id: "websites", name: "Websites", line: "In a few seconds, people should know what you do and how to reach you.", kinds: "Company sites, landing pages and catalogues" },
+    { id: "online-stores", name: "Online stores", line: "Buying should be easy. Customers browse, order and pay at any hour.", kinds: "Product pages, checkout, stock and orders" },
+    { id: "custom-software", name: "Custom software", line: "Software should fit your company, not the other way around. When nothing ready-made fits, we build it.", kinds: "Client portals, booking systems and internal tools" },
   ],
 } as const;
 
@@ -68,9 +68,9 @@ export const howItWorks = {
   title: "How it works",
   steps: [
     { name: "You write to us", line: "Say what you need in your own words. A few sentences are enough." },
-    { name: "We agree on a plan", line: "We send you a plan with the price and the timing. Nothing starts until you agree." },
-    { name: "You see it take shape", line: "We show you working versions along the way, so you can still change things." },
-    { name: "It goes live", line: "We put it online and show you how to use it." },
+    { name: "We agree on a plan", line: "We send you the plan, the price and the timing. Nothing starts until you say yes." },
+    { name: "You see it take shape", line: "We show you working versions along the way, while changes are still easy." },
+    { name: "It goes live", line: "We put it online and show you how to use it. It's yours." },
   ],
 } as const;
 
