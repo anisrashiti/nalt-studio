@@ -51,7 +51,7 @@ export const services = {
 export type Project = {
   name: string;
   label: "Online store" | "Website" | "Custom software";
-  /** 880 by 880 pixels: the live site at 752 by 470 in the middle of a plain square. */
+  /** 880 by 880 pixels: a close-up of the live site that fills the square. */
   picture: string;
   /** The live site. Without it, the row shows its picture but is not a link. */
   link?: string;
@@ -62,11 +62,11 @@ export const work: { title: string; view: string; newTab: string; projects: Proj
   view: "View",
   newTab: "opens in a new tab",
   projects: [
-    { name: "Onyx Silver", label: "Online store", picture: "/work/onyx-silver.webp" },
-    { name: "Avea Lighting", label: "Website", picture: "/work/avea-lighting.webp", link: "https://avea-kappa.vercel.app" },
-    { name: "Trapstarzz", label: "Website", picture: "/work/trapstarzz.webp" },
-    { name: "Villa Ada", label: "Website", picture: "/work/villa-ada.webp", link: "https://www.villaada.info" },
-    { name: "Punopak", label: "Custom software", picture: "/work/punopak.webp", link: "https://punopak.vercel.app" },
+    { name: "Onyx Silver", label: "Online store", picture: "/work/onyx-silver-detail.webp" },
+    { name: "Avea Lighting", label: "Website", picture: "/work/avea-lighting-detail.webp", link: "https://avea-kappa.vercel.app" },
+    { name: "Trapstarzz", label: "Website", picture: "/work/trapstarzz-detail.webp" },
+    { name: "Villa Ada", label: "Website", picture: "/work/villa-ada-detail.webp", link: "https://www.villaada.info" },
+    { name: "Punopak", label: "Custom software", picture: "/work/punopak-detail.webp", link: "https://punopak.vercel.app" },
   ],
 };
 

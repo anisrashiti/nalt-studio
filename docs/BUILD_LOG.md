@@ -653,3 +653,12 @@ Everything in [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md) is built. Anis 
 - Not tested: a real phone, Safari and Firefox.
 - Links for Onyx Silver and Trapstarzz, when their sites are public. Each is one line in `src/content/site.ts`.
 - With the text of the browser set to twice its size, phones still scroll sideways. This was so before, and Work is not the cause.
+
+## Close-ups in Work, 28 December 2026
+
+Anis found the screenshots too much like landing pages and chose close-ups of the same live sites. Only the five files in `public/work` and their names changed. This replaces the screenshots on a plain colour from the section above.
+
+- **What they show:** the logo, ribbon and earring of Onyx Silver, a lamp above the word "Pearl" for Avea Lighting, the end of the Trapstarzz logo, the letters of Villa Ada over the pool, and the map of Punopak.
+- **They are crops of the live sites.** Nothing is drawn or added, except the map credit in the Punopak picture: "© OpenMapTiles, data from OpenStreetMap".
+- **New file names,** ending in `-detail`. With the old names, the image cache kept showing the old pictures. A picture that changes always needs a new name.
+- **Open:** Onyx Silver shows its holiday homepage. It needs a new picture when that changes.

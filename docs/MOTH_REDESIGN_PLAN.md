@@ -249,7 +249,7 @@ Below it, a full-width list on plain black, with a thin line between rows:
 | Villa Ada | Website | https://www.villaada.info |
 | Punopak | Custom software | https://punopak.vercel.app |
 
-- Every project has a square picture of 880 pixels in `public/work`: a screenshot on a plain colour. It is always shown whole, without a frame, shadow or rounded corners.
+- Every project has a square picture of 880 pixels in `public/work`: a close-up of the live site that fills the square, with one big shape, one or two colours and very few words. It is always shown whole, without a frame, shadow or rounded corners. The bottom right corner stays free of letters that matter, because the "View" circle stands there on touch screens. The Punopak picture shows a map, so its credit stays in the picture. A picture that changes gets a new file name, or the image cache keeps showing the old one.
 - The name is huge, about 88 pixels at 1440 wide. The label is small and stands at the right end of the row. On phones the label goes below the name.
 - **Positions, from 1024 pixels wide** (asked for by Anis, 24 December 2026, after Dragonfly's list. Positions only: fonts, sizes, capitals and colours stay ours):
   - The section does not use the page gutter. Title, names and lines start 24 pixels from the left, in line with the corner N and L. The lines end 24 pixels from the right, in line with the A and T.
