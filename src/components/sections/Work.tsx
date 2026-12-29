@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CharacterTitle } from "@/components/motion/CharacterTitle";
 import { PictureTrail } from "@/components/motion/PictureTrail";
 import { work, type Project } from "@/content/site";
 
@@ -29,7 +30,7 @@ export function Work() {
         data-leave="title"
         className="relative z-2 w-fit text-[max(22vw,min(7rem,36vw))] leading-[0.8] font-medium tracking-[-0.04em]"
       >
-        {work.title}
+        <CharacterTitle>{work.title}</CharacterTitle>
       </h2>
       <ul
         data-edge-list

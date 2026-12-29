@@ -662,3 +662,29 @@ Anis found the screenshots too much like landing pages and chose close-ups of th
 - **They are crops of the live sites.** Nothing is drawn or added, except the map credit in the Punopak picture: "© OpenMapTiles, data from OpenStreetMap".
 - **New file names,** ending in `-detail`. With the old names, the image cache kept showing the old pictures. A picture that changes always needs a new name.
 - **Open:** Onyx Silver shows its holiday homepage. It needs a new picture when that changes.
+
+## Openings of Work and How it works, 29 December 2026
+
+Anis found that both titles looked the same as their content, and approved a new start for the two sections.
+
+- **The idea:** the moth leaves through the top right corner just before both sections. What it leaves behind falls and settles into the title, in the moth's own characters. Scroll drives it, also backwards.
+- **Only these two.** In About and Services the moth itself is on the screen, so their titles stay plain.
+- **How it works is now a large title** with clear space above it, like Work. The size and place of the Work title did not change.
+- **The title is still ordinary text** with a canvas drawn over it (`src/components/motion/CharacterTitle.tsx`). Screen readers read it, and without a script it is plain text.
+- **Only the characters that change are drawn again.** Drawing all of them made scrolling on a slow phone clearly heavier.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| Computer, tablet, phone upright and sideways | **Passed** |
+| Less motion, no script, resizing, the menu link to Work | **Passed** |
+| The moth still lands on "Harvard" | **Passed** |
+| Sideways scrolling and console errors | None |
+| Time per frame on a phone slowed four times, middle value | 19.7 ms in Work and 17.1 ms in How it works. The site before had 15.7 and 11 |
+| Lint, typecheck, build | Passed |
+
+### Open
+
+- Not tested: a real phone, Safari and Firefox.
+- Not run for this change: Lighthouse and a Codex review.
