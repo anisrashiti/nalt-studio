@@ -665,6 +665,8 @@ Anis found the screenshots too much like landing pages and chose close-ups of th
 
 ## Openings of Work and How it works, 29 December 2026
 
+> **Replaced on the same day** by the section below.
+
 Anis found that both titles looked the same as their content, and approved a new start for the two sections.
 
 - **The idea:** the moth leaves through the top right corner just before both sections. What it leaves behind falls and settles into the title, in the moth's own characters. Scroll drives it, also backwards.
@@ -682,6 +684,29 @@ Anis found that both titles looked the same as their content, and approved a new
 | The moth still lands on "Harvard" | **Passed** |
 | Sideways scrolling and console errors | None |
 | Time per frame on a phone slowed four times, middle value | 19.7 ms in Work and 17.1 ms in How it works. The site before had 15.7 and 11 |
+| Lint, typecheck, build | Passed |
+
+### Open
+
+- Not tested: a real phone, Safari and Firefox.
+- Not run for this change: Lighthouse and a Codex review.
+
+## One calm title for all four sections, 29 December 2026
+
+Anis found the falling characters too flashy, liked the letters inside the words, and wanted About and Services to start the same way.
+
+- **One component for all four:** `src/components/motion/SectionTitle.tsx` replaces `CharacterTitle.tsx`. The size is `type-section` in `globals.css`.
+- **Nothing moves.** Every character stays in its place and brightens from a dot, from left to right. Once the title is there it stays, also when scrolling back.
+- **A link to Services ends a little earlier than before,** so that on low screens the larger title is not already fading under the menu.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| 1440x900, 1280x640, 768x1024, 390x844, 375x667, 320x568 and 844x390 | **Passed,** no sideways scrolling |
+| Menu links, less motion, no script, resizing, the landing on "Harvard" | **Passed** |
+| Console errors | None |
+| Time per frame on a phone slowed four times, middle value of two runs, new and before | About 24 and 22 ms, was 16 and 15. Work 26 and 16, was 24 and 22. Services 15 and 12, was 9 and 9. How it works 12 and 10, was 46 and 24. The numbers vary a lot between runs |
 | Lint, typecheck, build | Passed |
 
 ### Open

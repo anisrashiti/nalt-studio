@@ -1,12 +1,11 @@
 import Image from "next/image";
-import { CharacterTitle } from "@/components/motion/CharacterTitle";
 import { PictureTrail } from "@/components/motion/PictureTrail";
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { work, type Project } from "@/content/site";
 
 /**
- * The title is the largest type on the page, so it is clear that something new
- * starts here. The space above it lets About leave first, and is also where a
- * link to Work ends: with the title and the first projects on screen.
+ * The space above the title lets About leave first, and is also where a link to
+ * Work ends: with the title and the first projects on screen.
  *
  * With a mouse, the rows are names only and PictureTrail shows their pictures.
  * On touch screens every row shows its own. Those are light and tall, so they do
@@ -25,13 +24,9 @@ export function Work() {
       className="px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
     >
       {/* On narrow screens with enlarged text, the width of the screen is the limit. */}
-      <h2
-        data-quiet
-        data-leave="title"
-        className="relative z-2 w-fit text-[max(22vw,min(7rem,36vw))] leading-[0.8] font-medium tracking-[-0.04em]"
-      >
-        <CharacterTitle>{work.title}</CharacterTitle>
-      </h2>
+      <SectionTitle data-quiet data-leave="title" className="z-2">
+        {work.title}
+      </SectionTitle>
       <ul
         data-edge-list
         className="mt-8 before:pointer-events-none before:sticky before:top-0 before:z-1 before:col-span-full before:-mx-gutter before:-mt-28 before:h-28 before:bg-linear-to-b before:from-background before:from-60% before:to-transparent mouse:before:hidden touch:before:block lg:mt-10 lg:before:-mx-6 lg:before:-mt-32 lg:before:h-32 lg:before:from-75% touch:landscape:grid touch:landscape:grid-cols-2 touch:landscape:gap-x-6"

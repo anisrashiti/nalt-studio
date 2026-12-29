@@ -201,7 +201,7 @@ One continuous place, drawn in the same characters. The moth flies through it.
 | Signal orange | `#ff4d00`, the same as the logo |
 
 - Define these once as Tailwind theme tokens. No hex values in components.
-- **Archivo** for headlines and body: large, tight tracking, weights 400 and 500. **JetBrains Mono** for the moth, small labels and the two titles the moth leaves behind (Work and How it works) only.
+- **Archivo** for headlines and body: large, tight tracking, weights 400 and 500. **JetBrains Mono** for the moth, small labels and the characters inside the four section titles only.
 - Orange is for the logo chevron, eye spots, links, focus outlines and the View circle in Work. Nowhere else. The "Start a project" button is ivory with near black text.
 - Structure comes from thin lines and space. No cards, gradients, glows or shadows.
 - Keep text readable over the moth by dimming the characters behind it in the shader, not with a box behind the text.
@@ -237,9 +237,9 @@ Use this copy exactly. Never use dashes as sentence separators. Never invent cli
 - Text fades in line by line with scroll.
 
 ### Work (`#work`)
-Title: **Work**, the largest type on the page, so that it is clear that a new section starts: about 22% of the screen width, and 7rem on phones. It stands on the left edge of the list, with clear black space above it and the first project close below. It scrolls with the page. No section number, no orange, not centred and no plus marks.
+Title: **Work**, in the shared style of the section titles below. It stands on the left edge of the list, with clear black space above it and the first project close below. It scrolls with the page. No section number, no orange, not centred and no plus marks.
 
-**How it starts** (approved by Anis, 29 December 2026): Work and How it works are the two sections without the moth, which leaves through the top right corner just before each of them. What it leaves behind falls from there and settles into the title while the page scrolls, in the moth's own characters. The content below stays in plain Archivo, so title and content never look the same. About and Services keep plain titles, because the moth itself is there. With less motion the finished word is there at once, and without a script it is plain text.
+**Section titles** (approved by Anis, 29 December 2026): About, Work, Services and How it works all start the same way. The title is written in the small characters of the moth, with the letters N, A, L and T inside the strokes. The content below stays in plain Archivo, so title and content never look the same. All four have one size: 11% of the screen width, 17% on upright tablets and 24% on phones, a little less on low screens. Nothing flies or moves: every character stays in its place and brightens from a dot, from left to right, while the title scrolls into view, and then it stays. With less motion the finished word is there at once, and without a script it is plain text. Anis found an earlier version, with characters falling into place, too flashy.
 
 Below it, a full-width list on plain black, with a thin line between rows:
 
@@ -294,7 +294,7 @@ Under each sentence, one small muted line in the style of the Work labels says w
 ### How it works (`#process`)
 Approved by Anis on 28 December 2026. Add what help there is after launch once Anis answers. Four steps on near black. On large screens each step starts further right, so the order shows without numbers.
 
-The title is about 15% of the screen width, and 32% on phones, where it takes two lines. It has clear black space above it and starts like the title of Work, see "How it starts" there.
+The title has the shared style, see "Section titles" under Work. On phones it takes two lines. It has clear black space above it.
 
 - **You write to us**: "Say what you need in your own words. A few sentences are enough."
 - **We agree on a plan**: "We send you the plan, the price and the timing. Nothing starts until you say yes."

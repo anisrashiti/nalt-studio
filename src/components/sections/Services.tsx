@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { services } from "@/content/site";
 
 /**
@@ -11,7 +12,7 @@ import { services } from "@/content/site";
  */
 export function Services() {
   return (
-    <section id="services" className="scroll-mt-22 px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:scroll-mt-0 stacked:pb-0">
+    <section id="services" className="scroll-mt-28 px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:scroll-mt-0 stacked:pb-0">
       {services.items.map(({ id, name, line, kinds }, index) => (
         <div
           key={id}
@@ -20,9 +21,9 @@ export function Services() {
         >
           <div data-release data-quiet className={`w-fit stacked:sticky ${index === 0 ? "stacked:top-[min(53svh,100svh-18rem)]" : "stacked:top-[min(62svh,100svh-19rem)]"}`}>
             {index === 0 && (
-              <h2 data-leave className="type-title mb-10 beside:mb-8 stacked:mb-6">
+              <SectionTitle data-leave className="mb-10 beside:max-lg:mb-4 stacked:mb-6">
                 {services.title}
-              </h2>
+              </SectionTitle>
             )}
             <h3 className="text-[clamp(3.5rem,11.2vw,12rem)] leading-[0.9] font-medium tracking-[-0.045em] beside:text-[clamp(3.5rem,9.6vw,11rem)]">
               {name.split(" ").map((word) => (

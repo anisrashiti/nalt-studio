@@ -97,6 +97,22 @@
   font-weight: 500;
 }
 
+/* The titles of the sections, which SectionTitle writes in the characters of the moth. */
+@utility type-section {
+  font-size: min(24vw, 11svh);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
+  font-weight: 500;
+
+  @variant md {
+    font-size: min(17vw, 13svh);
+  }
+  @variant landscape {
+    font-size: min(11vw, 20svh);
+  }
+}
+
 @utility type-body {
   font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
   line-height: 1.5;
