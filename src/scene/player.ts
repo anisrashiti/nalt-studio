@@ -10,7 +10,6 @@ const SLOW = { frame: 1 / 40, limit: 60 };
 export type Page = { state: SceneState; width: number; height: number; pixelRatio: number; hidden: boolean };
 
 export type Look = {
-  model: string;
   fontFamily: string;
   colours: { background: string; ink: string; signal: string };
 };
@@ -25,10 +24,11 @@ export type Player = { update(page: Page): void; dispose(): void };
 export async function createPlayer(
   canvas: HTMLCanvasElement | OffscreenCanvas,
   look: Look,
+  model: Promise<ArrayBuffer>,
   first: Page,
   onLost: () => void,
 ): Promise<Player> {
-  const stage = await createStage({ canvas, ...look });
+  const stage = await createStage({ canvas, model, ...look });
   let page = first;
   let request = 0;
   let last = 0;

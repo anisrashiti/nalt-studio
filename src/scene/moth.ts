@@ -161,9 +161,9 @@ function strengthenLimbs(body: SkinnedMesh) {
   return unit;
 }
 
-export async function loadMoth(url: string) {
+export async function loadMoth(file: ArrayBuffer) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(url);
+  const gltf = await loader.parseAsync(file, "");
   const model = gltf.scene;
   const mixer = new AnimationMixer(model);
   mixer.clipAction(gltf.animations[0]).play();

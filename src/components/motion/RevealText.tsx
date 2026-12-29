@@ -7,8 +7,9 @@ import { gsap, inTurn, motionAllowed } from "./gsap";
 gsap.registerPlugin(SplitText);
 
 /**
- * Lights its paragraphs line by line while `section` scrolls. The text is
- * ordinary HTML, fully visible without a script or with less motion.
+ * Lights its paragraphs line by line while `section` scrolls, and after them
+ * the points of its list. The text is ordinary HTML, fully visible without a
+ * script or with less motion.
  */
 export function RevealText({ section, className, children }: { section: string; className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -18,13 +19,13 @@ export function RevealText({ section, className, children }: { section: string; 
     if (!element || !motionAllowed()) return;
     return inTurn(() => {
       const context = gsap.context(() => {
-        SplitText.create(element.children, {
+        SplitText.create(element.querySelectorAll("p"), {
           type: "lines",
           aria: "none",
           autoSplit: true,
           onSplit: ({ lines }) =>
             gsap.fromTo(
-              lines,
+              [...lines, ...element.querySelectorAll("li")],
               { opacity: 0 },
               {
                 opacity: 1,

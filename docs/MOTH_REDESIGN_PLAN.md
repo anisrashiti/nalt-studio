@@ -4,7 +4,17 @@ Handoff for Claude Code in VS Code. Written 22 December 2026.
 
 This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepage-spec.md`, everything in `design/`, and the Figma file as the source for the new site. If any of them disagree with this file, follow this file.
 
-**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins. On 28 December 2026 Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). Both are built. The same day Anis chose a new project list and a hover with pictures, see [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md). That is built too, and section 8 below has the current words and rules. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
+**Status, 24 December 2026.** Stages 0 to 8, the quiet last screen and the web worker are built. Anis then asked for two things: it must be clear whether the moth comes closer or flies away, and the page needs an environment around it, as on dragonfly.com. Both are in section 5. Stage 9 is built, its garden was taken out again, and stage 10 is dropped. Part 1 of [`CLARITY_PASS.md`](CLARITY_PASS.md) is built and approved. Its Part 1B, the landing, is built and approved too. Both went live from `main` on 25 December 2026, before a test on real phones. Where the two files disagree, that one wins. On 28 December 2026 Anis approved new copy and a new Work section, see [`HANDOVER_COPY_AND_WORK.md`](HANDOVER_COPY_AND_WORK.md). Both are built. The same day Anis chose a new project list and a hover with pictures, see [`HANDOVER_WORK_HOVER.md`](HANDOVER_WORK_HOVER.md). That is built too, and section 8 below has the current words and rules. On 29 December 2026 Anis reviewed the site and agreed three stages, see "Review of 29 December 2026" below. Stage 11 in section 9 follows when its material arrives. Planning happens in a separate chat. All building happens in VS Code.
+
+### Review of 29 December 2026
+
+| Stage | What | State |
+| --- | --- | --- |
+| **1** | The moth is there with the text, one format for section names, About in three parts, the Work label beside the name | Built, waits for approval to go live |
+| **2** | Work: a short silent clip of each real site in a wide frame on the right, in place of the square picture that follows the mouse. How it works: a small drawing in the characters of the moth at every step, from a few dots to a finished moth | Next, on Anis's go |
+| **3** | A short page for each project with real text and images, one at a time | After stage 2 |
+
+Needed from Anis: which projects to add to Work, access to the Onyx Silver shop, and which project gets the first page.
 
 ## 1. What we are building
 
@@ -182,7 +192,7 @@ One continuous place, drawn in the same characters. The moth flies through it.
 
 ### Performance and fallbacks
 
-- The headline is real HTML and paints first. The scene loads afterwards and fades in.
+- The headline is real HTML and paints first, together with a still picture of the opening shot. The scene loads behind the picture, which fades away in 0.3 seconds once the canvas shows the same. The pictures are cropped around the moth just as the scene places it, so it does not jump. After a change to the opening shot or its text, run `scripts/stills.mjs` again and give the pictures new names.
 - The whole 3D scene runs in a web worker, so loading and drawing it never hold up the page. Browsers without WebGL in workers run the same code in the page.
 - Limit pixel ratio to 2. Lower the cell count if frames run slow.
 - Stop rendering when the tab is hidden or the scene is not visible. Dispose of everything on unmount.
@@ -201,7 +211,7 @@ One continuous place, drawn in the same characters. The moth flies through it.
 | Signal orange | `#ff4d00`, the same as the logo |
 
 - Define these once as Tailwind theme tokens. No hex values in components.
-- **Archivo** for headlines and body: large, tight tracking, weights 400 and 500. **JetBrains Mono** for the moth, small labels and the characters inside the four section titles only.
+- **Archivo** for headlines and body: large, tight tracking, weights 400 and 500. **JetBrains Mono** for the moth and the small labels in Work only.
 - Orange is for the logo chevron, eye spots, links, focus outlines and the View circle in Work. Nowhere else. The "Start a project" button is ivory with near black text.
 - Structure comes from thin lines and space. No cards, gradients, glows or shadows.
 - Keep text readable over the moth by dimming the characters behind it in the shader, not with a box behind the text.
@@ -232,14 +242,13 @@ Use this copy exactly. Never use dashes as sentence separators. Never invent cli
 
 ### About (`#about`)
 - Title: **About**
-- "Average happens when nobody asks questions. We ask a lot of them before we build anything."
-- "Before we start, you know what we will build, what it costs and how long it takes."
-- Text fades in line by line with scroll.
+- Large: "Average happens when nobody asks questions."
+- Below it, in body size: "We ask a lot of them before we build anything."
+- Muted: "Before we start, you know". Then three points side by side, each under a thin line: "What we will build", "What it costs", "How long it takes".
+- The text fades in line by line with scroll, and then the three points.
 
 ### Work (`#work`)
-Title: **Work**, in the shared style of the section titles below. It stands on the left edge of the list, with clear black space above it and the first project close below. It scrolls with the page. No section number, no orange, not centred and no plus marks.
-
-**Section titles** (approved by Anis, 29 December 2026): About, Work, Services and How it works all start the same way. The title is written in the small characters of the moth, with the letters N, A, L and T inside the strokes. The content below stays in plain Archivo, so title and content never look the same. All four have one size: 11% of the screen width, 17% on upright tablets and 24% on phones, a little less on low screens. Nothing flies or moves: every character stays in its place and brightens from a dot, from left to right, while the title scrolls into view, and then it stays. With less motion the finished word is there at once, and without a script it is plain text. Anis found an earlier version, with characters falling into place, too flashy.
+**Section names** (29 December 2026, replaces the large titles in characters): About, Work, Services and How it works all start the same way. A thin line runs across the section, and below it stands the name in Archivo, 20 pixels on large screens and 18 below that. A link to a section always ends with this line 104 pixels below the top of the screen. The names do not move, and they fade just before they reach the menu.
 
 Below it, a full-width list on plain black, with a thin line between rows:
 
@@ -252,11 +261,11 @@ Below it, a full-width list on plain black, with a thin line between rows:
 | Punopak | Custom software | https://punopak.vercel.app |
 
 - Every project has a square picture of 880 pixels in `public/work`: a close-up of the live site that fills the square, with one big shape, one or two colours and very few words. It is always shown whole, without a frame, shadow or rounded corners. The bottom right corner stays free of letters that matter, because the "View" circle stands there on touch screens. The Punopak picture shows a map, so its credit stays in the picture. A picture that changes gets a new file name, or the image cache keeps showing the old one.
-- The name is huge, about 88 pixels at 1440 wide. The label is small and stands at the right end of the row. On phones the label goes below the name.
+- The name is huge, about 88 pixels at 1440 wide. The label is small and stands right after the name, on the same baseline, as on dragonfly.com. It goes below the name only when there is no room.
 - **Positions, from 1024 pixels wide** (asked for by Anis, 24 December 2026, after Dragonfly's list. Positions only: fonts, sizes, capitals and colours stay ours):
   - The section does not use the page gutter. Title, names and lines start 24 pixels from the left, in line with the corner N and L. The lines end 24 pixels from the right, in line with the A and T.
   - Rows are about 10% of the screen width high, so 144 pixels at 1440 wide. The tails of g and y never touch the line.
-  - The label ends at the right end of the line. The space between stays empty for the picture.
+  - The space to the right of the label stays empty for the picture.
   - The corner L and T fade out while rows pass behind them, and come back after the list. Names and lines fade out before they reach the N, the menu and the A. So does the title, over a longer distance because it is so tall.
   - Below 1024 pixels nothing changes.
 - **Entrance:** never blurred. A row fades in over the first 66 pixels after its top edge enters the screen, name, label and line together. After that it is fully lit, the same on the way down and on the way up.
@@ -264,9 +273,9 @@ Below it, a full-width list on plain black, with a thin line between rows:
   - The picture of the project, about 24% of the screen width, grows out of the mouse in 0.4 seconds and follows it softly. It shrinks away in 0.4 seconds when the mouse leaves the list.
   - Between two rows, the pictures slide past in one strip in 0.5 seconds.
   - A row with a link also shows an orange circle with the word "View" in the middle of the picture. The circle follows faster than the picture, and the word faster than the circle.
-  - The text of the row under the mouse fades to 33%. The name and the label move 20 pixels towards each other.
+  - The text of the row under the mouse fades to 33%. The name and the label move 20 pixels to the right together.
   - The picture stays inside the window and below the menu. It follows when the page scrolls under a still mouse, and closes when the list has gone.
-  - With the keyboard, the picture stands in the middle of the focused row, which has an orange outline.
+  - With the keyboard, the picture stands at the right end of the focused row, clear of the name and the label, which has an orange outline.
   - With less motion it appears and changes at once, and nothing moves or trails.
 - **Touch screens:** every row shows its picture below the name and the label, as wide as the text. In landscape there are two columns. A row with a link shows the orange "View" circle in the corner of its picture. The pictures do not fade like the text: they dissolve under a dark edge just before they reach the menu. Below the last one there is 40% of a screen of black, so it has left before the moth comes back.
 - **Rows become links only when their site is public.** The whole row is the link. It opens in a new tab, and screen readers hear "opens in a new tab". A row without a link does not promise a click: no pointer cursor, no "View", not focusable. Never show a placeholder.
@@ -294,7 +303,7 @@ Under each sentence, one small muted line in the style of the Work labels says w
 ### How it works (`#process`)
 Approved by Anis on 28 December 2026. Add what help there is after launch once Anis answers. Four steps on near black. On large screens each step starts further right, so the order shows without numbers.
 
-The title has the shared style, see "Section titles" under Work. On phones it takes two lines. It has clear black space above it.
+The name has the shared format, see "Section names" under Work. It has clear black space above it.
 
 - **You write to us**: "Say what you need in your own words. A few sentences are enough."
 - **We agree on a plan**: "We send you the plan, the price and the timing. Nothing starts until you say yes."

@@ -33,10 +33,12 @@ export const opening = {
 
 export const about = {
   title: "About",
-  paragraphs: [
-    "Average happens when nobody asks questions. We ask a lot of them before we build anything.",
-    "Before we start, you know what we will build, what it costs and how long it takes.",
-  ],
+  statement: "Average happens when nobody asks questions.",
+  answer: "We ask a lot of them before we build anything.",
+  promise: {
+    lead: "Before we start, you know",
+    points: ["What we will build", "What it costs", "How long it takes"],
+  },
 } as const;
 
 export const services = {

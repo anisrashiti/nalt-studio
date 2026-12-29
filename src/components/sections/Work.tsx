@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { PictureTrail } from "@/components/motion/PictureTrail";
-import { SectionTitle } from "@/components/motion/SectionTitle";
 import { work, type Project } from "@/content/site";
+import { SectionTitle } from "./SectionTitle";
 
 /**
  * The space above the title lets About leave first, and is also where a link to
@@ -21,10 +21,9 @@ export function Work() {
   return (
     <section
       id="work"
-      className="px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
+      className="scroll-mt-[calc(6.5rem-25svh)] px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:scroll-mt-[calc(6.5rem-30svh)] landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
     >
-      {/* On narrow screens with enlarged text, the width of the screen is the limit. */}
-      <SectionTitle data-quiet data-leave="title" className="z-2">
+      <SectionTitle data-leave="edge" className="relative z-2">
         {work.title}
       </SectionTitle>
       <ul
@@ -54,33 +53,36 @@ function Row({ name, label, picture, link }: Project) {
         <div
           data-leave="edge"
           data-row-text
-          className="flex flex-col justify-center gap-2 py-6 md:flex-row md:items-baseline md:justify-between md:gap-6 mouse:min-h-[10vw] mouse:py-5 mouse:md:items-center mouse:lg:py-0 touch:landscape:flex-col touch:landscape:gap-2"
+          className="flex items-center py-6 mouse:min-h-[10vw] mouse:py-5 mouse:lg:py-0"
         >
-          <h3
-            data-quiet
-            className="text-[clamp(2.375rem,6.1vw,7.25rem)] leading-[1.02] font-medium tracking-[-0.04em] lg:leading-[1.25]"
-          >
-            {link ? (
-              <a
-                href={link}
-                target="_blank"
-                rel="noopener"
-                className="scroll-mt-44 scroll-mb-32 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-signal"
-              >
-                {title}
-                <span className="sr-only"> ({work.newTab})</span>
-              </a>
-            ) : (
-              title
-            )}
-          </h3>
-          {/* While it moves it lies above the link, so it lets the click through. */}
-          <p
-            data-quiet="muted"
-            className="pointer-events-none font-mono text-sm tracking-[0.04em] text-muted uppercase transition-[opacity,translate] duration-250 ease-out group-data-active:opacity-33 moving:group-data-active:-translate-x-5"
-          >
-            {label}
-          </p>
+          {/* The label stands right after the name, on its baseline, and below it only when there is no room. */}
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 lg:gap-x-4">
+            <h3
+              data-quiet
+              className="text-[clamp(2.375rem,6.1vw,7.25rem)] leading-[1.02] font-medium tracking-[-0.04em] lg:leading-[1.25]"
+            >
+              {link ? (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener"
+                  className="scroll-mt-44 scroll-mb-32 outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-signal"
+                >
+                  {title}
+                  <span className="sr-only"> ({work.newTab})</span>
+                </a>
+              ) : (
+                title
+              )}
+            </h3>
+            {/* While it moves it lies above the link, so it lets the click through. */}
+            <p
+              data-quiet="muted"
+              className="pointer-events-none font-mono text-[0.8125rem] tracking-[0.02em] text-muted uppercase transition-[opacity,translate] duration-250 ease-out group-data-active:opacity-33 moving:group-data-active:translate-x-5 lg:text-base"
+            >
+              {label}
+            </p>
+          </div>
         </div>
       </div>
       {/* Lets a tap through to the link, which lies below it. */}

@@ -38,8 +38,8 @@ const FULL_SPEED = 0.9;
 const SMALL = { shape: 1.5, swell: 0.006, sole: 0.03, loose: 0.55 };
 
 /** Builds the whole 3D scene. This is the only entry to Three.js. */
-export async function createStage(options: CharacterRendererOptions & { model: string }) {
-  const moth = await loadMoth(options.model);
+export async function createStage(options: CharacterRendererOptions & { model: Promise<ArrayBuffer> }) {
+  const moth = await loadMoth(await options.model);
   await pause();
   const characters = createCharacterRenderer(options);
   await pause();

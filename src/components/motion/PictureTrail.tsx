@@ -22,7 +22,7 @@ const within = (at: number, size: number, from: number, to: number) =>
  * With a mouse, the picture of the project under it follows it over the list,
  * with a circle and the word View when the project has a link. All pictures are
  * in one strip that slides behind the frame. With the keyboard, the picture is
- * in the middle of the focused row.
+ * at the right end of the focused row.
  *
  * It marks that row with [data-active], and rows that have faded out at the top
  * with [data-gone], so nobody clicks a link they cannot see. It finds the row
@@ -84,10 +84,11 @@ export function PictureTrail({ projects, view }: { projects: Project[]; view: st
 
       const look = () => {
         if (focused) {
-          const { left, top, width, height } = focused.getBoundingClientRect();
-          const middle = { x: left + width / 2, y: top + height / 2 };
-          const seen = !("gone" in focused.dataset) && middle.y < innerHeight;
-          return show(seen ? rows.indexOf(focused) : -1, middle);
+          const { right, top, height } = focused.getBoundingClientRect();
+          // At the right end, as far as the edge of the window lets it, clear of the name and the label.
+          const end = { x: right, y: top + height / 2 };
+          const seen = !("gone" in focused.dataset) && end.y < innerHeight;
+          return show(seen ? rows.indexOf(focused) : -1, end);
         }
         const row = inside && document.elementFromPoint(mouse.x, mouse.y)?.closest<HTMLElement>("[data-project]");
         show(row ? rows.indexOf(row) : -1, mouse);

@@ -47,6 +47,15 @@
   }
 }
 
+/* Beside the moth, but too low for the normal spacing: phones held sideways and small windows. */
+@custom-variant squat {
+  @media (orientation: landscape) and (height < 40rem) {
+    html[data-motion]:not([data-still]) & {
+      @slot;
+    }
+  }
+}
+
 /* With a mouse, one picture follows it over the rows of Work. On all other screens every row shows its own. */
 @custom-variant mouse (@media (hover: hover) and (pointer: fine));
 @custom-variant touch (@media not ((hover: hover) and (pointer: fine)));
@@ -97,29 +106,25 @@
   font-weight: 500;
 }
 
-/* The titles of the sections, which SectionTitle writes in the characters of the moth. */
-@utility type-section {
-  font-size: min(24vw, 14svh);
-  line-height: 0.88;
-  letter-spacing: -0.03em;
-  word-spacing: 0.06em;
-  font-weight: 500;
-
-  @variant md {
-    font-size: min(17vw, 13svh);
-  }
-  @variant landscape {
-    font-size: min(11vw, 20svh);
-  }
-}
-
 @utility type-body {
   font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3125rem);
   line-height: 1.5;
   letter-spacing: -0.005em;
 }
 
-/* The still moth stands in for the canvas: less motion, no WebGL, no script. */
+/* The still moth of the opening is there with the text, and goes once the canvas lies fully lit below it. */
+.moth-opening {
+  transition:
+    opacity 300ms var(--ease-out) 300ms,
+    visibility 0s 600ms;
+}
+
+html[data-live] .moth-opening {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* The landed one only stands in for the canvas: less motion, no WebGL, no script. */
 .moth-still {
   display: none;
 }

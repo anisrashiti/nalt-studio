@@ -2,27 +2,31 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, motionAllowed } from "@/components/motion/gsap";
+import { fetchModel } from "./model";
 import type { Look, Page, Player } from "./player";
 import { createState, createTimeline } from "./timeline";
 import { webglIsFast } from "./webgl";
 import { createWorkerPlayer } from "./workerPlayer";
 
-const MODEL = "/models/moth.glb";
+/** How long the scene waits for the still picture, in milliseconds. */
+const PATIENCE = 3000;
 
-/** Resolves once the page has painted and the browser has nothing urgent to do. */
-const afterPaint = () =>
+/** Resolves once the still picture of the opening is painted, so the scene never competes with it. */
+const afterStill = () =>
   new Promise<void>((resolve) => {
-    const idle = () =>
-      "requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200);
-    if (document.readyState === "complete") idle();
-    else addEventListener("load", idle, { once: true });
+    // A tab in the background paints nothing, so the limit always runs.
+    setTimeout(resolve, PATIENCE);
+    const picture = document.querySelector<HTMLImageElement>(".moth-opening img");
+    const painted = () => requestAnimationFrame(() => setTimeout(resolve));
+    if (!picture || picture.complete) return painted();
+    picture.addEventListener("load", painted, { once: true });
+    picture.addEventListener("error", painted, { once: true });
   });
 
 function readLook(): Look {
   const style = getComputedStyle(document.documentElement);
   const token = (name: string) => style.getPropertyValue(name).trim();
   return {
-    model: new URL(MODEL, location.href).href,
     fontFamily: token("--font-jetbrains-mono"),
     colours: {
       background: token("--color-background"),
@@ -37,12 +41,12 @@ async function createPagePlayer(canvas: HTMLCanvasElement, look: Look, page: () 
   if (!webglIsFast(document.createElement("canvas"))) return null;
   const { createPlayer } = await import("./player");
   await document.fonts.load(`500 12px ${look.fontFamily}`);
-  return createPlayer(canvas, look, page(), onLost);
+  return createPlayer(canvas, look, fetchModel(), page(), onLost);
 }
 
 /**
- * The fixed canvas behind the page. It loads after the text has painted, and
- * leaves the page complete if it fails.
+ * The fixed canvas behind the page. It loads behind the still picture of the
+ * opening, which goes once the canvas shows the same, and stays if it fails.
  */
 export function MothScene() {
   const ref = useRef<HTMLDivElement>(null);
@@ -74,15 +78,17 @@ export function MothScene() {
       player?.update(page());
     };
 
+    const { dataset } = document.documentElement;
     const fail = () => {
-      document.documentElement.dataset.still = "";
+      delete dataset.live;
+      dataset.still = "";
       // The text goes back to its plain layout, so its fades start over.
       gsap.matchMediaRefresh();
     };
 
     (async () => {
       try {
-        await afterPaint();
+        await afterStill();
         if (gone) return;
         timeline = createTimeline(state, frame, update);
         const look = readLook();
@@ -93,6 +99,7 @@ export function MothScene() {
         player = created;
         update();
         frame.style.opacity = "1";
+        dataset.live = "";
       } catch (error) {
         console.warn("The moth could not load, showing the still image.", error);
         fail();
@@ -105,6 +112,7 @@ export function MothScene() {
 
     return () => {
       gone = true;
+      delete dataset.live;
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
       timeline?.dispose();
@@ -117,7 +125,7 @@ export function MothScene() {
     <div
       ref={ref}
       aria-hidden
-      className="moth-canvas pointer-events-none fixed inset-0 h-lvh w-full opacity-0 transition-opacity duration-[1400ms] ease-out"
+      className="moth-canvas pointer-events-none fixed inset-0 h-lvh w-full opacity-0 transition-opacity duration-300 ease-out"
     />
   );
 }

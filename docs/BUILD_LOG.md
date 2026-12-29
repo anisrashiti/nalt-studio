@@ -713,3 +713,39 @@ Anis found the falling characters too flashy, liked the letters inside the words
 
 - Not tested: a real phone, Safari and Firefox.
 - Not run for this change: Lighthouse and a Codex review.
+
+## Stage 1 of the review: a faster moth and one format, 29 December 2026
+
+Anis found that the moth took a while to appear, that About was badly structured, that the section names had no format, and that the type of a project should stand beside its name.
+
+- **Why it was slow:** the scene waited for the whole page, then loaded, and then faded in over 1.4 seconds.
+- **A still picture stands in.** There are five, for wide, low, almost square, tablet and phone screens, taken from the scene itself by `scripts/stills.mjs`. They are also what visitors without WebGL or with less motion see.
+- **The model loads next to Three.js,** no longer after it.
+- **Section names:** `src/components/sections/SectionTitle.tsx` replaces the titles in characters.
+- **`scripts/stills.mjs` works one picture at a time.** With five scenes at once, Chrome sometimes crashed or never drew. The version before did the same.
+
+### Loading, in seconds after opening the page
+
+| | Before, live site | Now, on this computer |
+| --- | --- | --- |
+| A moth on the screen, computer | 3.1, fully visible | 0.1 to 0.8 |
+| A moth on the screen, slow phone connection | 8.0, fully visible | 1.3 |
+| The live moth, computer | 1.7, start of the fade | 0.7 to 1.3 |
+
+The two columns were not measured on the same server, so measure the live site again after it is published.
+
+### Checks on the production build
+
+| Check | Result |
+| --- | --- |
+| 1920x1080, 1440x900, 1366x650, 1024x768, 768x1024, 390x844, 375x553 and 844x390 | **Passed,** no sideways scrolling, every section name 104 pixels from the top |
+| The still picture lies on the live moth | **Passed** at 1920, 1440, 1366, 1024, 768 and 390 |
+| Hover in Work, less motion, no script, no WebGL, `/#work`, the landing on "Harvard" | **Passed** |
+| Mobile Lighthouse, three runs | 100 in all categories. Largest contentful paint 0.9 s, layout shift 0 |
+| Lint, typecheck, build | Passed |
+| Codex review, two rounds | Five real problems, all fixed: two in `scripts/stills.mjs`, About did not fit very low windows, the picture for the keyboard covered the label in Work, and exactly square windows got the wrong still picture. The last three fixes were checked in the browser, not reviewed again |
+
+### Open
+
+- **An older bug, also on the live site before this:** use the menu, open Privacy and go back. The address changes, but Privacy stays on the screen. The menu links change the address without telling Next.js.
+- Not tested: a real phone, Safari and Firefox.
