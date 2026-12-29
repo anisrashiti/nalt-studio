@@ -99,7 +99,7 @@
 
 /* The titles of the sections, which SectionTitle writes in the characters of the moth. */
 @utility type-section {
-  font-size: min(24vw, 11svh);
+  font-size: min(24vw, 14svh);
   line-height: 0.88;
   letter-spacing: -0.03em;
   word-spacing: 0.06em;
