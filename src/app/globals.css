@@ -16,6 +16,8 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --spacing-gutter: 1.25rem;
   --spacing-footer: 5.5rem;
+  /* Where a link to a section leaves its title, counted from the top of the screen. */
+  --spacing-land: 6.5rem;
 }
 
 /* Set before first paint, only when the visitor has not asked for less motion. */
@@ -74,6 +76,12 @@
   }
 }
 
+@media (width >= 64rem) and (height >= 45rem) {
+  :root {
+    --spacing-land: 8rem;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
@@ -96,6 +104,26 @@
   :focus-visible {
     outline: 2px solid var(--color-signal);
     outline-offset: 4px;
+  }
+}
+
+/* The titles of the sections, and nothing else. */
+@utility type-section {
+  font-size: clamp(2.875rem, 1.2rem + 4.8vw, 6.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  word-spacing: 0.1em;
+  font-weight: 800;
+  text-transform: uppercase;
+
+  /* On short phones it stays on one line, so the moth still has room below it. */
+  @media (orientation: portrait) and (height < 40rem) {
+    font-size: min(2.375rem, 10.6vw);
+  }
+
+  /* Room for all of About on phones held sideways. */
+  @media (orientation: landscape) and (height < 27rem) {
+    font-size: 2.875rem;
   }
 }
 

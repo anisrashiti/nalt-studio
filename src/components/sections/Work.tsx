@@ -21,7 +21,7 @@ export function Work() {
   return (
     <section
       id="work"
-      className="scroll-mt-[calc(6.5rem-25svh)] px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:scroll-mt-[calc(6.5rem-30svh)] landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
+      className="scroll-mt-[calc(var(--spacing-land)-25svh)] px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:scroll-mt-[calc(var(--spacing-land)-30svh)] landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
     >
       <SectionTitle data-leave="edge" className="relative z-2">
         {work.title}

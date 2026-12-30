@@ -726,13 +726,14 @@ Anis found that the moth took a while to appear, that About was badly structured
 
 ### Loading, in seconds after opening the page
 
-| | Before, live site | Now, on this computer |
+| | Before, live site | Now, live site |
 | --- | --- | --- |
-| A moth on the screen, computer | 3.1, fully visible | 0.1 to 0.8 |
-| A moth on the screen, slow phone connection | 8.0, fully visible | 1.3 |
-| The live moth, computer | 1.7, start of the fade | 0.7 to 1.3 |
+| A moth on the screen, computer | 3.1, fully visible | 0.3 to 1.0 |
+| A moth on the screen, slow phone connection | 8.0, fully visible | 1.1 |
+| The live moth, computer | 1.7, start of the fade | 1.1 to 2.8, the slowest was the first visit after publishing |
+| The live moth, slow phone connection | not noted | 6.3 |
 
-The two columns were not measured on the same server, so measure the live site again after it is published.
+Measured on nalt.studio right after publishing commit 131b630.
 
 ### Checks on the production build
 
@@ -749,3 +750,22 @@ The two columns were not measured on the same server, so measure the live site a
 
 - **An older bug, also on the live site before this:** use the menu, open Privacy and go back. The address changes, but Privacy stays on the screen. The menu links change the address without telling Next.js.
 - Not tested: a real phone, Safari and Firefox.
+
+## Titles like DEPT, 30 December 2026
+
+Anis rejected the small section names of stage 1 ("the way these sections are named is shit") and chose deptagency.com from three real sites.
+
+- **New names:** Who we are, Selected work, What we build, How it works. Large, heavy and in capitals, see "Section names" in the plan.
+- **What stands below is smaller,** so the title leads: the names of the services, and the statement in About.
+- **The moth reaches Services a little earlier and lower,** so its wings do not touch the title.
+- **On phones "Websites" keeps its distance from the title** while it scrolls in.
+
+| Check | Result |
+| --- | --- |
+| Eight sizes from 375x553 to 1920x1080, and widths from 320 | **Passed,** no sideways scrolling, titles in the same place, no title cut off |
+| Hover, keyboard, less motion, no script, no WebGL | **Passed** |
+| Lint, typecheck, build | Passed |
+| Mobile Lighthouse | 84 to 92 on a busy computer, the version before scored 76 and 83 minutes apart on the live site. To repeat on a quiet one. Accessibility 100, largest contentful paint 0.9 s, layout shift 0 |
+| Codex review | No problems found. Two small spacing fixes came after it |
+
+Still open: the older bug with Privacy and the back button, and a real phone, Safari and Firefox.

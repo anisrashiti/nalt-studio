@@ -3,7 +3,7 @@ import { Archivo, JetBrains_Mono } from "next/font/google";
 import { search, site } from "@/content/site";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-archivo" });
+const archivo = Archivo({ subsets: ["latin"], weight: ["400", "500", "800"], variable: "--font-archivo" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["500"],

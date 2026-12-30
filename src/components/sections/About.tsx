@@ -12,11 +12,11 @@ export function About() {
   const { title, statement, answer, promise } = about;
   return (
     <section id="about" className="moving:-scroll-mt-[50svh] moving:h-[200svh]">
-      <div data-release className="flex flex-col px-gutter pt-26 pb-16 moving:sticky moving:top-0 moving:h-svh squat:pb-5 stacked:pb-10">
+      <div data-release className="flex flex-col px-gutter pt-land pb-16 moving:sticky moving:top-0 moving:h-svh squat:pb-5 stacked:pb-10">
         <SectionTitle data-leave="#about">{title}</SectionTitle>
         <div data-quiet data-leave="#about" className="mt-8 beside:my-auto beside:max-w-[47%] stacked:mt-auto">
           <RevealText section="#about">
-            <p className="max-w-[13em] text-[clamp(2rem,1.2rem+2.6vw,4rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance squat:text-2xl">
+            <p className="max-w-[14em] text-[clamp(1.625rem,1.1rem+1.7vw,3rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance squat:text-xl">
               {statement}
             </p>
             <p className="mt-4 type-body lg:mt-6 squat:mt-2 squat:text-[0.9375rem]">{answer}</p>

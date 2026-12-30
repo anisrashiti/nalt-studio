@@ -11,8 +11,8 @@ import { gsap, inTurn, motionAllowed } from "./gsap";
  * stage, its value names the section whose end releases it. "early" is for the
  * opening, which clears the way for the moth to take off. "edge" is for Work,
  * which runs out to the corners of large screens and so has to clear the A too.
- * The title of a section, [data-title], fades over a shorter distance, so it is
- * still fully lit where a link to the section leaves it.
+ * The title of a section, [data-title], starts to fade just above the place
+ * where a link to the section leaves it, so there it is still fully lit.
  *
  * [data-aside] is for the corner L and T, which step aside for the same rows.
  *
@@ -39,6 +39,11 @@ export function LeaveAtTop() {
           { opacity: to, ease: "none", immediateRender: false, scrollTrigger: { trigger, start, end, scrub: true } },
         );
 
+      const land = () => {
+        const root = getComputedStyle(document.documentElement);
+        return Number.parseFloat(root.getPropertyValue("--spacing-land")) * Number.parseFloat(root.fontSize);
+      };
+
       const media = gsap.matchMedia();
       const screens = { beside: "(orientation: landscape)", stacked: "(orientation: portrait)", large: "(width >= 64rem)" };
       media.add(screens, ({ conditions }) => {
@@ -60,7 +65,7 @@ export function LeaveAtTop() {
             section ? `bottom ${(element.offsetParent?.clientHeight ?? 0) - element.offsetTop + y}px` : `top ${y}px`;
           // A phone held sideways has no 150 pixels to spare, but the text never just disappears.
           const gone = edge ? 84 : 76;
-          const from = () => ("title" in element.dataset ? 0 : Math.min(150, innerHeight / 4));
+          const from = () => ("title" in element.dataset ? land() - 4 : Math.min(150, innerHeight / 4));
           fade(element, section || element, () => at(Math.max(gone + 20, from())), () => at(gone));
         }
         if (large) {

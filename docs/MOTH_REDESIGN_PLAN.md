@@ -10,7 +10,7 @@ This file is self-contained. It replaces `NALT_REDESIGN_BRIEF.md`, `docs/homepag
 
 | Stage | What | State |
 | --- | --- | --- |
-| **1** | The moth is there with the text, one format for section names, About in three parts, the Work label beside the name | Built, waits for approval to go live |
+| **1** | The moth is there with the text, one format for section names, About in three parts, the Work label beside the name | Live since 29 December 2026 |
 | **2** | Work: a short silent clip of each real site in a wide frame on the right, in place of the square picture that follows the mouse. How it works: a small drawing in the characters of the moth at every step, from a few dots to a finished moth | Next, on Anis's go |
 | **3** | A short page for each project with real text and images, one at a time | After stage 2 |
 
@@ -242,13 +242,13 @@ Use this copy exactly. Never use dashes as sentence separators. Never invent cli
 
 ### About (`#about`)
 - Title: **About**
-- Large: "Average happens when nobody asks questions."
+- "Average happens when nobody asks questions." It is 42 pixels at 1440, clearly smaller than the title.
 - Below it, in body size: "We ask a lot of them before we build anything."
 - Muted: "Before we start, you know". Then three points side by side, each under a thin line: "What we will build", "What it costs", "How long it takes".
 - The text fades in line by line with scroll, and then the three points.
 
 ### Work (`#work`)
-**Section names** (29 December 2026, replaces the large titles in characters): About, Work, Services and How it works all start the same way. A thin line runs across the section, and below it stands the name in Archivo, 20 pixels on large screens and 18 below that. A link to a section always ends with this line 104 pixels below the top of the screen. The names do not move, and they fade just before they reach the menu.
+**Section names** (30 December 2026, after deptagency.com, chosen by Anis; replaces the small labels under a thin line, which Anis rejected): **Who we are**, **Selected work**, **What we build** and **How it works**. They are set in Archivo 800, in capitals, 88 pixels at 1440 and 46 on phones, always at the left and in the same place. Nothing else on the page is this heavy. They stay in the text colour: orange is not for titles. The names of the services are as large as those of the projects, so the title always leads. A link to a section ends with the title 128 pixels below the top of large screens and 104 on others. The titles do not move, and they fade just before they reach the menu. The menu keeps its short words.
 
 Below it, a full-width list on plain black, with a thin line between rows:
 

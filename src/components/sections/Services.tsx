@@ -2,24 +2,25 @@ import { services } from "@/content/site";
 import { SectionTitle } from "./SectionTitle";
 
 /**
- * Three moments in very large type. On wide screens the text changes sides and
+ * Three moments, with names as large as those in Work. On wide screens the text changes sides and
  * the moth crosses between them. On upright screens it waits in the lower part
  * while the moth flies above it, higher up on short phones so that all of it
- * fits. The moth flies out while How it works comes in below.
+ * fits. The first one keeps its distance from the title of the section, so the
+ * two never read as one. The moth flies out while How it works comes in below.
  */
 export function Services() {
   return (
-    <section id="services" className="scroll-mt-26 px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:pb-0">
+    <section id="services" className="scroll-mt-land px-gutter pb-16 beside:pb-[16svh] stacked:-mb-[5svh] stacked:pb-0">
       <SectionTitle data-leave>{services.title}</SectionTitle>
-      <div>
+      <div className="pt-10 beside:pt-0 stacked:pt-0">
         {services.items.map(({ id, name, line, kinds }) => (
           <div
             key={id}
             id={id}
-            className="py-12 beside:flex beside:min-h-[80svh] beside:w-1/2 beside:flex-col beside:justify-center beside:py-0 beside:even:ml-auto beside:even:pl-8 stacked:h-[84svh] stacked:pt-0 stacked:pb-[10svh] stacked:first:h-[114svh]"
+            className="py-12 beside:flex beside:min-h-[80svh] beside:w-1/2 beside:flex-col beside:justify-center beside:py-0 beside:even:ml-auto beside:even:pl-8 stacked:h-[84svh] stacked:pt-0 stacked:pb-[10svh] stacked:first:h-[114svh] stacked:first:pt-[22svh]"
           >
             <div data-release data-quiet className="w-fit stacked:sticky stacked:top-[min(62svh,100svh-19rem)]">
-              <h3 className="text-[clamp(3.5rem,11.2vw,12rem)] leading-[0.9] font-medium tracking-[-0.045em] beside:text-[clamp(3.5rem,9.6vw,11rem)]">
+              <h3 className="text-[clamp(2.75rem,6.1vw,7.25rem)] leading-[0.95] font-medium tracking-[-0.04em]">
                 {name.split(" ").map((word) => (
                   <span key={word} data-leave className="beside:block">
                     {word}{" "}

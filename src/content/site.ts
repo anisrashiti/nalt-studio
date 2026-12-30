@@ -32,7 +32,7 @@ export const opening = {
 } as const;
 
 export const about = {
-  title: "About",
+  title: "Who we are",
   statement: "Average happens when nobody asks questions.",
   answer: "We ask a lot of them before we build anything.",
   promise: {
@@ -42,7 +42,7 @@ export const about = {
 } as const;
 
 export const services = {
-  title: "Services",
+  title: "What we build",
   items: [
     { id: "websites", name: "Websites", line: "In a few seconds, people should know what you do and how to reach you.", kinds: "Company sites, landing pages and catalogues" },
     { id: "online-stores", name: "Online stores", line: "Buying should be easy. Customers browse, order and pay at any hour.", kinds: "Product pages, checkout, stock and orders" },
@@ -60,7 +60,7 @@ export type Project = {
 };
 
 export const work: { title: string; view: string; newTab: string; projects: Project[] } = {
-  title: "Work",
+  title: "Selected work",
   view: "View",
   newTab: "opens in a new tab",
   projects: [

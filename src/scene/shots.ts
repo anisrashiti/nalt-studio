@@ -125,9 +125,11 @@ export const wide: Film = {
     {
       start: { ...AWAY, mothX: 0.3, mothY: 0.8 },
       points: [
-        ...arrive(-0.48),
-        { service: "websites", at: -0.2, shot: { mothX: 0.25, mothY: 0.3, mothZ: 4.6, yaw: 0.25, pitch: -0.25, roll: 0.25 } },
-        { service: "websites", at: 0, shot: { mothX: 0.25, mothY: 0.03, mothZ: 4.8, yaw: -0.15, roll: -0.1 } },
+        // Below the title of the section before a link to it ends, so the wings never touch it.
+        ...arrive(-0.54),
+        { service: "websites", at: -0.36, shot: { mothX: 0.29, mothY: 0.3, mothZ: 4.8, yaw: 0.25, pitch: -0.25, roll: 0.25 } },
+        { service: "websites", at: -0.17, shot: { mothX: 0.28, mothY: 0, mothZ: 5, yaw: 0, roll: 0 } },
+        { service: "websites", at: 0.02, shot: { mothX: 0.25, mothY: 0.03, mothZ: 4.8, yaw: -0.15, roll: -0.1 } },
         { service: "websites", at: 0.2, shot: { mothX: 0.2, mothY: 0.1, yaw: -0.5, roll: -0.35 } },
         { service: "websites", at: 0.42, shot: { mothX: 0, mothY: 0.05, mothZ: 4.1, yaw: -0.5, roll: -0.35 } },
         { service: "online-stores", at: -0.16, shot: { mothX: -0.2, mothY: -0.07, yaw: -0.45, roll: -0.2 } },
@@ -178,8 +180,8 @@ export const tall: Film = {
       start: { ...AWAY, mothX: 0.1, mothY: 0.75, mothZ: 9.8 },
       points: [
         ...arrive(-0.6),
-        { service: "websites", at: -0.35, shot: { mothX: -0.1, mothY: 0.24, yaw: -0.2, pitch: -0.25, roll: -0.15 } },
-        { service: "websites", at: 0.05, shot: { mothX: -0.1, mothY: 0.17, yaw: 0.25, roll: 0.15 } },
+        { service: "websites", at: -0.35, shot: { mothX: -0.04, mothY: 0.15, yaw: -0.2, pitch: -0.25, roll: -0.15 } },
+        { service: "websites", at: 0.05, shot: { mothX: -0.08, mothY: 0.14, yaw: 0.25, roll: 0.15 } },
         { service: "online-stores", at: -0.55, shot: { mothX: 0.02, mothY: 0.25, mothZ: 8.1, yaw: 0.5, roll: 0.12 } },
         { service: "online-stores", at: -0.32, shot: { mothX: 0.1, mothY: 0.17, mothZ: 9.8, yaw: 0.2, roll: 0.15 } },
         { service: "online-stores", at: 0.05, shot: { mothX: 0.1, mothY: 0.24, yaw: -0.25, roll: -0.15 } },
