@@ -1,6 +1,6 @@
 import { RevealText } from "@/components/motion/RevealText";
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { about } from "@/content/site";
-import { SectionTitle } from "./SectionTitle";
 
 /**
  * One statement, and the three things a client knows before the work starts.

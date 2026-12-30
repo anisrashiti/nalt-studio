@@ -1,7 +1,7 @@
 import { ScrollTrigger } from "@/components/motion/gsap";
 import { createLanding, type Landing } from "./landing";
 import { createFlight, lens, type Flight } from "./path";
-import { layOut, low, LOW, tall, wide, type Film, type Point } from "./shots";
+import { layOut, low, LOW, SHORT, short, tall, wide, type Film, type Point } from "./shots";
 import type { SceneState } from "./state";
 
 /** How much of their light the characters lose behind text. Muted text needs them darker for the same contrast. */
@@ -94,7 +94,7 @@ export function createTimeline(state: SceneState, canvas: HTMLElement, onChange:
 
   const measure = () => {
     screen = { width: document.documentElement.clientWidth, height: window.innerHeight };
-    film = screen.width <= screen.height ? tall : screen.height < LOW ? low : wide;
+    film = screen.width <= screen.height ? (screen.height < SHORT ? short : tall) : screen.height < LOW ? low : wide;
     const place = (id: string) => {
       const box = document.getElementById(id)?.getBoundingClientRect();
       return { top: (box?.top ?? 0) + window.scrollY, height: box?.height ?? 0 };

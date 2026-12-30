@@ -769,3 +769,25 @@ Anis rejected the small section names of stage 1 ("the way these sections are na
 | Codex review | No problems found. Two small spacing fixes came after it |
 
 Still open: the older bug with Privacy and the back button, and a real phone, Safari and Firefox.
+
+The titles went live in commit 4ed0977. On the live site: the same at 1440, 768 and 390, and mobile Lighthouse 95 and 95 on a quiet computer.
+
+## Back to the titles in the characters of the moth, 30 December 2026
+
+After seeing the DEPT titles live, Anis asked for the earlier titles with the letters N, A, L and T, and only the titles. Everything else from stage 1 stays: the fast moth, About in three parts, the labels beside the names.
+
+- **`src/components/motion/SectionTitle.tsx` is back** with the names About, Work, Services and How it works, in the place the titles have had since stage 1. Archivo 800 is no longer loaded.
+- **On phones and tablets the moth stays below the title of About** until the text leaves. It used to rise into it.
+- **Short phones** get a slightly smaller title, and under 768 pixels high a film of their own, `short` in `shots.ts`, with the moth lower and further away.
+- **An error is fixed** that came back with the old titles: opening Privacy made the hidden titles draw themselves without a width.
+
+| Check | Result |
+| --- | --- |
+| Eight sizes from 375x553 to 1920x1080 | **Passed,** no sideways scrolling, titles in the same place |
+| Scrolling through About and into Services at 375x553, 375x667, 390, 768, 1366 and 1440 | **Passed,** the moth does not cover a title |
+| Hover, less motion, no script, no WebGL, resizing, Privacy and back | **Passed** |
+| Lint, typecheck, build | Passed |
+| Codex review, two rounds | Three real problems, all fixed and checked in the browser, the last two not reviewed again: a title was not drawn again when only its height changed, stayed English on a translated page, and stayed empty in browsers without font metrics such as Firefox 115 |
+| Mobile Lighthouse, local | 95 and 97, and 89 and 95 after the last fixes. To repeat on the live site. Other categories 100, largest contentful paint 0.9 to 1.0 s, layout shift 0 |
+
+Still open: after using the menu, Privacy and then back leaves Privacy on the screen (older bug). Not tested: a real phone, Safari and Firefox.

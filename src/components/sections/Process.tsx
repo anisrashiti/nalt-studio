@@ -1,5 +1,5 @@
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { howItWorks } from "@/content/site";
-import { SectionTitle } from "./SectionTitle";
 
 /** Four steps in order. On large screens each one starts further right, so the order shows without numbers. */
 const INDENT = ["", "lg:ml-[14%]", "lg:ml-[28%]", "lg:ml-[42%]"] as const;

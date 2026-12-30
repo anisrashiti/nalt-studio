@@ -107,23 +107,20 @@
   }
 }
 
-/* The titles of the sections, and nothing else. */
+/* The titles of the sections, which SectionTitle writes in the characters of the moth. */
 @utility type-section {
-  font-size: clamp(2.875rem, 1.2rem + 4.8vw, 6.5rem);
-  line-height: 0.94;
-  letter-spacing: -0.035em;
-  word-spacing: 0.1em;
-  font-weight: 800;
-  text-transform: uppercase;
+  /* Smaller on short phones, so the moth has room below it. Not with a media query: that one also follows the bars of the browser. */
+  font-size: min(24vw, max(min(20vw, 4.75rem), 11svh));
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
+  font-weight: 500;
 
-  /* On short phones it stays on one line, so the moth still has room below it. */
-  @media (orientation: portrait) and (height < 40rem) {
-    font-size: min(2.375rem, 10.6vw);
+  @variant md {
+    font-size: min(17vw, 13svh);
   }
-
-  /* Room for all of About on phones held sideways. */
-  @media (orientation: landscape) and (height < 27rem) {
-    font-size: 2.875rem;
+  @variant landscape {
+    font-size: min(11vw, 20svh);
   }
 }
 

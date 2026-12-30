@@ -172,7 +172,8 @@ export const tall: Film = {
       points: [
         ...launch([...JUMP, ...DROP], SITTING_TALL, { x: 0.6, y: 0.5 }),
         { section: "about", at: 0, shot: { mothX: 0.1, mothY: 0.14, mothZ: 9.4, yaw: 0.35, pitch: -0.25, roll: 0.15, place: 0 } },
-        { section: "about", at: 0.95, shot: { mothX: 0.11, mothY: 0.24, yaw: -0.15, roll: -0.15 } },
+        // It stays below the title until the text leaves.
+        { section: "about", at: 1, shot: { mothX: 0.11, mothY: 0.14, yaw: -0.15, roll: -0.15 } },
         ...leave(0.1, 0.63),
       ],
     },
@@ -192,6 +193,22 @@ export const tall: Film = {
       ],
     },
   ],
+};
+
+/** Below this height, in pixels, the title of a section would cover the moth on an upright screen. */
+export const SHORT = 768;
+
+/** The film for those screens: beside a title the moth flies lower, and further away. */
+export const short: Film = {
+  ...tall,
+  reels: tall.reels.map(({ start, points }) => ({
+    start,
+    points: points.map((point) => {
+      const beside = "section" in point ? point.section === "about" && point.at >= 0 : point.service === "websites";
+      const { mothY = 0 } = point.shot;
+      return beside ? { ...point, shot: { ...point.shot, mothY: mothY - 0.035, mothZ: 12.5 } } : point;
+    }),
+  })),
 };
 
 export type Track = { times: number[]; shots: Shot[] };

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { PictureTrail } from "@/components/motion/PictureTrail";
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { work, type Project } from "@/content/site";
-import { SectionTitle } from "./SectionTitle";
 
 /**
  * The space above the title lets About leave first, and is also where a link to
@@ -23,7 +23,7 @@ export function Work() {
       id="work"
       className="scroll-mt-[calc(var(--spacing-land)-25svh)] px-gutter pt-[25svh] pb-24 lg:px-6 lg:pb-40 landscape:scroll-mt-[calc(var(--spacing-land)-30svh)] landscape:pt-[30svh] touch:moving:pb-[40svh] stacked:-mt-16"
     >
-      <SectionTitle data-leave="edge" className="relative z-2">
+      <SectionTitle data-leave="edge" className="z-2">
         {work.title}
       </SectionTitle>
       <ul

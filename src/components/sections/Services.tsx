@@ -1,9 +1,9 @@
+import { SectionTitle } from "@/components/motion/SectionTitle";
 import { services } from "@/content/site";
-import { SectionTitle } from "./SectionTitle";
 
 /**
- * Three moments, with names as large as those in Work. On wide screens the text changes sides and
- * the moth crosses between them. On upright screens it waits in the lower part
+ * Three moments, with names as large as those in Work. On wide screens the text
+ * changes sides and the moth crosses between them. On upright screens it waits in the lower part
  * while the moth flies above it, higher up on short phones so that all of it
  * fits. The first one keeps its distance from the title of the section, so the
  * two never read as one. The moth flies out while How it works comes in below.
